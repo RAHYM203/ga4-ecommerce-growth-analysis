@@ -4,7 +4,8 @@ Usage: python src/run_sql.py sql/00_access_check.sql [more.sql ...]
 
 Needs the GCP_PROJECT environment variable and Application Default Credentials.
 Each query is dry-run first. Its estimated bytes are added to
-results/query_log.csv, and the script stops before the total passes 100 GB.
+results/query_log.csv, and the script stops before the total passes 100 GB
+(or MAX_LOGGED_GB, for a copy in another project).
 """
 import csv
 import os
@@ -16,7 +17,7 @@ from google.cloud import bigquery
 
 RESULTS = Path(__file__).resolve().parent.parent / "results"
 LOG = RESULTS / "query_log.csv"
-MAX_TOTAL_BYTES = 100 * 10**9
+MAX_TOTAL_BYTES = int(os.environ.get("MAX_LOGGED_GB", 100)) * 10**9
 
 
 def logged_bytes():

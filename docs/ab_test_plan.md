@@ -17,7 +17,7 @@ A user is a browser or device, not a person. Money is for the observed days only
 | Length with cautious traffic | 12 full weeks, plus 1 week of follow-up |
 | Length with optimistic traffic | 7 full weeks for the same sample, plus 1 week of follow-up |
 
-The gain is small in money. A successful test is worth about $206 a week at January traffic and $611 at the average of the full period. Choose a version that is cheap to build.
+The gain is small in money. A successful test is worth about $206 a week with traffic as after Christmas and $611 with the average of the full period. Choose a version that is cheap to build.
 
 ## Three candidates
 
@@ -101,6 +101,8 @@ Two groups of equal size, two-sided 5% level, 80% power. Traffic is eligible use
 | Cautious | 25 December to 18 January | 367 | 59.8% | 2,105 | 12 |
 | Optimistic | 26 November to 18 January | 623 | 67.3% | 1,491 | 5 |
 
+The cautious case ends before buying picked up again in the week of 18 January (finding 4), so next quarter may well be better than this.
+
 We plan with the larger sample of 2,105 per group. With optimistic traffic it is reached in 7 weeks.
 
 *Formula:* n = (1.96 + 0.84)² x (p1(1 - p1) + p2(1 - p2)) / (p2 - p1)².
@@ -122,6 +124,8 @@ Rise in percentage points, with the relative lift in brackets.
 | 24 | 4,401 | 2.9 (4.9%) | 2.8 (9.3%) | 7,479 | 2.1 (3.2%) | 2.2 (5.9%) |
 
 Weekly traffic falls a little in long tests, because returning browsers enter only once. The long rows are therefore slightly too hopeful.
+
+![Smallest detectable rise by test length](charts/detectable_effect.png)
 
 ### Does this fit the improvement assumed in the revenue scenarios?
 

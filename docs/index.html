@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the Google Merchandise Store loses its customers</title>
+<meta name="description" content="Funnel, returning visitors and test plan from Google's obfuscated GA4 sample of the Google Merchandise Store.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Where the Google Merchandise Store loses its customers</h1>
+    <p class="lead">Most visitors are lost before they pay. The first thing to test is the sign-in page.</p>
+    <p class="soft">26 November 2020 to 25 January 2021. <a href="executive_memo.pdf">One-page memo (PDF)</a></p>
+    <aside class="caveat">
+      <strong>Read this first.</strong> The data is Google's obfuscated GA4 sample: some values are hidden or changed.
+      A user is a browser or device, not a person. The period covers one holiday season, so it cannot show what is seasonal.
+      It shows where to test, not what works.
+    </aside>
+  </header>
+
+  <form id="filters" aria-label="Filters">
+    <label>Period
+      <select id="period">
+        <option value="20201126-20210125">All 61 days</option>
+        <option value="20201126-20201224">Up to 24 December</option>
+        <option value="20201225-20210125">From 25 December</option>
+        <option value="custom">Own dates</option>
+      </select>
+    </label>
+    <label class="own" hidden>From <input type="date" id="from" min="2020-11-26" max="2021-01-25" value="2020-11-26"></label>
+    <label class="own" hidden>To <input type="date" id="to" min="2020-11-26" max="2021-01-25" value="2021-01-25"></label>
+    <label>Visitors
+      <select id="visitor">
+        <option value="all">All</option>
+        <option value="new">New</option>
+        <option value="returning">Returning</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="scripted"> Include automated traffic</label>
+  </form>
+  <p id="selection" class="soft" role="status"></p>
+
+  <section class="tiles" id="tiles" aria-label="Headline numbers"></section>
+
+  <section class="card">
+    <h2 id="funnel-title"></h2>
+    <p class="soft">Visits that did each step in this order</p>
+    <div class="chart" id="funnel"></div>
+    <details><summary>Show as table</summary><div id="funnel-table"></div></details>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2 id="rate-title">Visits that buy, by week</h2>
+      <p class="soft" id="rate-note"></p>
+      <div class="legend" id="rate-legend"></div>
+      <div class="chart" id="rate"></div>
+      <details><summary>Show as table</summary><div id="rate-table"></div></details>
+    </section>
+    <section class="card">
+      <h2>Revenue per day, average for each week</h2>
+      <p class="soft">US dollars, before refunds and without tax</p>
+      <div class="chart" id="revenue"></div>
+      <details><summary>Show as table</summary><div id="revenue-table"></div></details>
+    </section>
+  </div>
+
+  <h2 class="part">The rest of the page does not change with the filters</h2>
+
+  <section class="card">
+    <h2>Automated visits made payment look like the big problem</h2>
+    <p class="soft">Share of visits that go on to the next step, all 61 days</p>
+    <div class="legend" id="auto-legend"></div>
+    <div class="chart" id="auto"></div>
+    <p id="auto-text"></p>
+    <details><summary>Show as table</summary><div id="auto-table"></div></details>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>Few new users come back</h2>
+      <p class="soft">Share of new users who return, by week of first visit. Week 1 starts seven days after the first visit.</p>
+      <div class="scroll" id="cohorts" tabindex="0" aria-label="Returning users by week of first visit"></div>
+      <p class="soft">Empty cells were not yet fully observed.</p>
+    </section>
+    <section class="card">
+      <h2>Channel labels show no usable difference</h2>
+      <p class="soft">Users with an order as a share of all users, with 95% intervals, 1 November to 25 January</p>
+      <div class="chart" id="channels"></div>
+      <p>Do not use this to compare channels. The labels fail the checks described below.</p>
+      <details><summary>Show as table</summary><div id="channels-table"></div></details>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Why there is no filter for channel, country or device</h2>
+    <p>These labels behave as if they were assigned independently of what people do. A filter would show differences that mean nothing.</p>
+    <ul id="label-evidence"></ul>
+    <p class="soft">Google says the sample is obfuscated but not how, so the cause is not known.</p>
+  </section>
+
+  <section class="card">
+    <h2>What to test first: checkout without an account</h2>
+    <ul id="plan"></ul>
+    <p>More people on the next page does not prove more revenue, so purchases are watched as a safety check.</p>
+  </section>
+
+  <footer class="soft">
+    <p>All numbers come from the saved query results in the project's <code>results</code> folder. Definitions, methods and limits are in the <code>docs</code> folder of the repository.</p>
+  </footer>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<noscript><p>This page needs JavaScript to draw the charts. The same numbers are in the PDF memo.</p></noscript>
+<script src="dashboard_data.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

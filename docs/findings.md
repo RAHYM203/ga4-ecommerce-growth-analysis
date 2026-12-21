@@ -18,6 +18,8 @@ Sessions that did each step in time order. Tied events count as in order.
 | Entered payment | 2,697 | 78.4% | 77.1% to 79.7% |
 | Bought | 2,051 | 76.0% | 74.4% to 77.7% |
 
+![Visits that reached each step](charts/funnel.png)
+
 From product page to purchase: 7.4% (7.1% to 7.8%). The store had 3,359 buying sessions in total. The others added products
 straight from a list or did not follow this order.
 
@@ -33,6 +35,8 @@ Many followed identical paths of more than 80 steps. These 2,378 users made 27.4
 With them, 62.0% of main-funnel checkouts reach payment. Without them, 78.4% do.
 
 **Interpretation.** This looks like automated traffic, such as a test robot. The apparent payment leak was mostly not customers.
+
+![Step rates with and without the automated traffic](charts/automated_traffic.png)
 
 **Recommendation.** Filter this traffic before measuring checkout. Do not start a payment redesign because of the raw funnel.
 
@@ -97,6 +101,8 @@ Source: [55](../sql/55_funnel_without_scripts.sql), [56](../sql/56_checkout_page
 The gap is 9.3 points (8.6 to 10.1, p < 0.001). It exists at every step. From checkout to payment it is 71.4% against 84.0%, a gap of 12.6 points (9.9 to 15.3, p < 0.001).
 Returning visitors make 25.5% of sessions but 62.5% of buying sessions.
 
+![Step rates for new and returning visitors](charts/new_and_returning.png)
+
 **Interpretation.** Being a returning visitor is associated with buying. This does not show that bringing people back causes purchases: people who want to buy also come back more.
 
 **Money.** Not estimated, because the gap mixes intention with experience.
@@ -105,18 +111,21 @@ Returning visitors make 25.5% of sessions but 62.5% of buying sessions.
 
 **Confidence: high** in the gap, low in its cause. Source: [55](../sql/55_funnel_without_scripts.sql), [analysis_funnel.py](../src/analysis_funnel.py).
 
-## 4. The buying rate halved after 24 December
+## 4. The buying rate halved after 24 December and partly recovered
 
 **Fact.** 1.79% of sessions bought from 26 November to 24 December, and 0.87% from 25 December to 25 January. The change is -0.92 points (-1.01 to -0.83).
 -0.77 points come from lower rates within the same kind of visitor and -0.15 points from a different mix of visitors.
+The fall did not last at full depth. By week, the rate was 2.0% from 7 December, 0.6% from 4 January and 1.4% from 18 January.
+
+![Buying rate by week](charts/buying_rate.png)
 
 **Interpretation.** Demand or intent probably fell; the change in new and returning visitors explains little. This fits the end of holiday shopping, but there is no earlier year to confirm it.
 
 **Money.** No opportunity is claimed, because a seasonal fall cannot simply be won back.
 
-**Recommendation.** Do not use December as the baseline for a January to March plan. Plan test length with January traffic.
+**Recommendation.** Do not use December as the baseline for a January to March plan. Plan test length with traffic as after Christmas.
 
-**Confidence: high** in the fall, medium in the reading. Source: [18](../sql/18_session_steps_by_day.sql), [analysis_funnel.py](../src/analysis_funnel.py).
+**Confidence: high** in the fall, medium in the reading. Source: [60](../sql/60_daily_funnel.sql), [analysis_funnel.py](../src/analysis_funnel.py).
 
 ## 5. Channel, device and country cannot guide budget decisions
 
@@ -130,6 +139,8 @@ Returning visitors make 25.5% of sessions but 62.5% of buying sessions.
 | Referral | 23,500 | 1.58% (1.42% to 1.74%) | $1.25 ($1.07 to $1.44) | $69.03 | 8.8% |
 | Paid search | 13,268 | 1.46% (1.27% to 1.66%) | $1.25 ($0.95 to $1.59) | $74.39 | 4.9% |
 | Unattributable | 60,255 | 1.86% (1.76% to 1.97%) | $1.60 ($1.46 to $1.75) | $70.37 | 28.7% |
+
+![Conversion by channel label](charts/channels.png)
 
 The labels themselves fail simple checks. Real labels should pass all of them:
 

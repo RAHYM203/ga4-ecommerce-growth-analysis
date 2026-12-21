@@ -96,6 +96,11 @@ def claims():
     four, t = "4. The buying rate", csv("time_decomposition")
     yield four, [pc(t.value[0], 2), pc(t.value[1], 2), f"{pt(t.value[2], 2)} points ({pt(t.low[2], 2)} to {pt(t.high[2], 2)})", f"{pt(t.value[3], 2)} points", f"{pt(t.value[4], 2)} points"]
 
+    daily = csv("60_")
+    daily = daily[~daily.scripted]
+    rate = lambda a, b: (lambda k: pc(k.buying_sessions.sum() / k.sessions.sum()))(daily[daily.day.between(a, b)])
+    yield four, [f"{rate(20201207, 20201213)} from 7 December, {rate(20210104, 20210110)} from 4 January and {rate(20210118, 20210124)} from 18 January"]
+
     five, c = "5. Channel, device", csv("channels")
     main = c[c.rule == "channel"]
     for _, k in main.iterrows():

@@ -3,8 +3,14 @@
 Usage: python tests/test_documents.py (or pytest).
 Two rules for each document: every figure listed here must be in the text, and every number in the text must come from
 a listed figure or from the fixed values of that document (dates, chosen levels, layout).
+The dashboard numbers are made in the browser, so they are read from the page itself if Chrome or Edge is installed.
 """
+import json
 import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
 
 from test_findings_doc import ROOT, csv, n, pc, pt, usd
 
@@ -57,7 +63,7 @@ def plan_figures():
     out.append(f"| Weeks to detect a 5% lift, cautious traffic | {weeks('sign-in page')} | {weeks('information form')} | {weeks('product page')} |")
     out += [f"| Baseline | {pc(a.baseline)} (cautious), {pc(b.baseline)} (optimistic) |", f"+{pt(a.target_points)} points, a 7% relative lift", f"{n(a.per_group)} users per group", f"{a.weeks:.0f} full weeks", f"{b.weeks_for_planned_sample:.0f} full weeks for the same sample"]
     assert a.weeks == a.weeks_for_planned_sample
-    out += [f"{usd(a.extra_revenue_per_week)} a week", f"{usd(b.extra_revenue_per_week)} at the average", f"{pc(sign.leavers / form.leavers - 1, 0)} more than the form", pc(1 - csv("checkout_page_rates").query("visitor == 'all' and from_page == 'sign-in page'").rate.iloc[0]), f"a {pc(0.1 * page.leavers / page.successes, 0)} lift"]
+    out += [f"{usd(a.extra_revenue_per_week)} a week", f"{usd(b.extra_revenue_per_week)} with the average", f"{pc(sign.leavers / form.leavers - 1, 0)} more than the form", pc(1 - csv("checkout_page_rates").query("visitor == 'all' and from_page == 'sign-in page'").rate.iloc[0]), f"a {pc(0.1 * page.leavers / page.successes, 0)} lift"]
     s = csv("58_").query("page_before == 'basket'").set_index("page_after")
     lost = s.sessions - s.info_later
     pages = csv("56_")
@@ -85,6 +91,69 @@ def plan_figures():
 def test_plan():
     fixed = "1 2 3 4 5 5% 7% 7 10 12 50 54 61 80 80% 95 95% 168 0 0.001 1.96 0.84 2% 10% 200,000"
     check("ab_test_plan.md", read("docs/ab_test_plan.md"), plan_figures(), fixed)
+
+
+def shared():
+    """Figures that several documents use."""
+    r = csv("funnel_rates").query("dimension == 'all'").set_index(["from_step", "to_step"])
+    d, e, s, o = csv("test_design").set_index("case"), csv("rule_effect"), csv("58_").query("page_before == 'basket'"), csv("opportunity")
+    v = csv("funnel_rates").query("dimension == 'visitor' and from_step == 'view' and to_step == 'purchase'").set_index("group").rate
+    return r, d.loc["cautious"], d.loc["optimistic"], e.iloc[0], e.iloc[1], n(s.sessions.sum()), n((s.sessions - s.info_later).sum()), o, v
+
+
+def test_memo():
+    r, a, b, raw, clean, signin, lost, o, _ = shared()
+    text = read("docs/executive_memo.md")
+    figures = [f"Of {n(clean['view'])} visits", f"{n(clean.cart)} reached the cart", f"{n(clean.purchase)} ended with", f"In {signin} visits", f"{lost} of these never", f"{pc(1 - raw.checkout_to_payment, 0)} of checkouts", f"Without them it is {pc(1 - clean.checkout_to_payment, 0)}",
+               f"{usd(o.base_revenue.min())} to {usd(o.base_revenue.max())} more", f"sales were {usd(clean.revenue_61_days)}", f"{usd(a.extra_revenue_per_week)} to {usd(b.extra_revenue_per_week)} a week", f"needs {a.weeks:.0f} weeks"]
+    check("executive_memo.md", text, figures, "61 5 3")
+    words = len(re.sub(r"[#*]", "", text).split())
+    assert words <= 350, f"The memo has {words} words"
+
+
+def test_readme():
+    r, a, b, raw, clean, signin, lost, _, v = shared()
+    sql, t, click, cost = csv("55_").set_index("visitor"), csv("time_decomposition").value, csv("label_channel_click_id").set_index("value").loc["Paid search"], csv("rule_cost").normal_first_sessions
+    events = csv("10_session_ids").iloc[0]
+    log = csv("query_log").drop_duplicates("sql_file", keep="last").bytes.sum() / 1e9
+    figures = [f"of {n(clean['view'])} visits", f"{pc(clean.view_to_cart)} reached the cart", f"{pc(clean.view_to_purchase)} ended", f"({pc(v['new'])} against {pc(v['returning'])})", f"{usd(a.extra_revenue_per_week)} to {usd(b.extra_revenue_per_week)} a week",
+               f"{n(clean['view'])} visits opened a product page, {n(clean.cart)} reached the cart, {n(clean.checkout)} began checkout, {n(clean.payment)} entered payment and {n(clean.purchase)} bought",
+               f"{pc(raw.checkout_to_payment)} of checkouts", f"without them, {pc(clean.checkout_to_payment)}", f"({usd(raw.revenue_86_days)} against {usd(clean.revenue_86_days)})", f"{pc(1 - clean.view_to_cart)} of product page visits", f"{pc(1 - clean.cart_to_checkout)} of carts",
+               f"In {signin} visits", f"{lost} of these", f"{pc(sql.all_purchase_sessions['returning'] / sql.all_purchase_sessions.sum())} of the visits that buy", f"{pc(t[0], 2)} of visits", f"{pc(t[1], 2)} afterwards", f"({pc(click.share_with_click_id, 2)} against {pc(click.share_without_click_id, 2)})",
+               f"From {pc(a.baseline)} to {pc(a.target_rate)}", f"{n(a.per_group)} users per group", f"{a.weeks:.0f} weeks with", f"{b.weeks_for_planned_sample:.0f} weeks with", f"{n(cost.min())} to {n(cost.max())} normal visitors out of {n(csv('scripted_totals').users[0])}",
+               f"{n(events.events)} events", f"{n(events.users)} users", f"about {log:.0f} GB"]
+    check("README.md", read("README.md"), figures, "4 7 1 2 3 5 11 10 2,000 3.12 3.14 00 31 40 45 50 61")
+
+
+def find_browser():
+    places = [shutil.which(k) for k in ("google-chrome", "chromium", "chromium-browser", "chrome", "msedge")] + ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+    return next((p for p in places if p and Path(p).exists()), None)
+
+
+def test_dashboard():
+    script = read("docs/dashboard_data.js")
+    saved = json.loads(script[script.index("{"):script.rindex(";")])
+    for name, text in saved.items():
+        assert text == (ROOT / "results" / f"{name}.csv").read_text(encoding="utf-8"), f"dashboard_data.js is not up to date: {name}"
+    static = re.sub(r"<head>.*?</head>|<option.*?</option>|<[^>]+>", " ", read("docs/index.html"), flags=re.S)
+    check("index.html, fixed text", static, [], "4 61 1 95")
+    browser = find_browser()
+    if not browser:
+        print("skip index.html, numbers in the page: no Chrome or Edge found")
+        return
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+        page = subprocess.run([browser, "--headless", "--disable-gpu", "--no-sandbox", f"--user-data-dir={profile}", "--dump-dom", (ROOT / "docs" / "index.html").as_uri()], capture_output=True, timeout=120).stdout.decode("utf-8")
+    text = re.sub(r"\s+", " ", re.sub(r"<script.*?</script>|<[^>]+>", " ", page, flags=re.S))
+    r, a, b, raw, clean, signin, lost, _, _ = shared()
+    c = csv("channels").query("rule == 'channel' and channel != 'Unattributable'")
+    k = csv("retention_weekly").query("week <= 6 and cohort_week_start >= '2020-11-02'")
+    figures = [n(clean.sessions), n(clean.buying_sessions), pc(clean.buying_rate, 2), n(clean.orders_61_days), usd(clean.revenue_61_days), usd(clean.revenue_61_days / clean.orders_61_days, 2)]
+    figures += [n(clean[x]) for x in ("view", "cart", "checkout", "payment", "purchase")] + [pc(v[x]) for v in (raw, clean) for x in ("view_to_cart", "cart_to_checkout", "checkout_to_payment", "payment_to_purchase")]
+    figures += [usd(raw.revenue_86_days), usd(clean.revenue_86_days), signin, lost, n(a.per_group), pc(a.baseline), pc(a.target_rate), usd(a.extra_revenue_per_week), usd(b.extra_revenue_per_week)]
+    figures += [pc(x, 2) for x in c.conversion] + [pc(x) for x in k.retention] + [n(x) for x in k.new_users.unique()]
+    missing = [f for f in figures if f not in text]
+    assert not missing, f"not on the page: {missing}"
+    print(f"ok   index.html, numbers in the page: {len(figures)} figures match")
 
 
 if __name__ == "__main__":
