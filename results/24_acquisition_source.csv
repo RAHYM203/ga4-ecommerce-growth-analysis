@@ -1,0 +1,5 @@
+class,users,pct_users,new_users,orders,revenue_usd,pct_revenue
+1 source and medium known,171432,63.46,165666,2949,202741.0,59.6
+2 only medium known,33958,12.57,32385,584,40380.0,11.87
+3 own site,14763,5.46,12775,366,26569.0,7.81
+4 medium hidden,50001,18.51,46488,1019,70455.0,20.71

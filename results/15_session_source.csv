@@ -1,0 +1,16 @@
+evidence,sessions,pct_sessions,purchase_sessions,pct_purchase_sessions,revenue_usd
+00 all sessions,360129,100.0,4848,100.0,362165.0
+01 any source value,264811,73.53,4847,99.98,362153.0
+02 any medium value,265575,73.74,4847,99.98,362153.0
+03 any campaign value,265559,73.74,4847,99.98,362153.0
+04 source that is not a placeholder,224720,62.4,4401,90.78,328775.0
+"05 external, non-direct source",114617,31.83,2020,41.67,141600.0
+06 own site as source,112882,31.34,3054,63.0,230558.0
+07 source on session_start,0,0.0,0,0.0,0.0
+08 gclid key present,59680,16.57,229,4.72,17717.0
+09 gclid value readable,0,0.0,0,0.0,0.0
+10 any page_referrer,89955,24.98,4825,99.53,360559.0
+11 external page_referrer,0,0.0,0,0.0,0.0
+12 several source and medium pairs,63940,17.75,2663,54.93,189923.0
+13 no source value,95318,26.47,1,0.02,12.0
+14 no source value and no gclid key,56750,15.76,1,0.02,12.0

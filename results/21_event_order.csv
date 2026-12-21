@@ -1,0 +1,2 @@
+events,events_tied_with_another,events_with_same_name_and_time,purchase_sessions,cart_before_view,checkout_before_cart,shipping_before_checkout,shipping_tied_with_checkout,payment_before_shipping,payment_tied_with_shipping,purchase_before_payment,purchase_tied_with_payment,checkout_sessions,shipping_sessions,checkout_without_shipping,shipping_without_checkout
+4295584,2450237,0,4848,7,90,3354,0,0,0,0,0,11106,11105,2,1

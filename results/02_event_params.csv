@@ -1,0 +1,281 @@
+event_name,key,n,n_string,n_int,n_float,n_double,min_value,max_value
+add_payment_info,all_data,10829,0,0,0,0,,
+add_payment_info,campaign,9,9,0,0,0,(referral),<Other>
+add_payment_info,clean_event,10829,10829,0,0,0,gtm.js,gtm.js
+add_payment_info,currency,13899,13899,0,0,0,USD,USD
+add_payment_info,debug_mode,13899,0,13899,0,0,1,1
+add_payment_info,engaged_session_event,13535,0,13535,0,0,1,1
+add_payment_info,engagement_time_msec,12879,0,12879,0,0,1,98
+add_payment_info,ga_session_id,13899,0,13899,0,0,1000478982,9998785876
+add_payment_info,ga_session_number,13899,0,13899,0,0,1,9
+add_payment_info,medium,9,9,0,0,0,<Other>,referral
+add_payment_info,page_location,13899,13899,0,0,0,https://shop.googlemerchandisestore.com/payment.html,https://shop.googlemerchandisestore.com/payment.html
+add_payment_info,page_referrer,7521,6994,0,0,0,https://shop.googlemerchandisestore.com/payment.html;,https://shop.googlemerchandisestore.com/yourinfo.html?
+add_payment_info,page_title,13899,13899,0,0,0,Payment Method,Payment Method
+add_payment_info,session_engaged,13899,13899,0,0,0,0,1
+add_payment_info,source,9,9,0,0,0,<Other>,shop.googlemerchandisestore.com
+add_shipping_info,all_data,15472,0,0,0,0,,
+add_shipping_info,campaign,781,781,0,0,0,(data deleted),<Other>
+add_shipping_info,clean_event,15472,15472,0,0,0,gtm.js,gtm.js
+add_shipping_info,currency,19722,19722,0,0,0,USD,USD
+add_shipping_info,debug_mode,19722,0,19722,0,0,1,1
+add_shipping_info,engaged_session_event,19191,0,19191,0,0,1,1
+add_shipping_info,engagement_time_msec,17566,0,17566,0,0,1,95
+add_shipping_info,ga_session_id,19722,0,19722,0,0,1000478982,9998785876
+add_shipping_info,ga_session_number,19722,0,19722,0,0,1,9
+add_shipping_info,medium,781,781,0,0,0,(data deleted),referral
+add_shipping_info,page_location,19722,19722,0,0,0,https://shop.googlemerchandisestore.com/google+redesign/apparel/mens/yourinfo.ht,https://shop.googlemerchandisestore.com/yourinfo.html/home
+add_shipping_info,page_referrer,10018,9874,0,0,0,https://shop.googlemerchandisestore.com/basket.html?,https://shop.googlemerchandisestore.com/yourinfo.html?
+add_shipping_info,page_title,19722,19722,0,0,0,Checkout Your Information,Page Unavailable
+add_shipping_info,session_engaged,19722,19721,1,0,0,0,1
+add_shipping_info,source,781,781,0,0,0,(data deleted),shop.googlemerchandisestore.com
+add_to_cart,all_data,41255,0,0,0,0,,
+add_to_cart,campaign,3134,3134,0,0,0,(data deleted),<Other>
+add_to_cart,clean_event,41251,41251,0,0,0,gtm.js,gtm.js
+add_to_cart,dclid,2,0,0,0,0,,
+add_to_cart,debug_mode,58543,0,58543,0,0,1,1
+add_to_cart,engaged_session_event,57383,0,57383,0,0,1,1
+add_to_cart,engagement_time_msec,58417,0,58417,0,0,10,9999
+add_to_cart,ga_session_id,58543,0,58543,0,0,1000175006,9999691993
+add_to_cart,ga_session_number,58543,0,58543,0,0,1,9
+add_to_cart,gclid,64,0,0,0,0,,
+add_to_cart,gclsrc,64,0,0,0,0,,
+add_to_cart,medium,3134,3134,0,0,0,(data deleted),referral
+add_to_cart,page_location,58543,58543,0,0,0,https://shop.googlemerchandisestore.com/BLM,https://shop.googlemerchandisestore.com/store.html
+add_to_cart,page_referrer,57463,30150,0,0,0,http://shop.googlemerchandisestore.com/?,https://www.googlemerchandisestore.com/?
+add_to_cart,page_title,58543,58543,0,0,0,#IamRemarkable | Shop by Brand | Google Merchandise Store,YouTube | Shop by Brand | Google Merchandise Store
+add_to_cart,session_engaged,58543,58543,0,0,0,0,1
+add_to_cart,source,3134,3134,0,0,0,(data deleted),shop.googlemerchandisestore.com
+add_to_cart,term,246,246,0,0,0,<obfuscated>,<obfuscated>
+begin_checkout,all_data,26846,0,0,0,0,,
+begin_checkout,campaign,23563,23563,0,0,0,(data deleted),<Other>
+begin_checkout,clean_event,26846,26846,0,0,0,gtm.js,gtm.js
+begin_checkout,debug_mode,38757,0,38757,0,0,1,1
+begin_checkout,engaged_session_event,37791,0,37791,0,0,1,1
+begin_checkout,engagement_time_msec,37179,0,37179,0,0,1,99
+begin_checkout,ga_session_id,38757,0,38757,0,0,1000478982,9998785876
+begin_checkout,ga_session_number,38757,0,38757,0,0,1,9
+begin_checkout,medium,23563,23563,0,0,0,(data deleted),referral
+begin_checkout,page_location,38757,38757,0,0,0,https://shop.googlemerchandisestore.com/google+redesign/apparel/mens/yourinfo.ht,https://shop.googlemerchandisestore.com/yourinfo.html/home
+begin_checkout,page_referrer,23640,23372,0,0,0,https://shop.googlemerchandisestore.com/basket.html?,https://shop.googlemerchandisestore.com/yourinfo.html?
+begin_checkout,page_title,38757,38757,0,0,0,Checkout Your Information,Payment Method
+begin_checkout,session_engaged,38757,38757,0,0,0,0,1
+begin_checkout,source,23563,23563,0,0,0,(data deleted),shop.googlemerchandisestore.com
+begin_checkout,term,4,4,0,0,0,<obfuscated>,<obfuscated>
+click,all_data,1200,0,0,0,0,,
+click,campaign,948,948,0,0,0,(data deleted),<Other>
+click,clean_event,1200,1200,0,0,0,gtm.js,gtm.js
+click,debug_mode,1446,0,1446,0,0,1,1
+click,engaged_session_event,1414,0,1414,0,0,1,1
+click,engagement_time_msec,1417,0,1417,0,0,10012,9990
+click,ga_session_id,1446,0,1446,0,0,1002788809,9980900087
+click,ga_session_number,1446,0,1446,0,0,1,9
+click,gclid,1,0,0,0,0,,
+click,gclsrc,1,0,0,0,0,,
+click,link_classes,6,6,0,0,0,btn-carousel,seoquake-params-request
+click,link_domain,1446,1446,0,0,0,docs.google.com,your.googlemerchandisestore.com
+click,link_url,1446,1446,0,0,0,http://oehha.ca.gov/,https://your.googlemerchandisestore.com/
+click,medium,948,948,0,0,0,(data deleted),referral
+click,outbound,1446,1446,0,0,0,true,true
+click,page_location,1446,1446,0,0,0,https://googlemerchandisestore.com/,https://www.googlemerchandisestore.com/
+click,page_referrer,1359,1081,0,0,0,https://shop.googlemerchandisestore.com/?,https://shop.googlemerchandisestore.com/yourinfo.html?
+click,page_title,1446,1446,0,0,0,Android Iconic 4in Decal,YouTube | Shop by Brand | Google Merchandise Store
+click,session_engaged,1446,1441,5,0,0,0,1
+click,source,943,943,0,0,0,(data deleted),shop.googlemerchandisestore.com
+click,term,28,28,0,0,0,<obfuscated>,<obfuscated>
+first_visit,engaged_session_event,257368,0,257368,0,0,1,1
+first_visit,ga_session_id,257462,0,257462,0,0,1000009656,9999997129
+first_visit,ga_session_number,257462,0,257462,0,0,1,1
+first_visit,page_location,257462,257462,0,0,0,http://shop.googlemerchandisestore.com/,https://www.googlemerchandisestore.com/store.html
+first_visit,page_referrer,165332,1583,0,0,0,http://shop.googlemerchandisestore.com/?,https://www.googlemerchandisestore.com/notify-HTTPS_Notify_Alert?
+first_visit,page_title,254591,254568,0,0,0,#IamRemarkable Ladies T-Shirt,Youth | Kids' Apparel | Google Merchandise Store
+first_visit,session_engaged,257178,0,257178,0,0,1,1
+page_view,all_data,1127818,0,0,0,0,,
+page_view,campaign,483475,483475,0,0,0,(data deleted),NewYear_V2
+page_view,clean_event,1127736,1127736,0,0,0,gtm.js,gtm.js
+page_view,dclid,12243,0,0,0,0,,
+page_view,debug_mode,1350352,0,1350352,0,0,1,1
+page_view,engaged_session_event,1307364,0,1307364,0,0,1,1
+page_view,engagement_time_msec,197781,0,197781,0,0,1,99
+page_view,entrances,332179,0,332179,0,0,1,1
+page_view,ga_session_id,1350428,0,1350428,0,0,1000009091,9999997129
+page_view,ga_session_number,1350428,0,1350428,0,0,1,99
+page_view,gclid,77243,0,0,0,0,,
+page_view,gclsrc,76541,0,0,0,0,,
+page_view,medium,483490,483490,0,0,0,(data deleted),referral
+page_view,page_location,1350428,1350428,0,0,0,http://shop.googlemerchandisestore.com/,https://www.googlemerchandisestore.com/store.html
+page_view,page_referrer,991183,357301,0,0,0,http://shop.googlemerchandisestore.com/?,https://www.googlemerchandisestore.com/store.html?
+page_view,page_title,1344251,1343567,0,0,0,#IamRemarkable Journal,ページが利用できません
+page_view,session_engaged,1350428,1350317,111,0,0,0,1
+page_view,source,479915,479915,0,0,0,(data deleted),youtube.com
+page_view,term,168220,168220,0,0,0,<obfuscated>,<obfuscated>
+purchase,all_data,4387,0,0,0,0,,
+purchase,campaign,2370,2370,0,0,0,(data deleted),<Other>
+purchase,clean_event,4387,4387,0,0,0,gtm.js,gtm.js
+purchase,coupon,3075,3075,0,0,0,7365791999877465472,9061878488185602918
+purchase,currency,5692,5692,0,0,0,USD,USD
+purchase,debug_mode,5692,0,5692,0,0,1,1
+purchase,engaged_session_event,5552,0,5552,0,0,1,1
+purchase,engagement_time_msec,5067,0,5067,0,0,1,99
+purchase,ga_session_id,5692,0,5692,0,0,1000478982,9998785876
+purchase,ga_session_number,5692,0,5692,0,0,1,9
+purchase,medium,2370,2370,0,0,0,(data deleted),referral
+purchase,page_location,5692,5692,0,0,0,https://shop.googlemerchandisestore.com/ordercompleted.html,https://shop.googlemerchandisestore.com/signin.html
+purchase,page_referrer,2393,2389,0,0,0,https://shop.googlemerchandisestore.com/revieworder.html;,https://shop.googlemerchandisestore.com/signin.html?
+purchase,page_title,5692,5692,0,0,0,Checkout Confirmation,The Google Merchandise Store - Log In
+purchase,payment_type,5242,5242,0,0,0,Pay with credit card,Pay with credit card
+purchase,promotion_name,2270,2270,0,0,0,act responsible,reach new heights
+purchase,session_engaged,5692,5691,1,0,0,0,1
+purchase,shipping_tier,4159,4159,0,0,0, FedEx Ground,UPS Next Day Air	
+purchase,source,2370,2370,0,0,0,(data deleted),shop.googlemerchandisestore.com
+purchase,tax,5242,0,455,0,4787,0,9.99
+purchase,transaction_id,5242,4786,456,0,0,1000331243,9999658701
+purchase,value,5242,0,1832,0,3410,1.4,997.5
+scroll,all_data,343550,0,0,0,0,,
+scroll,campaign,209892,209892,0,0,0,(data deleted),NewYear_V2
+scroll,clean_event,343542,343542,0,0,0,gtm.js,gtm.js
+scroll,dclid,442,0,0,0,0,,
+scroll,debug_mode,493064,0,493064,0,0,1,1
+scroll,engaged_session_event,475485,0,475485,0,0,1,1
+scroll,engagement_time_msec,474156,0,474156,0,0,1,9999
+scroll,ga_session_id,493072,0,493072,0,0,1000009656,9999997129
+scroll,ga_session_number,493072,0,493072,0,0,1,99
+scroll,gclid,5937,0,0,0,0,,
+scroll,gclsrc,5799,0,0,0,0,,
+scroll,medium,209900,209900,0,0,0,(data deleted),referral
+scroll,page_location,493072,493072,0,0,0,http://shop.googlemerchandisestore.com/,https://www.googlemerchandisestore.com/store.html
+scroll,page_referrer,421348,168383,0,0,0,http://shop.googlemerchandisestore.com/?,https://www.googlemerchandisestore.com/notify-HTTPS_Notify_Alert?
+scroll,page_title,490850,490818,0,0,0,#IamRemarkable Journal,หน้าไม่พร้อมใช้งาน
+scroll,percent_scrolled,493072,0,493072,0,0,90,90
+scroll,session_engaged,493072,493050,22,0,0,0,1
+scroll,source,208846,208846,0,0,0,(data deleted),youtube.com
+scroll,term,40344,40344,0,0,0,<obfuscated>,<obfuscated>
+select_item,all_data,20006,0,0,0,0,,
+select_item,campaign,8975,8975,0,0,0,(data deleted),NewYear_V2
+select_item,clean_event,20006,20006,0,0,0,gtm.js,gtm.js
+select_item,dclid,7,0,0,0,0,,
+select_item,debug_mode,31007,0,31007,0,0,1,1
+select_item,engaged_session_event,30201,0,30201,0,0,1,1
+select_item,engagement_time_msec,30938,0,30938,0,0,100,9999
+select_item,ga_session_id,31007,0,31007,0,0,1000175006,9998104463
+select_item,ga_session_number,31007,0,31007,0,0,1,99
+select_item,gclid,180,0,0,0,0,,
+select_item,gclsrc,179,0,0,0,0,,
+select_item,medium,8975,8975,0,0,0,(data deleted),referral
+select_item,page_location,31007,31007,0,0,0,https://shop.googlemerchandisestore.com/BLM,https://shop.googlemerchandisestore.com/store.html
+select_item,page_referrer,30237,13017,0,0,0,http://shop.googlemerchandisestore.com/store.html?,https://www.googlemerchandisestore.com/?
+select_item,page_title,31007,31007,0,0,0,#IamRemarkable | Shop by Brand | Google Merchandise Store,Youth | Kids' Apparel | Google Merchandise Store
+select_item,session_engaged,31007,31007,0,0,0,0,1
+select_item,source,8975,8975,0,0,0,(data deleted),yandex.ru
+select_item,term,750,750,0,0,0,<obfuscated>,<obfuscated>
+select_promotion,all_data,6310,0,0,0,0,,
+select_promotion,campaign,365,365,0,0,0,(data deleted),Data Share Promo
+select_promotion,clean_event,6310,6310,0,0,0,gtm.js,gtm.js
+select_promotion,debug_mode,9450,0,9450,0,0,1,1
+select_promotion,engaged_session_event,9148,0,9148,0,0,1,1
+select_promotion,engagement_time_msec,8808,0,8808,0,0,1,9986
+select_promotion,ga_session_id,9450,0,9450,0,0,1001275312,9998535481
+select_promotion,ga_session_number,9450,0,9450,0,0,1,99
+select_promotion,gclid,3,0,0,0,0,,
+select_promotion,gclsrc,3,0,0,0,0,,
+select_promotion,medium,365,365,0,0,0,(data deleted),referral
+select_promotion,page_location,9450,9450,0,0,0,http://shop.googlemerchandisestore.com/store.html,https://www.googlemerchandisestore.com/
+select_promotion,page_referrer,6147,1090,0,0,0,http://shop.googlemerchandisestore.com/basket.html?,https://www.googlemerchandisestore.com/?
+select_promotion,page_title,9450,9449,0,0,0,Apparel | Google Merchandise Store,The Google Merchandise Store - Log In
+select_promotion,session_engaged,9450,9450,0,0,0,0,1
+select_promotion,source,346,346,0,0,0,(data deleted),support.google.com
+select_promotion,term,86,86,0,0,0,<obfuscated>,<obfuscated>
+session_start,engaged_session_event,313475,0,313475,0,0,1,1
+session_start,ga_session_id,354970,0,354970,0,0,1000009091,9999997129
+session_start,ga_session_number,354970,0,354970,0,0,1,99
+session_start,page_location,354970,354970,0,0,0,http://shop.googlemerchandisestore.com/,https://www.googlemerchandisestore.com/store.html
+session_start,page_referrer,233578,16236,0,0,0,http://shop.googlemerchandisestore.com/?,https://www.googlemerchandisestore.com/notify-HTTPS_Notify_Alert?
+session_start,page_title,351678,351637,0,0,0,#IamRemarkable Journal,หน้าไม่พร้อมใช้งาน
+session_start,session_engaged,55982,0,55982,0,0,1,1
+user_engagement,all_data,788055,0,0,0,0,,
+user_engagement,campaign,617002,617002,0,0,0,(data deleted),NewYear_V2
+user_engagement,clean_event,788046,788046,0,0,0,gtm.js,gtm.js
+user_engagement,dclid,2410,0,0,0,0,,
+user_engagement,debug_mode,1058711,0,1058711,0,0,1,1
+user_engagement,engaged_session_event,1005119,0,1005119,0,0,1,1
+user_engagement,engagement_time_msec,1026907,0,1026907,0,0,1000,99999
+user_engagement,ga_session_id,1058721,0,1058721,0,0,1000009656,9999997129
+user_engagement,ga_session_number,1058721,0,1058721,0,0,1,99
+user_engagement,gclid,32127,0,0,0,0,,
+user_engagement,gclsrc,31725,0,0,0,0,,
+user_engagement,medium,617016,617016,0,0,0,(data deleted),referral
+user_engagement,page_location,1058721,1058721,0,0,0,http://shop.googlemerchandisestore.com/,https://www.googlemerchandisestore.com/store.html
+user_engagement,page_referrer,796334,318727,0,0,0,http://shop.googlemerchandisestore.com/?,https://www.googlemerchandisestore.com/store.html?
+user_engagement,page_title,1054907,1054755,0,0,0,#IamRemarkable Journal,ページが利用できません
+user_engagement,session_engaged,1058721,1058671,50,0,0,0,1
+user_engagement,source,613406,613406,0,0,0,(data deleted),youtube.com
+user_engagement,term,106357,106357,0,0,0,<obfuscated>,<obfuscated>
+view_item,all_data,292214,0,0,0,0,,
+view_item,campaign,55750,55750,0,0,0,(data deleted),NewYear_V2
+view_item,clean_event,292198,292198,0,0,0,gtm.js,gtm.js
+view_item,dclid,125,0,0,0,0,,
+view_item,debug_mode,386068,0,386068,0,0,1,1
+view_item,engaged_session_event,375781,0,375781,0,0,1,1
+view_item,engagement_time_msec,369681,0,369681,0,0,1,99999
+view_item,ga_session_id,386068,0,386068,0,0,100014094,999994533
+view_item,ga_session_number,386068,0,386068,0,0,1,99
+view_item,gclid,1736,0,0,0,0,,
+view_item,gclsrc,1619,0,0,0,0,,
+view_item,medium,55750,55750,0,0,0,(data deleted),referral
+view_item,page_location,386068,386068,0,0,0,https://googlemerchandisestore.com/Google+Redesign/Super+G+Unisex+Joggers,https://shop.googlemerchandisestore.com/storeitem.html
+view_item,page_referrer,319331,145071,0,0,0,http://shop.googlemerchandisestore.com/?,https://www.googlemerchandisestore.com/?
+view_item,page_title,384967,384487,0,0,0,#IamRemarkable Journal,Youth | Kids' Apparel | Google Merchandise Store
+view_item,session_engaged,386068,386059,9,0,0,0,1
+view_item,source,55750,55750,0,0,0,(data deleted),yandex.ru
+view_item,term,7457,7457,0,0,0,<obfuscated>,<obfuscated>
+view_item_list,all_data,10,0,0,0,0,,
+view_item_list,campaign,4,4,0,0,0,(direct),<Other>
+view_item_list,dclid,22,0,0,0,0,,
+view_item_list,debug_mode,10,0,10,0,0,1,1
+view_item_list,engaged_session_event,47,0,47,0,0,1,1
+view_item_list,ga_session_id,71,0,71,0,0,1215291814,9817840444
+view_item_list,ga_session_number,71,0,71,0,0,1,9
+view_item_list,gclid,1,0,0,0,0,,
+view_item_list,gclsrc,1,0,0,0,0,,
+view_item_list,medium,4,4,0,0,0,(none),organic
+view_item_list,page_location,71,71,0,0,0,https://shop.googlemerchandisestore.com/Google+Redesign/Accessories,https://shop.googlemerchandisestore.com/Google+Redesign/Shop+by+Brand/YouTube
+view_item_list,page_referrer,23,17,0,0,0,https://shop.googlemerchandisestore.com/?,https://shop.googlemerchandisestore.com/store.html?
+view_item_list,page_title,71,71,0,0,0,Accessories | Google Merchandise Store,YouTube | Shop by Brand | Google Merchandise Store
+view_item_list,session_engaged,71,71,0,0,0,0,1
+view_item_list,source,4,4,0,0,0,(direct),google
+view_item_list,term,2,2,0,0,0,<obfuscated>,<obfuscated>
+view_promotion,all_data,132451,0,0,0,0,,
+view_promotion,campaign,32538,32538,0,0,0,(data deleted),Holiday_V2
+view_promotion,clean_event,132446,132446,0,0,0,gtm.js,gtm.js
+view_promotion,dclid,450,0,0,0,0,,
+view_promotion,debug_mode,190098,0,190098,0,0,1,1
+view_promotion,engaged_session_event,182150,0,182150,0,0,1,1
+view_promotion,engagement_time_msec,166456,0,166456,0,0,1,9996
+view_promotion,ga_session_id,190104,0,190104,0,0,1000009091,999994533
+view_promotion,ga_session_number,190104,0,190104,0,0,1,99
+view_promotion,gclid,1189,0,0,0,0,,
+view_promotion,gclsrc,914,0,0,0,0,,
+view_promotion,medium,32548,32548,0,0,0,(data deleted),referral
+view_promotion,page_location,190104,190104,0,0,0,http://shop.googlemerchandisestore.com/,https://www.googlemerchandisestore.com/
+view_promotion,page_referrer,115878,18265,0,0,0,http://shop.googlemerchandisestore.com/basket.html?,https://www.googlemerchandisestore.com/store.html?
+view_promotion,page_title,190101,190046,0,0,0,Accessories | Google Merchandise Store,The Google Merchandise Store - Log In
+view_promotion,session_engaged,190104,190072,32,0,0,0,1
+view_promotion,source,29677,29677,0,0,0,(data deleted),youtube.com
+view_promotion,term,15179,15179,0,0,0,<obfuscated>,<obfuscated>
+view_search_results,all_data,17771,0,0,0,0,,
+view_search_results,campaign,361,361,0,0,0,(data deleted),<Other>
+view_search_results,clean_event,17771,17771,0,0,0,gtm.js,gtm.js
+view_search_results,debug_mode,26172,0,26172,0,0,1,1
+view_search_results,engaged_session_event,25233,0,25233,0,0,1,1
+view_search_results,engagement_time_msec,24566,0,24566,0,0,1,998
+view_search_results,ga_session_id,26172,0,26172,0,0,1000178538,99980196
+view_search_results,ga_session_number,26172,0,26172,0,0,1,99
+view_search_results,medium,361,361,0,0,0,(data deleted),referral
+view_search_results,page_location,26172,26172,0,0,0,https://shop.googlemerchandisestore.com/,https://shop.googlemerchandisestore.com/redirect
+view_search_results,page_referrer,24727,14228,0,0,0,http://shop.googlemerchandisestore.com/?,https://www.googlemerchandisestore.com/?
+view_search_results,page_title,26172,26172,0,0,0,Home,Store search results
+view_search_results,search_term,26172,26172,0,0,0,<obfuscated>,<obfuscated>
+view_search_results,session_engaged,26172,26172,0,0,0,0,1
+view_search_results,source,361,361,0,0,0,(data deleted),shop.googlemerchandisestore.com
+view_search_results,term,31,31,0,0,0,<obfuscated>,<obfuscated>
+view_search_results,unique_search_term,20967,0,20967,0,0,1,1

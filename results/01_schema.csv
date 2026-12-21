@@ -1,0 +1,109 @@
+field_path,data_type,tables
+app_info,"STRUCT<id STRING, version STRING, install_store STRING, firebase_app_id STRING, install_source STRING>",92
+app_info.firebase_app_id,STRING,92
+app_info.id,STRING,92
+app_info.install_source,STRING,92
+app_info.install_store,STRING,92
+app_info.version,STRING,92
+device,"STRUCT<category STRING, mobile_brand_name STRING, mobile_model_name STRING, mobile_marketing_name STRING, mobile_os_hardware_model INT64, operating_system STRING, operating_system_version STRING, vendor_id INT64, advertising_id INT64, language STRING, is_limited_ad_tracking STRING, time_zone_offset_seconds INT64, web_info STRUCT<browser STRING, browser_version STRING>>",92
+device.advertising_id,INT64,92
+device.category,STRING,92
+device.is_limited_ad_tracking,STRING,92
+device.language,STRING,92
+device.mobile_brand_name,STRING,92
+device.mobile_marketing_name,STRING,92
+device.mobile_model_name,STRING,92
+device.mobile_os_hardware_model,INT64,92
+device.operating_system,STRING,92
+device.operating_system_version,STRING,92
+device.time_zone_offset_seconds,INT64,92
+device.vendor_id,INT64,92
+device.web_info,"STRUCT<browser STRING, browser_version STRING>",92
+device.web_info.browser,STRING,92
+device.web_info.browser_version,STRING,92
+ecommerce,"STRUCT<total_item_quantity INT64, purchase_revenue_in_usd FLOAT64, purchase_revenue FLOAT64, refund_value_in_usd FLOAT64, refund_value FLOAT64, shipping_value_in_usd FLOAT64, shipping_value FLOAT64, tax_value_in_usd FLOAT64, tax_value FLOAT64, unique_items INT64, transaction_id STRING>",92
+ecommerce.purchase_revenue,FLOAT64,92
+ecommerce.purchase_revenue_in_usd,FLOAT64,92
+ecommerce.refund_value,FLOAT64,92
+ecommerce.refund_value_in_usd,FLOAT64,92
+ecommerce.shipping_value,FLOAT64,92
+ecommerce.shipping_value_in_usd,FLOAT64,92
+ecommerce.tax_value,FLOAT64,92
+ecommerce.tax_value_in_usd,FLOAT64,92
+ecommerce.total_item_quantity,INT64,92
+ecommerce.transaction_id,STRING,92
+ecommerce.unique_items,INT64,92
+event_bundle_sequence_id,INT64,92
+event_date,STRING,92
+event_dimensions,STRUCT<hostname STRING>,92
+event_dimensions.hostname,STRING,92
+event_name,STRING,92
+event_params,"ARRAY<STRUCT<key STRING, value STRUCT<string_value STRING, int_value INT64, float_value FLOAT64, double_value FLOAT64>>>",92
+event_params.key,STRING,92
+event_params.value,"STRUCT<string_value STRING, int_value INT64, float_value FLOAT64, double_value FLOAT64>",92
+event_params.value.double_value,FLOAT64,92
+event_params.value.float_value,FLOAT64,92
+event_params.value.int_value,INT64,92
+event_params.value.string_value,STRING,92
+event_previous_timestamp,INT64,92
+event_server_timestamp_offset,INT64,92
+event_timestamp,INT64,92
+event_value_in_usd,FLOAT64,92
+geo,"STRUCT<continent STRING, sub_continent STRING, country STRING, region STRING, city STRING, metro STRING>",92
+geo.city,STRING,92
+geo.continent,STRING,92
+geo.country,STRING,92
+geo.metro,STRING,92
+geo.region,STRING,92
+geo.sub_continent,STRING,92
+items,"ARRAY<STRUCT<item_id STRING, item_name STRING, item_brand STRING, item_variant STRING, item_category STRING, item_category2 STRING, item_category3 STRING, item_category4 STRING, item_category5 STRING, price_in_usd FLOAT64, price FLOAT64, quantity INT64, item_revenue_in_usd FLOAT64, item_revenue FLOAT64, item_refund_in_usd FLOAT64, item_refund FLOAT64, coupon STRING, affiliation STRING, location_id STRING, item_list_id STRING, item_list_name STRING, item_list_index STRING, promotion_id STRING, promotion_name STRING, creative_name STRING, creative_slot STRING>>",92
+items.affiliation,STRING,92
+items.coupon,STRING,92
+items.creative_name,STRING,92
+items.creative_slot,STRING,92
+items.item_brand,STRING,92
+items.item_category,STRING,92
+items.item_category2,STRING,92
+items.item_category3,STRING,92
+items.item_category4,STRING,92
+items.item_category5,STRING,92
+items.item_id,STRING,92
+items.item_list_id,STRING,92
+items.item_list_index,STRING,92
+items.item_list_name,STRING,92
+items.item_name,STRING,92
+items.item_refund,FLOAT64,92
+items.item_refund_in_usd,FLOAT64,92
+items.item_revenue,FLOAT64,92
+items.item_revenue_in_usd,FLOAT64,92
+items.item_variant,STRING,92
+items.location_id,STRING,92
+items.price,FLOAT64,92
+items.price_in_usd,FLOAT64,92
+items.promotion_id,STRING,92
+items.promotion_name,STRING,92
+items.quantity,INT64,92
+platform,STRING,92
+privacy_info,"STRUCT<analytics_storage INT64, ads_storage INT64, uses_transient_token STRING>",92
+privacy_info.ads_storage,INT64,92
+privacy_info.analytics_storage,INT64,92
+privacy_info.uses_transient_token,STRING,92
+stream_id,INT64,92
+traffic_source,"STRUCT<medium STRING, name STRING, source STRING>",92
+traffic_source.medium,STRING,92
+traffic_source.name,STRING,92
+traffic_source.source,STRING,92
+user_first_touch_timestamp,INT64,92
+user_id,STRING,92
+user_ltv,"STRUCT<revenue FLOAT64, currency STRING>",92
+user_ltv.currency,STRING,92
+user_ltv.revenue,FLOAT64,92
+user_properties,"ARRAY<STRUCT<key INT64, value STRUCT<string_value INT64, int_value INT64, float_value INT64, double_value INT64, set_timestamp_micros INT64>>>",92
+user_properties.key,INT64,92
+user_properties.value,"STRUCT<string_value INT64, int_value INT64, float_value INT64, double_value INT64, set_timestamp_micros INT64>",92
+user_properties.value.double_value,INT64,92
+user_properties.value.float_value,INT64,92
+user_properties.value.int_value,INT64,92
+user_properties.value.set_timestamp_micros,INT64,92
+user_properties.value.string_value,INT64,92
+user_pseudo_id,STRING,92

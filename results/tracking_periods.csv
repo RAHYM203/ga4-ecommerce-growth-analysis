@@ -1,0 +1,5 @@
+period,sessions,view_item,add_to_cart,begin_checkout,add_shipping_info,add_payment_info,purchase,purchase_without_cart,purchase_without_view,pct_purchase_sessions_without_cart,add_to_cart_events,checkout_events_per_session,purchase_events,purchase_events_without_revenue,purchase_events_without_short_id,revenue_usd_all_events
+1-15 Nov,50124,11630,1,2021,2020,942,603,603,13,100.0,4,1.92,669,2,458,46217.0
+16-25 Nov,38900,9892,611,1653,1652,922,620,524,11,84.5,1740,2.19,961,32,32,65104.0
+26 Nov-25 Jan,248669,50255,13636,6936,6937,4592,3373,800,114,23.7,54090,4.19,3780,184,184,248651.0
+26-31 Jan,22436,5243,940,496,496,359,252,73,12,29.0,2709,4.39,282,232,232,2193.0

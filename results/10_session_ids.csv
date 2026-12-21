@@ -1,0 +1,2 @@
+events,events_without_user,events_without_session_id,users,distinct_ga_session_id,user_session_pairs,session_ids_shared_by_users,sessions_with_a_shared_id,sessions_over_two_or_more_dates,sessions_with_several_numbers,sessions_without_session_start,sessions_with_several_starts,sessions_without_page_view,sessions_longer_than_24h
+4295584,0,0,270154,349545,360129,9906,20490,845,0,5272,105,26446,3

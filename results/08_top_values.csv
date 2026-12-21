@@ -1,0 +1,87 @@
+field,value,events,users
+device.category,desktop,2498330,158917
+device.category,mobile,1704069,109195
+device.category,tablet,93185,6250
+device.language,,1829035,78704
+device.language,en-us,1670532,130202
+device.language,en-gb,263013,20161
+device.language,zh,127936,9951
+device.language,en,122933,9344
+device.language,en-ca,95199,7628
+device.language,fr,62210,4572
+device.language,es-es,60799,4766
+device.language,de,34587,2703
+device.language,ko,29340,2283
+device.mobile_brand_name,Apple,1827605,116754
+device.mobile_brand_name,Google,1507494,96626
+device.mobile_brand_name,<Other>,329271,21293
+device.mobile_brand_name,Samsung,312217,20114
+device.mobile_brand_name,Microsoft,104988,6835
+device.mobile_brand_name,Xiaomi,95651,6233
+device.mobile_brand_name,Huawei,59690,4072
+device.mobile_brand_name,Mozilla,58668,4019
+device.operating_system,Web,2505847,159541
+device.operating_system,iOS,498649,32113
+device.operating_system,Windows,497689,32036
+device.operating_system,Android,364111,23994
+device.operating_system,Macintosh,318965,20663
+device.operating_system,<Other>,110323,7011
+device.web_info.browser,Chrome,2927159,185475
+device.web_info.browser,Safari,1026774,66388
+device.web_info.browser,<Other>,114439,7220
+device.web_info.browser,Edge,94394,6174
+device.web_info.browser,Firefox,77824,5217
+device.web_info.browser,Android Webview,54994,3643
+geo.city,(not set),1795444,112292
+geo.city,Ashburn,87504,5456
+geo.city,New York,78933,4873
+geo.city,Singapore,54994,3478
+geo.city,London,44032,2792
+geo.city,Boston,39832,2576
+geo.city,Toronto,38300,2501
+geo.city,San Jose,37945,2362
+geo.city,Los Angeles,36539,2255
+geo.city,Chicago,35043,1971
+geo.continent,Americas,2404732,149218
+geo.continent,Asia,998280,64267
+geo.continent,Europe,793186,50463
+geo.continent,Oceania,45933,2824
+geo.continent,Africa,42536,2770
+geo.continent,(not set),10917,612
+geo.country,United States,1910483,118493
+geo.country,India,391859,25367
+geo.country,Canada,324261,20268
+geo.country,United Kingdom,133383,8527
+geo.country,France,82514,5381
+geo.country,Spain,81713,5044
+geo.country,China,76159,4620
+geo.country,Taiwan,72484,4568
+geo.country,Germany,71673,4866
+geo.country,Italy,61258,3750
+geo.metro,(not set),4295584,270154
+geo.region,California,408582,25048
+geo.region,(not set),403316,25392
+geo.region,Texas,146884,8725
+geo.region,Ontario,136793,8762
+geo.region,New York,128788,8143
+geo.region,Virginia,121919,7789
+geo.region,England,118312,7542
+geo.region,Florida,92708,5486
+geo.region,Illinois,73688,4553
+geo.region,Massachusetts,72918,4613
+traffic_source.medium,organic,1439399,112358
+traffic_source.medium,(none),989684,75951
+traffic_source.medium,referral,778087,55495
+traffic_source.medium,<Other>,597482,51038
+traffic_source.medium,(data deleted),313917,18204
+traffic_source.medium,cpc,177015,15528
+traffic_source.name,(organic),1439399,112358
+traffic_source.name,(direct),989684,75951
+traffic_source.name,<Other>,782379,66287
+traffic_source.name,(referral),778077,55494
+traffic_source.name,(data deleted),306045,17896
+traffic_source.source,google,1500418,117476
+traffic_source.source,<Other>,1131013,90751
+traffic_source.source,(direct),989684,75951
+traffic_source.source,shop.googlemerchandisestore.com,365774,26065
+traffic_source.source,(data deleted),308695,17951

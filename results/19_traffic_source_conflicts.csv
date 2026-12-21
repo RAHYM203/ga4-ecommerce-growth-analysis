@@ -1,0 +1,11 @@
+user_group,users,pct_users,purchasers,pct_purchasers,revenue_usd,pct_revenue
+0 all users,270154,100.0,4419,100.0,362165.0,100.0
+1 several source and medium pairs,42260,15.64,3176,71.87,286639.0,79.15
+2 no fully real pair,73263,27.12,513,11.61,32983.0,9.11
+3 exactly one real pair,176667,65.39,1875,42.43,133697.0,36.92
+4 two or more real pairs,20224,7.49,2031,45.96,195485.0,53.98
+5 no real medium,42689,15.8,299,6.77,18266.0,5.04
+6 exactly one real medium,201190,74.47,1712,38.74,115659.0,31.94
+7 two or more real mediums,26275,9.73,2408,54.49,228240.0,63.02
+8 several device categories,4182,1.55,668,15.12,64675.0,17.86
+9 several countries,0,0.0,0,0.0,0.0,0.0

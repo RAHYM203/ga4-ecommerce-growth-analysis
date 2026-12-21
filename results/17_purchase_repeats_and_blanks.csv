@@ -1,0 +1,6 @@
+period,kind,events,sessions,revenue_usd,blank_with_real_order_in_session,repeat_within_1_min,repeat_after_1_hour,on_order_completed_page
+1 Nov to 25 Jan,blank,218,201,0.0,4,0,0,215
+1 Nov to 25 Jan,first record,4868,4397,337952.0,0,0,0,4868
+1 Nov to 25 Jan,repeat,324,296,22020.0,0,295,0,324
+26 to 31 Jan,blank,232,210,0.0,5,0,0,232
+26 to 31 Jan,first record,50,49,2193.0,0,0,0,50

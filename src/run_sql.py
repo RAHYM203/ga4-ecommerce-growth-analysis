@@ -36,7 +36,8 @@ def log_query(sql_file, size):
         writer.writerow([run_at, sql_file.name, size])
 
 
-def run(client, sql_file):
+def start(client, sql_file):
+    """Dry-run and log one file, then start the real query without waiting."""
     sql = sql_file.read_text(encoding="utf-8")
     dry_run = client.query(
         sql, job_config=bigquery.QueryJobConfig(dry_run=True, use_query_cache=False)
@@ -46,8 +47,11 @@ def run(client, sql_file):
     if total > MAX_TOTAL_BYTES:
         sys.exit(f"Stopped before {sql_file.name}: total would be {total:,} bytes.")
     log_query(sql_file, size)
+    return client.query(sql), size
 
-    rows = client.query(sql).result()
+
+def save(sql_file, job, size):
+    rows = job.result()
     out = RESULTS / f"{sql_file.stem}.csv"
     with out.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
@@ -62,8 +66,10 @@ def main():
         sys.exit("Set GCP_PROJECT and pass at least one SQL file.")
     RESULTS.mkdir(exist_ok=True)
     client = bigquery.Client(project=project)
-    for path in sys.argv[1:]:
-        run(client, Path(path))
+    files = [Path(path) for path in sys.argv[1:]]
+    jobs = [(sql_file, *start(client, sql_file)) for sql_file in files]
+    for sql_file, job, size in jobs:
+        save(sql_file, job, size)
 
 
 if __name__ == "__main__":

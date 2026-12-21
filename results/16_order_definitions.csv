@@ -1,0 +1,11 @@
+period,definition,orders,purchasers,events_covered,revenue_usd,item_revenue_usd,orders_without_revenue,average_order_usd
+A all 92 days,1 every purchase event,5692,4419,5692,362165.0,362110.0,450,69.09
+A all 92 days,"2 distinct ecommerce.transaction_id, missing IDs dropped",4451,3703,4786,308200.0,308122.0,0,69.24
+A all 92 days,3 distinct full transaction_id parameter,4918,4066,5242,340145.0,340100.0,0,69.16
+A all 92 days,"4 full ID, or user and session when it is missing",5329,4419,5692,340145.0,340100.0,411,69.16
+A all 92 days,5 one order per user and session,4848,4419,5692,318790.0,318742.0,402,71.7
+B 1 Nov to 25 Jan,1 every purchase event,5410,4195,5410,359972.0,359919.0,218,69.33
+B 1 Nov to 25 Jan,"2 distinct ecommerce.transaction_id, missing IDs dropped",4401,3660,4736,306007.0,305931.0,0,69.53
+B 1 Nov to 25 Jan,3 distinct full transaction_id parameter,4868,4023,5192,337952.0,337909.0,0,69.42
+B 1 Nov to 25 Jan,"4 full ID, or user and session when it is missing",5069,4195,5410,337952.0,337909.0,201,69.42
+B 1 Nov to 25 Jan,5 one order per user and session,4594,4195,5410,316608.0,316562.0,197,72.01

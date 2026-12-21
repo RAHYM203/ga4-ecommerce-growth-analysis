@@ -1,0 +1,37 @@
+month,session_source,sessions,pct_of_month,with_gclid_key,purchase_sessions,revenue_usd,first_sessions,first_sessions_matching_traffic_source,most_common_traffic_source
+202011,google / organic,26585,24.52,1429,564,50658.0,19346,17514,google / organic
+202011,no source value,23532,21.71,2856,1,12.0,15970,0,
+202011,shop.googlemerchandisestore.com / referral,18503,17.07,451,399,38853.0,8167,2665,
+202011,(direct) / (none),13312,12.28,348,112,8120.0,11176,11176,(direct) / (none)
+202011,<Other> / <Other>,9000,8.3,263,57,4069.0,8492,8492,<Other> / <Other>
+202011,<Other> / referral,7199,6.64,134,348,29805.0,4735,4431,<Other> / referral
+202011,google / cpc,2696,2.49,77,12,849.0,2568,2568,google / cpc
+202011,(data deleted) / (data deleted),2178,2.01,16,58,4103.0,50,50,
+202011,<Other> / organic,1703,1.57,47,8,1455.0,1553,1553,<Other> / organic
+202011,googlemerchandisestore.com / referral,1237,1.14,2,17,2915.0,537,0,
+202011,analytics.google.com / referral,1046,0.96,0,0,0.0,92,0,
+202011,Partners / affiliate,361,0.33,0,0,0.0,132,0,
+202012,google / organic,34521,25.89,7010,720,47860.0,27217,21966,google / organic
+202012,no source value,34359,25.77,16549,0,0.0,27911,0,google / organic
+202012,shop.googlemerchandisestore.com / referral,19114,14.33,1338,505,44888.0,8566,3139,
+202012,(direct) / (none),15622,11.71,361,153,13515.0,13040,13040,(direct) / (none)
+202012,<Other> / <Other>,10346,7.76,284,47,3195.0,9699,9699,<Other> / <Other>
+202012,<Other> / referral,8374,6.28,155,467,36818.0,5609,5173,<Other> / referral
+202012,google / cpc,3211,2.41,74,27,1676.0,3024,3020,google / cpc
+202012,(data deleted) / (data deleted),2617,1.96,60,110,7352.0,47,47,
+202012,<Other> / organic,1953,1.46,56,14,835.0,1776,1776,<Other> / organic
+202012,googlemerchandisestore.com / referral,1313,0.98,4,19,975.0,640,0,
+202012,analytics.google.com / referral,819,0.61,1,1,0.0,100,0,
+202012,Partners / affiliate,231,0.17,0,1,144.0,87,0,
+202101,no source value,37427,31.62,19163,0,0.0,31068,0,google / organic
+202101,google / organic,34925,29.5,7293,349,16843.0,29311,17277,google / organic
+202101,shop.googlemerchandisestore.com / referral,14642,12.37,1501,336,18038.0,6383,1791,
+202101,(direct) / (none),9082,7.67,25,65,3994.0,7420,7420,(direct) / (none)
+202101,<Other> / <Other>,6110,5.16,16,33,2049.0,5661,5661,<Other> / <Other>
+202101,<Other> / referral,5101,4.31,9,230,12058.0,3542,2944,<Other> / referral
+202101,google / cpc,1800,1.52,8,10,672.0,1676,1675,google / cpc
+202101,(data deleted) / (data deleted),1709,1.44,15,39,2129.0,22,22,
+202101,analytics.google.com / referral,1678,1.42,4,0,0.0,829,0,
+202101,<Other> / organic,1133,0.96,3,4,132.0,979,979,<Other> / organic
+202101,googlemerchandisestore.com / referral,1046,0.88,7,12,301.0,472,0,
+202101,Partners / affiliate,767,0.65,0,1,23.0,522,0,
