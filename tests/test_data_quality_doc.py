@@ -103,6 +103,30 @@ def checks():
     yield eight, f"{n(f(order, 'shipping_before_checkout'))} of {n(f(order, 'purchase_sessions'))}"
     yield eight, f"{early['checkout_events_per_session']:.2f}", f"{clean['checkout_events_per_session']:.2f}"
 
+    yield seven, n(pick("22_", "events", items_in_event="0"))
+    product_views = [f(r, "view_item_without_items") for r in rows("30_") if r["event_name"] == "view_item" and r["page_kind"] == "product page"]
+    assert pick("22_", "events", items_in_event="0") - product_views[0] == 1
+
+    nine = "9. add_to_cart never"
+    carts = [r for r in rows("30_") if r["event_name"] == "add_to_cart"]
+    assert not any(r["page_kind"] == "product page" for r in carts)
+    yield nine, n(sum(f(r, "events") for r in carts)), n(pick("30_", "events", event_name="page_view", page_kind="product page"))
+    days = rows("51_")
+    yield nine, f"{n(sum(f(r, 'purchase_with_basket') for r in days))} of the {n(sum(f(r, 'purchase_sessions') for r in days))}"
+
+    blank = "Purchases without ID"
+    total_blank, early_blank = f(money, "revenue_zero"), pick("26_", "blank_events", period="1", dimension="all")
+    tests = {r["dimension"]: r for r in rows("blank_purchase_test")}
+    yield blank, n(total_blank), n(pick("26_", "blank_events", period="26", dimension="all")), n(early_blank)
+    yield blank, f"{tests['day']['groups_with_blanks']} of the {tests['day']['groups']} days", f"{tests['day']['its_blanks']} of {tests['day']['its_purchases']}"
+    assert float(tests["day"]["p_holm"]) < 0.001 and tests["day"]["group_with_most_blanks"] == "20201230"
+    yield blank, *(pct(pick("26_", "pct_blank", period="1", value=v)) for v in ("desktop", "mobile", "tablet", "India", "United States"))
+    yield blank, *(f"{float(tests[k]['p_holm']):.2f}" for k in ("device", "browser", "country"))
+    for span in ("A", "B"):
+        count, revenue = definition(3, "orders", span), definition(3, "revenue_usd", span)
+        counted = count + (total_blank if span == "A" else early_blank)
+        yield blank, n(count), n(counted), f"${revenue / count:.2f}", f"${revenue / counted:.2f}"
+
     small = "Smaller problems"
     yield small, n(f(sess, "session_ids_shared_by_users")), n(f(sess, "sessions_with_a_shared_id")), n(f(sess, "sessions_without_session_start"))
     assert float(sess["events_without_user"]) == float(sess["events_without_session_id"]) == 0

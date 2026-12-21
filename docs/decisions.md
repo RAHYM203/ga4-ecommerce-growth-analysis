@@ -15,4 +15,10 @@ Each choice, with the reason. Evidence is in [data_quality.md](data_quality.md).
 | 2026-12-21 | A product page view is a `view_item` event without items | Events with many items are category lists |
 | 2026-12-21 | Acquisition source is `traffic_source` on the user's first event, with hidden values shown as unknown | The field changes for some users |
 | 2026-12-21 | Large orders are kept | They look plausible and nothing marks them as errors |
-| 2026-12-21 | No tables are created in BigQuery | Sandbox storage is limited |
+| 2026-12-21 | No tables are created in BigQuery during the audit | Sandbox storage is limited |
+| 2026-12-21 | The funnel window starts on 26 November | Daily `add_to_cart` sessions jump from 80 on 25 November to 287 on the 26th and stay near that level; 25 November is a partial day ([51](../sql/51_cart_signal_by_day.sql)) |
+| 2026-12-21 | The cart step is an `add_to_cart` event or a basket page view | `add_to_cart` never fires on product pages ([30](../sql/30_cart_signal_pages.sql)) |
+| 2026-12-21 | Tied events are put in funnel order | A tie then never breaks a funnel; Phase 1 found no tie between payment and purchase |
+| 2026-12-21 | Main channel rule: first event in the period. Alternative: first known channel | The first event is closest to acquisition; the alternative shows how much hidden values matter |
+| 2026-12-21 | The store's own site as source is Unattributable | It says nothing about where the user came from |
+| 2026-12-21 | Four narrow tables in the `ga4_growth` dataset, about 60 MB | Later queries become almost free; sandbox tables expire after 60 days and can be rebuilt from SQL files 40 to 44 |

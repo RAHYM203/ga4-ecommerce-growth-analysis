@@ -1,0 +1,133 @@
+period,dimension,value,purchase_events,blank_events,pct_blank
+1 Nov to 25 Jan,all,all,5410,218,4.03
+26 to 31 Jan,all,all,282,232,82.27
+1 Nov to 25 Jan,browser,<Other>,129,8,6.2
+1 Nov to 25 Jan,browser,Android Webview,96,2,2.08
+1 Nov to 25 Jan,browser,Chrome,3709,143,3.86
+1 Nov to 25 Jan,browser,Edge,72,4,5.56
+1 Nov to 25 Jan,browser,Firefox,82,7,8.54
+1 Nov to 25 Jan,browser,Safari,1322,54,4.08
+26 to 31 Jan,browser,<Other>,12,9,75.0
+26 to 31 Jan,browser,Android Webview,6,6,100.0
+26 to 31 Jan,browser,Chrome,182,145,79.67
+26 to 31 Jan,browser,Edge,7,7,100.0
+26 to 31 Jan,browser,Firefox,5,3,60.0
+26 to 31 Jan,browser,Safari,70,62,88.57
+1 Nov to 25 Jan,country,Canada,443,15,3.39
+1 Nov to 25 Jan,country,India,509,32,6.29
+1 Nov to 25 Jan,country,United States,2361,103,4.36
+1 Nov to 25 Jan,country,other,2097,68,3.24
+26 to 31 Jan,country,Canada,23,21,91.3
+26 to 31 Jan,country,India,21,17,80.95
+26 to 31 Jan,country,United States,120,102,85.0
+26 to 31 Jan,country,other,118,92,77.97
+1 Nov to 25 Jan,day,20201101,14,0,0.0
+1 Nov to 25 Jan,day,20201102,49,0,0.0
+1 Nov to 25 Jan,day,20201103,49,0,0.0
+1 Nov to 25 Jan,day,20201104,46,0,0.0
+1 Nov to 25 Jan,day,20201105,26,0,0.0
+1 Nov to 25 Jan,day,20201106,58,0,0.0
+1 Nov to 25 Jan,day,20201107,31,0,0.0
+1 Nov to 25 Jan,day,20201108,32,0,0.0
+1 Nov to 25 Jan,day,20201109,52,0,0.0
+1 Nov to 25 Jan,day,20201110,64,1,1.56
+1 Nov to 25 Jan,day,20201111,64,1,1.56
+1 Nov to 25 Jan,day,20201112,54,0,0.0
+1 Nov to 25 Jan,day,20201113,79,0,0.0
+1 Nov to 25 Jan,day,20201114,30,0,0.0
+1 Nov to 25 Jan,day,20201115,21,0,0.0
+1 Nov to 25 Jan,day,20201116,69,0,0.0
+1 Nov to 25 Jan,day,20201117,98,0,0.0
+1 Nov to 25 Jan,day,20201118,68,1,1.47
+1 Nov to 25 Jan,day,20201119,84,5,5.95
+1 Nov to 25 Jan,day,20201120,118,12,10.17
+1 Nov to 25 Jan,day,20201121,68,2,2.94
+1 Nov to 25 Jan,day,20201122,60,2,3.33
+1 Nov to 25 Jan,day,20201123,141,3,2.13
+1 Nov to 25 Jan,day,20201124,147,2,1.36
+1 Nov to 25 Jan,day,20201125,108,5,4.63
+1 Nov to 25 Jan,day,20201126,57,3,5.26
+1 Nov to 25 Jan,day,20201127,97,4,4.12
+1 Nov to 25 Jan,day,20201128,78,8,10.26
+1 Nov to 25 Jan,day,20201129,51,2,3.92
+1 Nov to 25 Jan,day,20201130,141,5,3.55
+1 Nov to 25 Jan,day,20201201,107,10,9.35
+1 Nov to 25 Jan,day,20201202,82,4,4.88
+1 Nov to 25 Jan,day,20201203,90,3,3.33
+1 Nov to 25 Jan,day,20201204,96,3,3.13
+1 Nov to 25 Jan,day,20201205,87,2,2.3
+1 Nov to 25 Jan,day,20201206,42,1,2.38
+1 Nov to 25 Jan,day,20201207,110,4,3.64
+1 Nov to 25 Jan,day,20201208,122,1,0.82
+1 Nov to 25 Jan,day,20201209,150,5,3.33
+1 Nov to 25 Jan,day,20201210,143,6,4.2
+1 Nov to 25 Jan,day,20201211,160,5,3.13
+1 Nov to 25 Jan,day,20201212,106,5,4.72
+1 Nov to 25 Jan,day,20201213,74,6,8.11
+1 Nov to 25 Jan,day,20201214,99,5,5.05
+1 Nov to 25 Jan,day,20201215,139,6,4.32
+1 Nov to 25 Jan,day,20201216,143,0,0.0
+1 Nov to 25 Jan,day,20201217,126,1,0.79
+1 Nov to 25 Jan,day,20201218,107,1,0.93
+1 Nov to 25 Jan,day,20201219,52,1,1.92
+1 Nov to 25 Jan,day,20201220,20,1,5.0
+1 Nov to 25 Jan,day,20201221,53,2,3.77
+1 Nov to 25 Jan,day,20201222,60,3,5.0
+1 Nov to 25 Jan,day,20201223,67,0,0.0
+1 Nov to 25 Jan,day,20201224,23,1,4.35
+1 Nov to 25 Jan,day,20201225,17,1,5.88
+1 Nov to 25 Jan,day,20201226,17,1,5.88
+1 Nov to 25 Jan,day,20201227,20,0,0.0
+1 Nov to 25 Jan,day,20201228,36,1,2.78
+1 Nov to 25 Jan,day,20201229,24,0,0.0
+1 Nov to 25 Jan,day,20201230,37,15,40.54
+1 Nov to 25 Jan,day,20201231,25,0,0.0
+1 Nov to 25 Jan,day,20210101,14,0,0.0
+1 Nov to 25 Jan,day,20210102,14,1,7.14
+1 Nov to 25 Jan,day,20210103,14,1,7.14
+1 Nov to 25 Jan,day,20210104,16,0,0.0
+1 Nov to 25 Jan,day,20210105,29,1,3.45
+1 Nov to 25 Jan,day,20210106,31,0,0.0
+1 Nov to 25 Jan,day,20210107,26,3,11.54
+1 Nov to 25 Jan,day,20210108,34,3,8.82
+1 Nov to 25 Jan,day,20210109,20,1,5.0
+1 Nov to 25 Jan,day,20210110,14,0,0.0
+1 Nov to 25 Jan,day,20210111,28,1,3.57
+1 Nov to 25 Jan,day,20210112,48,2,4.17
+1 Nov to 25 Jan,day,20210113,36,2,5.56
+1 Nov to 25 Jan,day,20210114,54,5,9.26
+1 Nov to 25 Jan,day,20210115,47,5,10.64
+1 Nov to 25 Jan,day,20210116,27,3,11.11
+1 Nov to 25 Jan,day,20210117,14,2,14.29
+1 Nov to 25 Jan,day,20210118,19,1,5.26
+1 Nov to 25 Jan,day,20210119,49,4,8.16
+1 Nov to 25 Jan,day,20210120,96,12,12.5
+1 Nov to 25 Jan,day,20210121,52,2,3.85
+1 Nov to 25 Jan,day,20210122,100,7,7.0
+1 Nov to 25 Jan,day,20210123,43,2,4.65
+1 Nov to 25 Jan,day,20210124,36,2,5.56
+1 Nov to 25 Jan,day,20210125,61,8,13.11
+26 to 31 Jan,day,20210126,55,33,60.0
+26 to 31 Jan,day,20210127,54,42,77.78
+26 to 31 Jan,day,20210128,69,64,92.75
+26 to 31 Jan,day,20210129,54,48,88.89
+26 to 31 Jan,day,20210130,31,26,83.87
+26 to 31 Jan,day,20210131,19,19,100.0
+1 Nov to 25 Jan,device,desktop,3092,118,3.82
+1 Nov to 25 Jan,device,mobile,2215,95,4.29
+1 Nov to 25 Jan,device,tablet,103,5,4.85
+26 to 31 Jan,device,desktop,134,110,82.09
+26 to 31 Jan,device,mobile,140,114,81.43
+26 to 31 Jan,device,tablet,8,8,100.0
+1 Nov to 25 Jan,system,<Other>,156,1,0.64
+1 Nov to 25 Jan,system,Android,449,23,5.12
+1 Nov to 25 Jan,system,Macintosh,406,13,3.2
+1 Nov to 25 Jan,system,Web,3169,127,4.01
+1 Nov to 25 Jan,system,Windows,594,23,3.87
+1 Nov to 25 Jan,system,iOS,636,31,4.87
+26 to 31 Jan,system,<Other>,5,5,100.0
+26 to 31 Jan,system,Android,39,30,76.92
+26 to 31 Jan,system,Macintosh,14,11,78.57
+26 to 31 Jan,system,Web,143,115,80.42
+26 to 31 Jan,system,Windows,33,28,84.85
+26 to 31 Jan,system,iOS,48,43,89.58

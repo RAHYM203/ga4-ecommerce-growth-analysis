@@ -29,3 +29,16 @@ run_at_utc,sql_file,bytes
 2026-12-21T20:51:32+00:00,23_session_source_classes.sql,1598890523
 2026-12-21T20:51:35+00:00,24_acquisition_source.sql,1679326336
 2026-12-21T20:51:38+00:00,25_event_date_timezone.sql,77320512
+2026-12-21T20:55:02+00:00,26_blank_purchases.sql,248330683
+2026-12-21T20:55:06+00:00,27_product_view_evidence.sql,2388485428
+2026-12-21T20:55:10+00:00,28_cart_item_evidence.sql,2342635795
+2026-12-21T20:55:12+00:00,29_session_event_timeline.sql,53531141
+2026-12-21T20:56:50+00:00,40_create_dataset.sql,0
+2026-12-21T21:51:26+00:00,30_cart_signal_pages.sql,2431441268
+2026-12-21T21:51:30+00:00,31_item_catalogue.sql,339754949
+2026-12-21T21:51:34+00:00,41_table_sessions.sql,2712913919
+2026-12-21T21:51:37+00:00,42_table_orders.sql,1633255195
+2026-12-21T21:51:40+00:00,43_table_users.sql,398338978
+2026-12-21T21:52:29+00:00,44_table_session_products.sql,2625682468
+2026-12-21T21:55:18+00:00,50_funnel_definitions.sql,4601260
+2026-12-21T21:55:19+00:00,51_cart_signal_by_day.sql,4601260

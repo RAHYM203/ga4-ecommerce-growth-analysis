@@ -1,1 +1,5 @@
 google-cloud-bigquery
+pandas
+scipy
+pyarrow
+db-dtypes

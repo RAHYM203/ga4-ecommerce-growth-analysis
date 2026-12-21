@@ -1,0 +1,6 @@
+dimension,groups,groups_with_blanks,p_value,group_with_most_blanks,its_blanks,its_purchases,p_holm
+browser,6,6,0.17409,Chrome,143,3709,0.47292
+country,4,4,0.01025,United States,103,2361,0.041
+day,86,62,5e-05,20201230,15,37,0.00025
+device,3,3,0.63137,desktop,118,3092,0.63137
+system,6,6,0.15764,Web,127,3169,0.47292

@@ -6,7 +6,7 @@ This is an audit of Google's obfuscated GA4 sample from the Google Merchandise S
 In this data `user_pseudo_id` is a browser or device, not a person. "User" below always means that.
 
 **Short answer:** good enough for orders and revenue from 1 November to 25 January, and for cart analysis from
-26 November to 25 January. Marketing channels can only be read with large gaps. Profit, return on ad spend
+26 November to 25 January if the basket page is used as a cart signal (problem 9). Marketing channels can only be read with large gaps. Profit, return on ad spend
 and seasonality cannot be answered.
 
 ## Headline totals
@@ -79,11 +79,11 @@ and seasonality cannot be answered.
 - **Source:** [19](../sql/19_traffic_source_conflicts.sql), [24](../sql/24_acquisition_source.sql).
 
 ### 7. view_item is mostly category lists, not product pages
-- **What:** 56.89% of the 386,068 `view_item` events contain 12 or more products, and most of these are on category pages. The 37.35% with no item data have product names as their most common page titles, so they look like the real product page views.
+- **What:** 56.89% of the 386,068 `view_item` events contain 12 or more products, and most of these are on category pages. The 37.35% with no item data have product names as their most common page titles, so they look like the real product page views. The page addresses confirm it: all but one of the 144,192 events without items are on addresses that never show a list.
 - **Affected:** any "viewed a product" step, and product view counts from `items`.
 - **Treatment:** treat events without items as product page views and read the product from the page title. Treat events with many items as list impressions.
 - **Could it change a conclusion?** Yes. Counting every `view_item` overstates product interest and makes product conversion look too low.
-- **Source:** [22](../sql/22_view_item_shape.sql). The link between empty items and product pages rests on page titles, not on Google documentation.
+- **Source:** [22](../sql/22_view_item_shape.sql), [27](../sql/27_product_view_evidence.sql), [30](../sql/30_cart_signal_pages.sql). Google does not document this behaviour.
 
 ### 8. begin_checkout is not a separate step, and its event count drifts
 - **What:** 11,106 sessions have `begin_checkout` and 11,105 have `add_shipping_info`; they are almost the same sessions. In 3,354 of 4,848 purchase sessions shipping is recorded first. Checkout events per checkout session rise from 1.92 (1-15 November) to 4.19 (26 November to 25 January).
@@ -91,6 +91,24 @@ and seasonality cannot be answered.
 - **Treatment:** count sessions, never events, and treat the two as one step. `add_payment_info` is a usable next step.
 - **Could it change a conclusion?** Yes. Event counts would show a false rise in checkouts, and there is no real drop-off between the two steps.
 - **Source:** [21](../sql/21_event_order.sql), [tracking periods](../src/summarise_periods.py).
+
+### 9. add_to_cart never fires on product pages
+- **What:** all 58,543 `add_to_cart` events happened on list pages, the home page or search results. None happened on a product page address, although those pages had 209,555 page views. A customer who adds a product from its own page leaves no cart event.
+- **Affected:** this explains most purchases without a cart event. The basket page was viewed in 4,843 of the 4,848 purchase sessions, and it was recorded in every week.
+- **Treatment:** a session reached the cart if it has an `add_to_cart` event or a basket page view.
+- **Could it change a conclusion?** Yes. With `add_to_cart` alone, the step from product page to cart measures a tracking gap, not customers. The data cannot show which product was added from a product page.
+- **Source:** [30](../sql/30_cart_signal_pages.sql), [51](../sql/51_cart_signal_by_day.sql).
+
+## Purchases without ID and revenue
+
+450 purchase events have neither. 232 fall on 26-31 January and 218 on earlier days.
+
+- **When:** the first is on 10 November. The 218 are spread over 62 of the 86 days, but not evenly (p < 0.001 after Holm correction). The worst earlier day is 30 December with 15 of 37 purchases.
+- **Device and browser:** no sign of clustering. The blank share is 3.82% on desktop, 4.29% on mobile and 4.85% on tablet. Holm-corrected p-values are 0.63 for device and 0.47 for browser.
+- **Country:** India is higher, with 6.29% against 4.36% for the United States (p = 0.04 for all country groups after correction). This is weak evidence.
+- **Reading:** clustering by day but not by device or browser fits a recording problem on the site's side. The data cannot prove it.
+- **If all 450 counted as orders:** the order count would rise from 4,918 to 5,368 and the average order would fall from $69.16 to $63.37, because these purchases add no revenue. For 1 November to 25 January it would be 5,086 orders and $66.45 instead of 4,868 and $69.42.
+- **Source:** [26](../sql/26_blank_purchases.sql), [chi-square test with permutation p-values](../src/blank_purchase_test.py).
 
 ## Smaller problems
 

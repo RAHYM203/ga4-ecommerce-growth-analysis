@@ -1,0 +1,6 @@
+definition,sessions,all_purchase_sessions,product_view,cart,checkout,payment,purchase
+"1 main: product page event, then add_to_cart or basket page",248669,3373,28683,8246,4383,2719,2064
+"2 literal: product page event, then add_to_cart only",248669,3373,28683,4362,1816,1514,1209
+"3 any view_item, then add_to_cart only",248669,3373,50255,13620,4843,3432,2560
+"4 product page address opened, then add_to_cart or basket page",248669,3373,51081,9433,4850,3095,2339
+"5 any product or list view, then add_to_cart or basket page",248669,3373,69403,17138,6750,4446,3266

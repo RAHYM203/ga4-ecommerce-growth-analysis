@@ -52,6 +52,9 @@ def start(client, sql_file):
 
 def save(sql_file, job, size):
     rows = job.result()
+    if job.statement_type != "SELECT":  # CREATE statements return no rows
+        print(f"{sql_file.name}: {size:,} bytes, done")
+        return
     out = RESULTS / f"{sql_file.stem}.csv"
     with out.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
