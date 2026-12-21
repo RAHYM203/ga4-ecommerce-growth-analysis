@@ -56,18 +56,18 @@ def claims():
     yield head, [f"| {n(k.to_sessions)} | {pc(k.rate)} | {pc(k.low)} to {pc(k.high)} |" for k in (a(*s) for s in steps)]
     k, u = a("view", "purchase"), csv("funnel_users").set_index("step").users_any_session_in_order
     yield head, [f"{pc(k.rate)} ({pc(k.low)} to {pc(k.high)})", n(u["view"]), n(u["purchase"]), pc(u["purchase"] / u["view"])]
-    yield "1. An automated", script_claims()
+    yield "1. Automated traffic", script_claims()
 
     e = csv("rule_effect")
     w, x = e.iloc[0], e.iloc[1]
-    yield "1. An automated", [f"| {label} | {n(w[k])} | {n(x[k])} |" for label, k in (("Sessions", "sessions"), ("Opened a product page", "view"), ("Buying sessions, any path", "buying_sessions"), ("Orders, 1 November to 25 January", "orders_86_days"))]
-    yield "1. An automated", [f"| Revenue, 1 November to 25 January | {usd(w.revenue_86_days)} | {usd(x.revenue_86_days)} |", pc(1 - x.revenue_86_days / w.revenue_86_days)]
-    yield "1. An automated", [f"| {label} | {n(w[b])} ({pc(w[f'{a}_to_{b}'])}) | {n(x[b])} ({pc(x[f'{a}_to_{b}'])}) |" for label, a, b in (("Reached the cart", "view", "cart"), ("Began checkout", "cart", "checkout"), ("Entered payment", "checkout", "payment"), ("Bought", "payment", "purchase"))]
+    yield "1. Automated traffic", [f"| {label} | {n(w[k])} | {n(x[k])} |" for label, k in (("Sessions", "sessions"), ("Opened a product page", "view"), ("Buying sessions, any path", "buying_sessions"), ("Orders, 1 November to 25 January", "orders_86_days"))]
+    yield "1. Automated traffic", [f"| Revenue, 1 November to 25 January | {usd(w.revenue_86_days)} | {usd(x.revenue_86_days)} |", pc(1 - x.revenue_86_days / w.revenue_86_days)]
+    yield "1. Automated traffic", [f"| {label} | {n(w[b])} ({pc(w[f'{a}_to_{b}'])}) | {n(x[b])} ({pc(x[f'{a}_to_{b}'])}) |" for label, a, b in (("Reached the cart", "view", "cart"), ("Began checkout", "cart", "checkout"), ("Entered payment", "checkout", "payment"), ("Bought", "payment", "purchase"))]
     cost = csv("rule_cost")
     normal = [n(v) for v in cost.normal_first_sessions]
-    yield "1. An automated", [f"{normal[0]}, {normal[1]} and {normal[2]} of the 2,378", f"{pc(cost.share_of_removed.min(), 0)} to {pc(cost.share_of_removed.max(), 0)}"]
+    yield "1. Automated traffic", [f"{normal[0]}, {normal[1]} and {normal[2]} of the 2,378", f"{pc(cost.share_of_removed.min(), 0)} to {pc(cost.share_of_removed.max(), 0)}"]
 
-    two, o, p = "2. The largest", csv("opportunity").set_index("leak"), csv("checkout_page_rates")
+    two, o, p = "2. Most visits", csv("opportunity").set_index("leak"), csv("checkout_page_rates")
     yield two, [pc(1 - a("view", "cart").rate), pc(1 - a("cart", "checkout").rate)]
     sign = {g: one(p, visitor=g, from_page="sign-in page", to_page="your information") for g in ("all", "new", "returning")}
     yield two, [n(sign["all"].from_sessions)] + [pc(1 - s.rate) for s in sign.values()]

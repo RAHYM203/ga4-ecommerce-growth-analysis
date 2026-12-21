@@ -1,6 +1,6 @@
 # Findings
 
-Data: Google's obfuscated GA4 sample from the Google Merchandise Store. "User" means a browser or device, not a person.
+Data: Google's obfuscated GA4 sample from the Google Merchandise Store. The figures describe the sample, not the true performance of the store. "User" means a browser or device, not a person.
 Unless stated otherwise, the window is 26 November 2020 to 25 January 2021 (61 days) and scripted traffic is left out (finding 1).
 Intervals are 95% and come from 2,000 bootstrap samples of users with a fixed seed. Comparisons are Holm-corrected.
 Money is for the observed window only and is never annualised. Definitions are in [metrics.md](metrics.md).
@@ -28,13 +28,13 @@ This is higher than the session rate because some people return to finish.
 
 Source: [55](../sql/55_funnel_without_scripts.sql), [analysis_funnel.py](../src/analysis_funnel.py).
 
-## 1. An automated script created a false payment problem
+## 1. Automated traffic made payment look like the big problem
 
 **Fact.** From 1 November to 15 December, about 53 first sessions a day opened the page of the same cap, against about 4 a day afterwards.
 Many followed identical paths of more than 80 steps. These 2,378 users made 27.4% of all checkout sessions up to 15 December but only 21 orders ($2,126).
 With them, 62.0% of main-funnel checkouts reach payment. Without them, 78.4% do.
 
-**Interpretation.** This looks like automated traffic, such as a test robot. The apparent payment leak was mostly not customers.
+**Interpretation.** This looks like automated traffic, such as a test robot. Most of the apparent payment leak comes from this traffic.
 
 ![Step rates with and without the automated traffic](charts/automated_traffic.png)
 
@@ -64,7 +64,7 @@ Most of the 21 removed orders probably belong to these visitors.
 **Confidence: high** that the pattern is not normal shopping; medium on what it is.
 Source: [54](../sql/54_scripted_sessions.sql), [60](../sql/60_daily_funnel.sql), [61](../sql/61_rule_cost.sql), [rule_effect.py](../src/rule_effect.py).
 
-## 2. The largest losses come before checkout
+## 2. Most visits end before checkout
 
 **Fact.** 73.8% of product page sessions never reach the cart, and 52.4% of cart sessions never begin checkout. After that, about three in four continue at each step.
 Of the 6,712 sessions that went from the basket to the sign-in page, 36.5% did not reach the information form: 43.4% for new visitors and 29.7% for returning visitors.
@@ -88,7 +88,7 @@ Another 1,697 sessions reached the form without opening the sign-in page first.
 - The steps after the cart use every session that reached the cart, also those that came from a list.
 - The rows must not be added together. With the same lift everywhere the amounts are similar by construction, so they show scale, not a ranking.
 
-**Interpretation.** Customers are lost mostly while deciding, and the sign-in page is one visible barrier.
+**Interpretation.** Most visits end while people are still looking. Many that reach the sign-in page also stop there. The data does not show why.
 
 **Recommendation.** Test the sign-in step and the product page before the payment page.
 

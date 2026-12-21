@@ -63,7 +63,7 @@ def plan_figures():
     out.append(f"| Weeks to detect a 5% lift, cautious traffic | {weeks('sign-in page')} | {weeks('information form')} | {weeks('product page')} |")
     out += [f"| Baseline | {pc(a.baseline)} (cautious), {pc(b.baseline)} (optimistic) |", f"+{pt(a.target_points)} points, a 7% relative lift", f"{n(a.per_group)} users per group", f"{a.weeks:.0f} full weeks", f"{b.weeks_for_planned_sample:.0f} full weeks for the same sample"]
     assert a.weeks == a.weeks_for_planned_sample
-    out += [f"{usd(a.extra_revenue_per_week)} a week", f"{usd(b.extra_revenue_per_week)} with the average", f"{pc(sign.leavers / form.leavers - 1, 0)} more than the form", pc(1 - csv("checkout_page_rates").query("visitor == 'all' and from_page == 'sign-in page'").rate.iloc[0]), f"a {pc(0.1 * page.leavers / page.successes, 0)} lift"]
+    out += [f"{usd(a.extra_revenue_per_week)} a week", f"{usd(b.extra_revenue_per_week)} with the average", f"{pc(sign.leavers / form.leavers - 1, 0)} more than the users who stopped at the form", pc(1 - csv("checkout_page_rates").query("visitor == 'all' and from_page == 'sign-in page'").rate.iloc[0]), f"a {pc(0.1 * page.leavers / page.successes, 0)} lift"]
     s = csv("58_").query("page_before == 'basket'").set_index("page_after")
     lost = s.sessions - s.info_later
     pages = csv("56_")
@@ -84,12 +84,25 @@ def plan_figures():
     q = csv("test_scenario_check").set_index("scenario")
     out += [f"| {n(k.extra_checkouts)} | {pt(k.points_needed_at_signin)} points |" for _, k in q.iterrows()] + [f"the limit is {pt(limit)} points"]
     assert q.points_needed_at_signin["low"] < limit < q.points_needed_at_signin["base"]
-    out += [f"keeping {pc(a.target_share_of_leavers)}", f"about {pt(a.expected_purchase_points)} points", f"{n(a.per_group_to_prove_purchases)} users per group", f"With {n(2 * a.per_group)} users", f"smaller group of {n(a.srm_smaller_group)}", f"±{pt(a.purchase_margin_of_error)} points", "450 purchases"]
+    out += [f"keeping {pc(a.target_share_of_leavers)}", f"about {pt(a.expected_purchase_points)} points", f"{n(a.per_group_to_prove_purchases)} users per group", f"With {n(2 * a.per_group)} users", f"smaller group of {n(a.srm_smaller_group)}", "450 purchases"]
+    out += safety_figures()
     return out
 
 
+def safety_figures():
+    k = csv("test_safety_rule").set_index(["case", "true_effect"])
+    a, b = k.loc["cautious"], k.loc["optimistic"]
+    out = [f"in {pc(a.two_sided_3_blocked['no effect'], 0)} of the tests (cautious) or {pc(b.two_sided_3_blocked['no effect'], 0)} (optimistic)"]
+    for label, truth in (("None", "no effect"), ("Rise as expected (about 1 point)", "expected gain"), ("Fall of 2 points", "fall of 2 points"), ("Fall of 3.5 points", "fall at the limit")):
+        out.append(f"| {label} | " + " | ".join(pc(t[rule][truth], 0) for t in (a, b) for rule in ("two_sided_3_blocked", "one_sided_3_5_blocked")) + " |")
+    first = a.loc["no effect"]
+    assert round(first.margin_for_80_percent, 3) == 0.035 and (k.two_sided_3_blocked - k.two_sided_3_blocked_formula).abs().max() < 0.005 and (k.one_sided_3_5_blocked - k.one_sided_3_5_blocked_formula).abs().max() < 0.005
+    return out + [f"in {pc(1 - a.one_sided_3_5_blocked['fall of 2 points'], 0)} of the tests (cautious)", f"about {usd(first.revenue_per_week_at_limit)} a week", f"would need {-(-first.weeks_for_break_even // 1):.0f} weeks", f"needs {n(first.per_group_for_3_points)} users per group, {first.weeks_for_3_points:.0f} cautious weeks",
+                  f"from {pt(first.one_sided_error_at_end)} to {pt(first.one_sided_error_after_holdout)} points"]
+
+
 def test_plan():
-    fixed = "1 2 3 4 5 5% 7% 7 10 12 50 54 61 80 80% 95 95% 168 0 0.001 1.96 0.84 2% 10% 200,000"
+    fixed = "1 2 3 3.5 4 5 7 10 12 20 50 54 61 80 95 168 0 0.001 1.96 0.84 200,000"
     check("ab_test_plan.md", read("docs/ab_test_plan.md"), plan_figures(), fixed)
 
 
@@ -106,7 +119,8 @@ def test_memo():
     text = read("docs/executive_memo.md")
     figures = [f"Of {n(clean['view'])} visits", f"{n(clean.cart)} reached the cart", f"{n(clean.purchase)} ended with", f"In {signin} visits", f"{lost} of these never", f"{pc(1 - raw.checkout_to_payment, 0)} of checkouts", f"Without them it is {pc(1 - clean.checkout_to_payment, 0)}",
                f"{usd(o.base_revenue.min())} to {usd(o.base_revenue.max())} more", f"sales were {usd(clean.revenue_61_days)}", f"{usd(a.extra_revenue_per_week)} to {usd(b.extra_revenue_per_week)} a week", f"needs {a.weeks:.0f} weeks"]
-    check("executive_memo.md", text, figures, "61 5 3")
+    figures.append(f"now about {pc(csv('test_candidates').query("candidate == 'sign-in page' and period == 'late'").purchase_rate.iloc[0], 0)}")
+    check("executive_memo.md", text, figures, "4 61 5 1 3.5")
     words = len(re.sub(r"[#*]", "", text).split())
     assert words <= 350, f"The memo has {words} words"
 
@@ -122,7 +136,7 @@ def test_readme():
                f"In {signin} visits", f"{lost} of these", f"{pc(sql.all_purchase_sessions['returning'] / sql.all_purchase_sessions.sum())} of the visits that buy", f"{pc(t[0], 2)} of visits", f"{pc(t[1], 2)} afterwards", f"({pc(click.share_with_click_id, 2)} against {pc(click.share_without_click_id, 2)})",
                f"From {pc(a.baseline)} to {pc(a.target_rate)}", f"{n(a.per_group)} users per group", f"{a.weeks:.0f} weeks with", f"{b.weeks_for_planned_sample:.0f} weeks with", f"{n(cost.min())} to {n(cost.max())} normal visitors out of {n(csv('scripted_totals').users[0])}",
                f"{n(events.events)} events", f"{n(events.users)} users", f"about {log:.0f} GB"]
-    check("README.md", read("README.md"), figures, "4 7 1 2 3 5 11 10 2,000 3.12 3.14 00 31 40 45 50 61")
+    check("README.md", read("README.md"), figures, "4 7 1 2 3 3.5 5 11 10 2,000 3.12 3.14 00 31 40 45 50 61")
 
 
 def find_browser():
@@ -136,7 +150,7 @@ def test_dashboard():
     for name, text in saved.items():
         assert text == (ROOT / "results" / f"{name}.csv").read_text(encoding="utf-8"), f"dashboard_data.js is not up to date: {name}"
     static = re.sub(r"<head>.*?</head>|<option.*?</option>|<[^>]+>", " ", read("docs/index.html"), flags=re.S)
-    check("index.html, fixed text", static, [], "4 61 1 95")
+    check("index.html, fixed text", static, [], "3.5 4 61 1 95")
     browser = find_browser()
     if not browser:
         print("skip index.html, numbers in the page: no Chrome or Edge found")

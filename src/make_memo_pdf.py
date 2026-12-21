@@ -42,7 +42,7 @@ def main():
     pages = []
     out = ROOT / "docs" / "executive_memo.pdf"
     doc = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=14 * mm, bottomMargin=12 * mm, invariant=1,
-                            title="Where the store loses customers, and what to test first", author="Rahym", lang="en")
+                            title="Where visits end before a purchase, and what to test first", author="Rahym", lang="en")
     doc.build(story, onFirstPage=lambda *_: pages.append(1), onLaterPages=lambda *_: pages.append(1))
     assert len(pages) == 1, f"The memo has {len(pages)} pages, it must have one"
     print(f"Memo saved in {out.relative_to(ROOT)}")

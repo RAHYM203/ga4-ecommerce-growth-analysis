@@ -114,9 +114,52 @@ def simulate(plan, runs=200_000, looks=12):
     save(pd.DataFrame(out), "test_simulation")
 
 
+MARGIN_TWO_SIDED, MARGIN = 0.03, 0.035  # first version of the purchase rule, and the one in the plan
+
+
+def safety(c, plan, runs=200_000):
+    """How often does the purchase rule stop a rollout, for a change that has no effect, helps as planned, or harms?
+
+    Users are drawn as in the test: some reach the form, and only those can buy. The form rate rises as planned in every case;
+    the share of them who buy is set so that the purchase rate changes by exactly the assumed number of points.
+    """
+    rng, out, n = np.random.default_rng(SEED + 1), [], int(plan.per_group.max())
+    wide, one_sided, power = stats.norm.ppf(0.975), stats.norm.ppf(0.95), stats.norm.ppf(0.8)
+    plan = plan.set_index("case")
+    for case, period in CASES.items():
+        r, d = c.loc[CHOSEN, period], plan.loc[case]
+        for truth, change in (("no effect", 0.0), ("expected gain", d.expected_purchase_points), ("fall of 2 points", -0.02), ("fall at the limit", -MARGIN)):
+            rates = (r.baseline, r.purchase_rate / r.baseline), (d.target_rate, (r.purchase_rate + change) / d.target_rate)
+            form = [rng.binomial(n, reach, runs) for reach, _ in rates]
+            buy = [rng.binomial(f, share) / n for f, (_, share) in zip(form, rates)]
+            form = [f / n for f in form]
+            se = lambda x: np.sqrt((x[0] * (1 - x[0]) + x[1] * (1 - x[1])) / n)
+            gain, error = buy[1] - buy[0], se(buy)
+            win = (form[1] - form[0]) / se(form) > wide
+            true_se = se((r.purchase_rate, r.purchase_rate + change))
+            row = {"case": case, "purchase_rate": r.purchase_rate, "per_group": n, "true_effect": truth, "true_points": change, "standard_error": true_se}
+            for name, z, margin in (("two_sided_3", wide, MARGIN_TWO_SIDED), ("one_sided_3_5", one_sided, MARGIN)):
+                safe = gain - z * error > -margin
+                row[name + "_blocked_formula"] = stats.norm.cdf((z * true_se - margin - change) / true_se)
+                row[name + "_blocked"] = 1 - safe.mean()
+                row[name + "_rollout"] = (win & safe & (gain + wide * error > 0)).mean()
+            row["margin_for_80_percent"] = (one_sided + power) * se((r.purchase_rate, r.purchase_rate))
+            row["per_group_for_3_points"] = np.ceil((one_sided + power) ** 2 * 2 * r.purchase_rate * (1 - r.purchase_rate) / MARGIN_TWO_SIDED ** 2)
+            row["weeks_for_3_points"] = np.ceil(2 * row["per_group_for_3_points"] / r.users_per_week)
+            row["break_even_fall_points"] = d.expected_purchase_points
+            row["weeks_for_break_even"] = 2 * (one_sided + power) ** 2 * 2 * r.purchase_rate * (1 - r.purchase_rate) / d.expected_purchase_points ** 2 / r.users_per_week
+            row["revenue_per_week_at_limit"] = r.users_per_week * MARGIN * r.revenue_per_buyer
+            second = np.sqrt(r.purchase_rate * (1 - r.purchase_rate) * (1 / (2 * n * 0.8) + 1 / (2 * n * 0.2)))  # as many users again, 80 to 20
+            row["one_sided_error_at_end"], row["one_sided_error_after_holdout"] = one_sided * true_se, one_sided / np.sqrt(1 / true_se ** 2 + 1 / second ** 2)
+            out.append(row)
+    save(pd.DataFrame(out), "test_safety_rule")
+
+
 if __name__ == "__main__":
     c = candidates(pd.read_csv(RESULTS / "59_test_candidates.csv"))
     save(c, "test_candidates")
     c = c.set_index(["candidate", "period"])
     save(mde_table(c), "test_detectable_effect")
-    simulate(design(c))
+    plan = design(c)
+    simulate(plan)
+    safety(c, plan)

@@ -1,7 +1,7 @@
 # A/B test plan for next quarter
 
 Data: Google's obfuscated GA4 sample from the Google Merchandise Store, without the automated traffic (finding 1 in [findings.md](findings.md)).
-A user is a browser or device, not a person. Money is for the observed days only.
+A user is a browser or device, not a person. Money is for the observed days only. The figures describe the sample, not the true performance of the store.
 
 ## Choice in short
 
@@ -42,9 +42,9 @@ Extra revenue assumes that people who are won back finish half as often as other
 
 **Why the sign-in page.**
 
-1. *Room.* It loses 1,572 users who had asked to check out, 47% more than the form. In sessions, 36.5% of those who saw both basket and sign-in page never reach the form.
-2. *A visible reason.* In 5,877 sessions people came straight from the basket, and 1,894 of these never reached the form. Of the 1,894, 524 ended the visit on the sign-in page, 353 went back to the basket and 334 went to the home page.
-   This shows people turning away at this page. For the form we see only that they stop.
+1. *Room.* 1,572 users opened it from the basket and did not reach the form. That is 47% more than the users who stopped at the form itself. In sessions, 36.5% of those who saw both basket and sign-in page never reach the form.
+2. *A visible pattern.* In 5,877 sessions people came straight from the basket, and 1,894 of these never reached the form. Of the 1,894, 524 ended the visit on the sign-in page, 353 went back to the basket and 334 went to the home page.
+   So we can see where these visits went next. For the form we see only that they stop. Neither shows why.
 3. *Size of the possible change.* A sign-in demand can be removed. An address form can only be made shorter, because the store needs an address.
 4. *Order.* The page comes first. Whoever leaves here never sees the form.
 
@@ -63,7 +63,7 @@ If 1 in 10 leavers stay, both are worth the same. This is a close call, not a pr
 
 ## Hypothesis
 
-If people can continue without an account, more of those who start checkout will reach the information form, because the page no longer asks for something they did not come for.
+If people can continue without an account, more of those who start checkout will reach the information form, because one step before the form is no longer required.
 
 - **Control:** the sign-in page as it is today.
 - **Variant:** the same page with "Continue without an account" as the first and largest button. Signing in stays possible below it. An account is offered after the order.
@@ -85,7 +85,7 @@ If people can continue without an account, more of those who start checkout will
 
 | Guardrail | Baseline, cautious to optimistic | Stop or hold if |
 |---|---|---|
-| Purchase rate | 29.7% to 37.5% | See decision rule |
+| Purchase rate | 29.7% to 37.5% | One-sided 95% bound at or below -3.5 points |
 | Revenue per user | $16.08 to $27.99 | 95% interval entirely below 0 |
 | Payment page rate | 41.5% to 49.5% | 95% interval entirely below 0 |
 | Users with an error at sign-in or on the form | Not recorded today | Clearly more in the variant. Severe errors stop the test at once |
@@ -156,13 +156,35 @@ The scenarios in the findings raise the whole step from cart to checkout, not on
 
 | Result on the form rate | Guardrails | Decision |
 |---|---|---|
-| **Positive:** 95% interval above 0 | None is entirely below 0, and the purchase interval stays above -3 points | Roll out. Follow purchases for one more quarter |
-| **Positive, but conflict:** a guardrail interval is entirely below 0 | | Do not roll out. More people reach the form but the store loses. Find where they stop |
-| **Positive, but unclear:** the purchase interval goes below -3 points | | Hold. Do not call it a win. Decide by cost, or repeat with more traffic |
+| **Positive:** 95% interval above 0 | The purchase bound stays above -3.5 points, and no guardrail interval is entirely below 0 | Roll out to 80% of users. Keep 20% on the old page for one more quarter and watch purchases |
+| **Positive, but conflict:** a guardrail interval is entirely below 0 | | Do not roll out. More people reach the form but fewer do what follows. Find where they stop |
+| **Positive, but unclear:** the purchase bound is at or below -3.5 points | | Hold. Do not call it a win. Repeat with more traffic, or stop |
 | **Inconclusive:** interval includes 0 | Any | Keep the control. Do not extend the test. Effects above about 4 points are unlikely, so test the information form next |
 | **Negative:** interval below 0 | Any | Keep the control and write down what was learned |
 
-The purchase rate can be measured only to about ±2.7 points with the cautious sample. The guardrail therefore catches large damage, not small damage. The limit of -3 points is a business judgement and must be agreed before the start.
+The purchase bound is the lower end of a one-sided 95% interval for the difference in purchase rate: variant minus control. It replaces an earlier rule, see below.
+
+### What the purchase rule can and cannot protect against
+
+The first version of this plan asked for a two-sided 95% interval above -3 points. That rule was too strict for this sample: it would have stopped a change with no effect on purchases in 43% of the tests (cautious) or 48% (optimistic).
+We changed two things before any test data exists. The bound is one-sided, because only a fall matters here. The limit is 3.5 points, the smallest one that lets a harmless change pass in 80% of the tests in the cautious case.
+
+How often the purchase rule stops the rollout, from 200,000 simulated tests with 2,105 users per group:
+
+| True change in purchase rate | First rule, cautious | New rule, cautious | First rule, optimistic | New rule, optimistic |
+|---|---|---|---|---|
+| None | 43% | 20% | 48% | 24% |
+| Rise as expected (about 1 point) | 18% | 6% | 18% | 6% |
+| Fall of 2 points | 89% | 71% | 90% | 73% |
+| Fall of 3.5 points | 99% | 95% | 99% | 95% |
+
+- **It protects against** a fall of 3.5 points or more. Such a change passes in 5% of the tests.
+- **It does not protect against** smaller falls. A true fall of 2 points passes this rule in 29% of the tests (cautious).
+- **The gap is large compared with the gain.** A fall of 3.5 points would cost about $695 a week with cautious traffic; the expected gain is $206. A rule that catches a fall as small as the expected gain would need 131 weeks.
+- **Why not simply test longer?** Keeping the limit at 3 points with the one-sided bound needs 2,869 users per group, 16 cautious weeks. That does not fit in a quarter.
+- **What we do instead:** the 20% who stay on the old page for another quarter. With as many users again, the one-sided margin of error shrinks from 2.3 to 1.8 points.
+
+So a positive test means "more people reach the form, and a large fall in purchases is unlikely". It does not mean that purchases are safe. The business must accept the limit of 3.5 points before the start. If it cannot, do not run this test.
 
 ## Tracking to fix first
 
