@@ -7,6 +7,7 @@
 5. Hour of day over all sessions. It is flat, so hours are not real and cannot be used as a test.
 Cramer's V is 0 when two fields are unrelated and 1 when one fixes the other.
 """
+
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -33,7 +34,9 @@ def main():
     real = d[~d.scripted]
     c = real[real.label == "country"].pivot_table(index="value", columns="hour", values="sessions", aggfunc="sum", fill_value=0)
     language = pd.read_csv(RESULTS / "53_language_and_system.csv", keep_default_na=False)
-    language = language[language.pair == "country and language"].pivot_table(index="a", columns="b", values="users", aggfunc="sum", fill_value=0)
+    language = language[language.pair == "country and language"].pivot_table(
+        index="a", columns="b", values="users", aggfunc="sum", fill_value=0
+    )
     out.append(compare("country against browser language, users", language))
     g = real[(real.label == "channel") & real.new_session].pivot_table(index="value", columns="has_gclid", values="sessions", aggfunc="sum")
     out.append(compare("channel against click ID key, first sessions", g))
@@ -47,9 +50,15 @@ def main():
     shares.insert(0, "users", language.sum(axis=1))
     save(shares.reset_index().rename(columns={"a": "country"}), "label_country_language")
     hours = c.sum() / c.to_numpy().sum()
-    save(pd.DataFrame([{"sessions": int(c.to_numpy().sum()), "lowest_hour_share": hours.min(), "highest_hour_share": hours.max()}]), "label_hours")
+    save(
+        pd.DataFrame([{"sessions": int(c.to_numpy().sum()), "lowest_hour_share": hours.min(), "highest_hour_share": hours.max()}]),
+        "label_hours",
+    )
     shares = (g / g.sum()).rename(columns={False: "share_without_click_id", True: "share_with_click_id"})
-    save(shares.join(g.rename(columns={False: "sessions_without_click_id", True: "sessions_with_click_id"})).reset_index(), "label_channel_click_id")
+    save(
+        shares.join(g.rename(columns={False: "sessions_without_click_id", True: "sessions_with_click_id"})).reset_index(),
+        "label_channel_click_id",
+    )
 
 
 if __name__ == "__main__":

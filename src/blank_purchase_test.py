@@ -3,6 +3,7 @@
 Usage: python src/blank_purchase_test.py. Reads results/26_blank_purchases.csv (1 Nov to 25 Jan only).
 Chi-square test per dimension with a fixed-seed permutation p-value, because many days have few purchases.
 """
+
 from pathlib import Path
 
 import numpy as np
@@ -23,8 +24,17 @@ def main():
         draws = rng.multivariate_hypergeometric(n, x.sum(), size=20000)
         p = (1 + (((draws - expected) ** 2 / expected).sum(axis=1) >= stat).sum()) / 20001
         top = part.sort_values("blank_events", ascending=False).iloc[0]
-        out.append({"dimension": name, "groups": len(part), "groups_with_blanks": int((x > 0).sum()), "p_value": round(p, 5),
-                    "group_with_most_blanks": top.value, "its_blanks": top.blank_events, "its_purchases": top.purchase_events})
+        out.append(
+            {
+                "dimension": name,
+                "groups": len(part),
+                "groups_with_blanks": int((x > 0).sum()),
+                "p_value": round(p, 5),
+                "group_with_most_blanks": top.value,
+                "its_blanks": top.blank_events,
+                "its_purchases": top.purchase_events,
+            }
+        )
     result = pd.DataFrame(out)
     result["p_holm"] = 0.0
     running = 0

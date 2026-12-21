@@ -4,6 +4,7 @@ Every number must be part of a figure that test_findings_doc.py or test_data_qua
 in the same section, or be on the list of fixed values of that section below (dates, chosen levels, counts of this list).
 This does not check whether the words around a number are right.
 """
+
 import re
 
 import test_data_quality_doc as audit

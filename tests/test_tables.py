@@ -1,4 +1,5 @@
 """Checks on the analysis tables. Run: python tests/test_tables.py (or pytest). Needs src/export_tables.py first."""
+
 import csv
 from pathlib import Path
 
@@ -49,8 +50,9 @@ def test_totals_match_phase_1():
 
 
 def test_segments_add_up():
-    orders = T["orders"].merge(T["users"][["user_key", "channel", "channel_alt"]], on="user_key").merge(
-        T["sessions"][KEY + ["device"]], on=KEY)
+    orders = (
+        T["orders"].merge(T["users"][["user_key", "channel", "channel_alt"]], on="user_key").merge(T["sessions"][KEY + ["device"]], on=KEY)
+    )
     assert len(orders) == len(T["orders"])
     for segment in ("channel", "channel_alt", "device"):
         assert orders[segment].notna().all()

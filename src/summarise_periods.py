@@ -3,6 +3,7 @@
 Usage: python src/summarise_periods.py
 Reads saved CSV files only, so it costs nothing. Writes results/tracking_periods.csv.
 """
+
 import csv
 from pathlib import Path
 
@@ -13,8 +14,17 @@ PERIODS = [
     ("26 Nov-25 Jan", "20201126", "20210125"),
     ("26-31 Jan", "20210126", "20210131"),
 ]
-STEPS = ["sessions", "view_item", "add_to_cart", "begin_checkout", "add_shipping_info",
-         "add_payment_info", "purchase", "purchase_without_cart", "purchase_without_view"]
+STEPS = [
+    "sessions",
+    "view_item",
+    "add_to_cart",
+    "begin_checkout",
+    "add_shipping_info",
+    "add_payment_info",
+    "purchase",
+    "purchase_without_cart",
+    "purchase_without_view",
+]
 
 
 def read(name):
@@ -39,8 +49,7 @@ def main():
             row[column] = int(total(steps, "day", column, start, end))
         row["pct_purchase_sessions_without_cart"] = round(100 * row["purchase_without_cart"] / row["purchase"], 1)
         row["add_to_cart_events"] = int(total(carts, "event_date", "events", start, end))
-        row["checkout_events_per_session"] = round(
-            total(checkouts, "event_date", "events", start, end) / row["begin_checkout"], 2)
+        row["checkout_events_per_session"] = round(total(checkouts, "event_date", "events", start, end) / row["begin_checkout"], 2)
         row["purchase_events"] = int(total(purchases, "event_date", "events", start, end))
         row["purchase_events_without_revenue"] = int(total(purchases, "event_date", "purchase_no_revenue", start, end))
         row["purchase_events_without_short_id"] = int(total(purchases, "event_date", "purchase_no_id", start, end))

@@ -3,6 +3,7 @@
 Usage: python src/export_tables.py (needs GCP_PROJECT). data/ is not in git.
 Reading table rows directly is free: no query is run.
 """
+
 import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -10,7 +11,13 @@ from pathlib import Path
 from google.cloud import bigquery
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-TABLES = {"sessions": ["user_key", "session_id"], "orders": ["order_id"], "users": ["user_key"], "session_products": ["user_key", "session_id", "product"], "product_pages": ["user_key", "session_id", "path"]}
+TABLES = {
+    "sessions": ["user_key", "session_id"],
+    "orders": ["order_id"],
+    "users": ["user_key"],
+    "session_products": ["user_key", "session_id", "product"],
+    "product_pages": ["user_key", "session_id", "path"],
+}
 
 
 def export(name):

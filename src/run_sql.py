@@ -7,6 +7,7 @@ Each query is dry-run first. Its estimated bytes are added to
 results/query_log.csv, and the script stops before the total passes 100 GB
 (or MAX_LOGGED_GB, for a copy in another project).
 """
+
 import csv
 import os
 import sys
@@ -40,9 +41,7 @@ def log_query(sql_file, size):
 def start(client, sql_file):
     """Dry-run and log one file, then start the real query without waiting."""
     sql = sql_file.read_text(encoding="utf-8")
-    dry_run = client.query(
-        sql, job_config=bigquery.QueryJobConfig(dry_run=True, use_query_cache=False)
-    )
+    dry_run = client.query(sql, job_config=bigquery.QueryJobConfig(dry_run=True, use_query_cache=False))
     size = dry_run.total_bytes_processed
     total = logged_bytes() + size
     if total > MAX_TOTAL_BYTES:

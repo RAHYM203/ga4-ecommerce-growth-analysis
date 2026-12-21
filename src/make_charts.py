@@ -1,4 +1,5 @@
 """Draw the charts for the README, memo and documents from results/. One finding per chart, bars start at zero."""
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -12,8 +13,23 @@ OUT = ROOT / "docs" / "charts"
 ALL, NEW, RETURNING, RAW = "#257de0", "#f47230", "#00b894", "#8f8f8f"
 INK, SOFT, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 SOURCE = "Google's obfuscated GA4 sample from the Google Merchandise Store. "
-plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Segoe UI", "Arial", "DejaVu Sans"], "font.size": 12, "text.color": INK, "axes.labelcolor": SOFT, "xtick.color": SOFT, "ytick.color": SOFT,
-                     "axes.edgecolor": AXIS, "axes.linewidth": 1, "xtick.major.size": 0, "ytick.major.size": 0, "figure.facecolor": "white", "savefig.facecolor": "white"})
+plt.rcParams.update(
+    {
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Segoe UI", "Arial", "DejaVu Sans"],
+        "font.size": 12,
+        "text.color": INK,
+        "axes.labelcolor": SOFT,
+        "xtick.color": SOFT,
+        "ytick.color": SOFT,
+        "axes.edgecolor": AXIS,
+        "axes.linewidth": 1,
+        "xtick.major.size": 0,
+        "ytick.major.size": 0,
+        "figure.facecolor": "white",
+        "savefig.facecolor": "white",
+    }
+)
 
 
 def csv(name):
@@ -39,8 +55,17 @@ def finish(fig, name, note):
 
 def funnel():
     r = csv("funnel_rates").query("dimension == 'all'").set_index(["from_step", "to_step"])
-    steps = [("sessions", "view", "Product view recorded"), ("view", "cart", "Reached the cart"), ("cart", "checkout", "Began checkout"), ("checkout", "payment", "Entered payment"), ("payment", "purchase", "Bought")]
-    fig, ax = figure("Three in four product view visits do not go on to the cart", "Visits that reached each step in order, 26 November 2020 to 25 January 2021")
+    steps = [
+        ("sessions", "view", "Product view recorded"),
+        ("view", "cart", "Reached the cart"),
+        ("cart", "checkout", "Began checkout"),
+        ("checkout", "payment", "Entered payment"),
+        ("payment", "purchase", "Bought"),
+    ]
+    fig, ax = figure(
+        "Three in four product view visits do not go on to the cart",
+        "Visits that reached each step in order, 26 November 2020 to 25 January 2021",
+    )
     values = [r.loc[(a, b), "to_sessions"] for a, b, _ in steps]
     labels = [label if i == 0 else f"{label}\n{r.loc[(a, b), 'rate']:.1%} of the step before" for i, (a, b, label) in enumerate(steps)]
     bars = ax.barh(labels, values, height=0.5, color=ALL)
@@ -60,7 +85,9 @@ def grouped(name, title, subtitle, groups, note):
     fig, ax = figure(title, subtitle, legend=True)
     for k, (label, colour, values) in enumerate(groups):
         x = [i + (k - 0.5) * 0.34 for i in range(4)]
-        ax.bar_label(ax.bar(x, values, width=0.31, color=colour, label=label), [f"{v:.0%}" for v in values], padding=4, fontsize=11.5, color=INK)
+        ax.bar_label(
+            ax.bar(x, values, width=0.31, color=colour, label=label), [f"{v:.0%}" for v in values], padding=4, fontsize=11.5, color=INK
+        )
     ax.set_xticks(range(4), names)
     ax.set_ylim(0, 0.92)
     ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8])
@@ -78,14 +105,27 @@ STEP_PAIRS = [("view", "cart"), ("cart", "checkout"), ("checkout", "payment"), (
 def automated():
     e = csv("rule_effect")
     rates = [[e[f"{a}_to_{b}"][i] for a, b in STEP_PAIRS] for i in (0, 1)]
-    grouped("automated_traffic", "Traffic that looks automated exaggerated the payment problem", "Share of visits that go on to the next step, 26 November 2020 to 25 January 2021",
-            [("All traffic", RAW, rates[0]), ("Without traffic that looks automated", ALL, rates[1])], "About 53 such first visits a day opened the same cap page.")
+    grouped(
+        "automated_traffic",
+        "Traffic that looks automated exaggerated the payment problem",
+        "Share of visits that go on to the next step, 26 November 2020 to 25 January 2021",
+        [("All traffic", RAW, rates[0]), ("Without traffic that looks automated", ALL, rates[1])],
+        "About 53 such first visits a day opened the same cap page.",
+    )
 
 
 def visitors():
     r = csv("funnel_rates").query("dimension == 'visitor'").set_index(["group", "from_step", "to_step"]).rate
-    grouped("new_and_returning", "New visitors drop out more often at every step", "Share of visits that go on to the next step, 26 November 2020 to 25 January 2021",
-            [("New visitors", NEW, [r[("new", *p)] for p in STEP_PAIRS]), ("Returning visitors", RETURNING, [r[("returning", *p)] for p in STEP_PAIRS])], "Traffic that looks automated left out.")
+    grouped(
+        "new_and_returning",
+        "New visitors drop out more often at every step",
+        "Share of visits that go on to the next step, 26 November 2020 to 25 January 2021",
+        [
+            ("New visitors", NEW, [r[("new", *p)] for p in STEP_PAIRS]),
+            ("Returning visitors", RETURNING, [r[("returning", *p)] for p in STEP_PAIRS]),
+        ],
+        "Traffic that looks automated left out.",
+    )
 
 
 def buying_rate():
@@ -95,7 +135,9 @@ def buying_rate():
     w = d.groupby(week)[["sessions", "buying_sessions"]].sum()
     w = w[w.index <= "2021-01-18"]
     rate = w.buying_sessions / w.sessions
-    fig, ax = figure("Buying fell sharply at Christmas and partly recovered in January", "Visits with a purchase as a share of all visits, by week")
+    fig, ax = figure(
+        "Buying fell sharply at Christmas and partly recovered in January", "Visits with a purchase as a share of all visits, by week"
+    )
     ax.plot(rate.index, rate, color=ALL, lw=2, marker="o", ms=7, mec="white", mew=1.5)
     ax.axvline(pd.Timestamp("2020-12-24"), color=SOFT, lw=1.5, ls=(0, (6, 4)))
     ax.text(pd.Timestamp("2020-12-25"), rate.max() * 1.1, "24 December", color=SOFT, va="center", fontsize=11.5)
@@ -113,8 +155,21 @@ def buying_rate():
 
 def channels():
     c = csv("channels").query("rule == 'channel'").replace("Unattributable", "Hidden source").sort_values("users", ascending=False)
-    fig, ax = figure("Channel labels cannot be trusted, so do not compare channels", "Users with an order as a share of all users, with 95% intervals, 1 November 2020 to 25 January 2021", 4.2)
-    ax.errorbar(c.conversion, c.channel, xerr=[c.conversion - c.conversion_low, c.conversion_high - c.conversion], fmt="o", color=ALL, ms=9, lw=2, capsize=0)
+    fig, ax = figure(
+        "Channel labels cannot be trusted, so do not compare channels",
+        "Users with an order as a share of all users, with 95% intervals, 1 November 2020 to 25 January 2021",
+        4.2,
+    )
+    ax.errorbar(
+        c.conversion,
+        c.channel,
+        xerr=[c.conversion - c.conversion_low, c.conversion_high - c.conversion],
+        fmt="o",
+        color=ALL,
+        ms=9,
+        lw=2,
+        capsize=0,
+    )
     for x, y in zip(c.conversion, range(len(c))):
         ax.annotate(f"{x:.2%}", (x, y), xytext=(0, 11), textcoords="offset points", ha="center")
     ax.set_ylim(len(c) - 0.5, -0.6)
@@ -128,9 +183,16 @@ def channels():
 
 def detectable():
     m, design = csv("test_detectable_effect"), csv("test_design").set_index("case")
-    fig, ax = figure("With traffic as after Christmas, 12 weeks can show a rise of about 4 points", "Smallest rise in the share of users who reach the information form that the test can detect", legend=True)
+    fig, ax = figure(
+        "With traffic as after Christmas, 12 weeks can show a rise of about 4 points",
+        "Smallest rise in the share of users who reach the information form that the test can detect",
+        legend=True,
+    )
     target = design.target_points["cautious"] * 100
-    for case, colour, label, below in (("cautious", ALL, "Cautious: 25 December to 18 January", False), ("optimistic", NEW, "Optimistic: 26 November to 18 January", True)):
+    for case, colour, label, below in (
+        ("cautious", ALL, "Cautious: 25 December to 18 January", False),
+        ("optimistic", NEW, "Optimistic: 26 November to 18 January", True),
+    ):
         k = m[m.case == case]
         ax.plot(k.weeks, k.form_points * 100, color=colour, lw=2, marker="o", ms=7, mec="white", mew=1.5, label=label)
     ax.axhline(target, color=SOFT, lw=1.5, ls=(0, (6, 4)))

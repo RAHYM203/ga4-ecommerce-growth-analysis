@@ -1,4 +1,5 @@
 """Part D: weekly retention by first-visit week, repeat purchase and time to first purchase."""
+
 import numpy as np
 import pandas as pd
 
@@ -25,11 +26,27 @@ def main():
                 x = int(active.get((cohort, week), 0))
                 p, z = x / n, 1.959964
                 centre, half = (p + z * z / (2 * n)) / (1 + z * z / n), z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
-                out.append({"cohort_week_start": cohort.strftime("%Y-%m-%d"), "new_users": n, "week": week, "returned": x, "retention": p, "low": centre - half, "high": centre + half})
+                out.append(
+                    {
+                        "cohort_week_start": cohort.strftime("%Y-%m-%d"),
+                        "new_users": n,
+                        "week": week,
+                        "returned": x,
+                        "retention": p,
+                        "low": centre - half,
+                        "high": centre + half,
+                    }
+                )
     r = pd.DataFrame(out)
     r.round(6).to_csv(RESULTS / "retention_weekly.csv", index=False, lineterminator="\n")
     print(r.pivot(index="cohort_week_start", columns="week", values="retention").round(4).to_string())
-    save(r.groupby("week").agg(cohorts=("new_users", "size"), new_users=("new_users", "sum"), returned=("returned", "sum")).assign(retention=lambda d: d.returned / d.new_users).reset_index(), "retention_pooled")
+    save(
+        r.groupby("week")
+        .agg(cohorts=("new_users", "size"), new_users=("new_users", "sum"), returned=("returned", "sum"))
+        .assign(retention=lambda d: d.returned / d.new_users)
+        .reset_index(),
+        "retention_pooled",
+    )
 
     o = orders[orders.day <= REVENUE_WINDOW[1]].sort_values("ts")
     first = o.groupby("user_key").agg(first_ts=("ts", "first"), first_day=("day", "first"), first_revenue=("revenue", "first"))
@@ -39,7 +56,10 @@ def main():
     later = o[o.user_key.isin(follow.index) & (o.gap > 0) & (o.gap <= 30)]
     other_day = later[later.day != later.first_day]
     rows = []
-    for name, x in (("another order within 30 days", later.user_key.nunique()), ("another order on another day within 30 days", other_day.user_key.nunique())):
+    for name, x in (
+        ("another order within 30 days", later.user_key.nunique()),
+        ("another order on another day within 30 days", other_day.user_key.nunique()),
+    ):
         n = len(follow)
         p = x / n
         half = 1.959964 * np.sqrt(p * (1 - p) / n)
@@ -50,8 +70,16 @@ def main():
     b = b[b.first_visit_day <= "20201226"]
     b["days"] = (b.first_ts - b.first_visit_ts) / DAY
     b = b[(b.days >= 0) & (b.days <= 30)]
-    row = {"buyers_first_seen_until_26_dec_buying_within_30_days": len(b), "same_session_or_day_share": (b.days < 1).mean(), "within_1_hour_share": (b.days < 1 / 24).mean(), "within_7_days_share": (b.days < 7).mean(),
-           "after_7_days_share": (b.days >= 7).mean(), "median_hours": b.days.median() * 24, "p75_days": b.days.quantile(0.75), "p90_days": b.days.quantile(0.9)}
+    row = {
+        "buyers_first_seen_until_26_dec_buying_within_30_days": len(b),
+        "same_session_or_day_share": (b.days < 1).mean(),
+        "within_1_hour_share": (b.days < 1 / 24).mean(),
+        "within_7_days_share": (b.days < 7).mean(),
+        "after_7_days_share": (b.days >= 7).mean(),
+        "median_hours": b.days.median() * 24,
+        "p75_days": b.days.quantile(0.75),
+        "p90_days": b.days.quantile(0.9),
+    }
     save(pd.DataFrame([row]), "time_to_first_purchase")
 
 

@@ -4,6 +4,7 @@ Usage: python tests/test_data_quality_doc.py (it also works with pytest)
 Each figure is recomputed from the CSV files. The figure must appear in the document
 section named beside it. Figures in the document that no check covers are listed.
 """
+
 import csv
 import re
 from pathlib import Path
@@ -90,8 +91,18 @@ def checks():
     assert pick("15_", "sessions", evidence="11") == 0 and pick("15_", "purchase_sessions", evidence="13") == 1
 
     six = "6. The first acquisition"
-    yield six, n(pick("19_", "users", user_group="1")), pct(pick("19_", "pct_users", user_group="1")), n(pick("19_", "users", user_group="4"))
-    yield six, pct(pick("19_", "pct_purchasers", user_group="1")), pct(pick("19_", "pct_revenue", user_group="1")), pct(pick("19_", "pct_revenue", user_group="4"))
+    yield (
+        six,
+        n(pick("19_", "users", user_group="1")),
+        pct(pick("19_", "pct_users", user_group="1")),
+        n(pick("19_", "users", user_group="4")),
+    )
+    yield (
+        six,
+        pct(pick("19_", "pct_purchasers", user_group="1")),
+        pct(pick("19_", "pct_revenue", user_group="1")),
+        pct(pick("19_", "pct_revenue", user_group="4")),
+    )
     yield six, *(pct(f(r, "pct_users")) for r in rows("24_"))
     yield six, pct(sum(f(r, "pct_revenue") for r in rows("24_")[2:]))
 
@@ -104,7 +115,9 @@ def checks():
     yield eight, f"{early['checkout_events_per_session']:.2f}", f"{clean['checkout_events_per_session']:.2f}"
 
     yield seven, n(pick("22_", "events", items_in_event="0"))
-    product_views = [f(r, "view_item_without_items") for r in rows("30_") if r["event_name"] == "view_item" and r["page_kind"] == "product page"]
+    product_views = [
+        f(r, "view_item_without_items") for r in rows("30_") if r["event_name"] == "view_item" and r["page_kind"] == "product page"
+    ]
     assert pick("22_", "events", items_in_event="0") - product_views[0] == 1
 
     nine = "9. add_to_cart never"
@@ -118,7 +131,11 @@ def checks():
     total_blank, early_blank = f(money, "revenue_zero"), pick("26_", "blank_events", period="1", dimension="all")
     tests = {r["dimension"]: r for r in rows("blank_purchase_test")}
     yield blank, n(total_blank), n(pick("26_", "blank_events", period="26", dimension="all")), n(early_blank)
-    yield blank, f"{tests['day']['groups_with_blanks']} of the {tests['day']['groups']} days", f"{tests['day']['its_blanks']} of {tests['day']['its_purchases']}"
+    yield (
+        blank,
+        f"{tests['day']['groups_with_blanks']} of the {tests['day']['groups']} days",
+        f"{tests['day']['its_blanks']} of {tests['day']['its_purchases']}",
+    )
     assert float(tests["day"]["p_holm"]) < 0.001 and tests["day"]["group_with_most_blanks"] == "20201230"
     yield blank, *(pct(pick("26_", "pct_blank", period="1", value=v)) for v in ("desktop", "mobile", "tablet", "India", "United States"))
     yield blank, *(f"{float(tests[k]['p_holm']):.2f}" for k in ("device", "browser", "country"))
@@ -128,23 +145,47 @@ def checks():
         yield blank, n(count), n(counted), f"${revenue / count:.2f}", f"${revenue / counted:.2f}"
 
     small = "Smaller problems"
-    yield small, n(f(sess, "session_ids_shared_by_users")), n(f(sess, "sessions_with_a_shared_id")), n(f(sess, "sessions_without_session_start"))
+    yield (
+        small,
+        n(f(sess, "session_ids_shared_by_users")),
+        n(f(sess, "sessions_with_a_shared_id")),
+        n(f(sess, "sessions_without_session_start")),
+    )
     assert float(sess["events_without_user"]) == float(sess["events_without_session_id"]) == 0
     assert rows("25_")[0]["events"] == rows("25_")[0]["matches_utc"]
     assert float(order["purchase_tied_with_payment"]) == 0
     yield small, n(f(order, "events_tied_with_another"))
-    yield small, pct(pick("14_", "pct_without_earlier_step", step_name="1")), usd(pick("14_", "revenue_without_earlier_step", step_name="1"))
+    yield (
+        small,
+        pct(pick("14_", "pct_without_earlier_step", step_name="1")),
+        usd(pick("14_", "revenue_without_earlier_step", step_name="1")),
+    )
     for step in ("3", "5"):
         assert pick("14_", "revenue_without_earlier_step", step_name=step) == 0
         yield small, pct(pick("14_", "pct_without_earlier_step", step_name=step)) + " each"
-    for field, kind in (("geo.city", "(not set)"), ("geo.region", "(not set)"), ("geo.country", "(not set)"),
-                        ("device.language", "NULL"), ("device.web_info.browser", "<Other>")):
-        yield small, (pct(pick("07_", "pct_events", field=field, value_kind=kind)) + " of events, "
-                      + pct(pick("07_", "pct_revenue", field=field, value_kind=kind)) + " of revenue")
+    for field, kind in (
+        ("geo.city", "(not set)"),
+        ("geo.region", "(not set)"),
+        ("geo.country", "(not set)"),
+        ("device.language", "NULL"),
+        ("device.web_info.browser", "<Other>"),
+    ):
+        yield (
+            small,
+            (
+                pct(pick("07_", "pct_events", field=field, value_kind=kind))
+                + " of events, "
+                + pct(pick("07_", "pct_revenue", field=field, value_kind=kind))
+                + " of revenue"
+            ),
+        )
     yield small, pct(pick("07_", "pct_events", field="geo.metro", value_kind="(not set)")) + " not set"
     yield small, pct(pick("19_", "pct_users", user_group="8")) + " of users, " + pct(pick("19_", "pct_revenue", user_group="8"))
     names = [r for r in rows("09_") if r["event_name"] == "purchase" and r["field"] == "item_name"]
-    yield small, f"{next(r['item_rows'] for r in names if r['kind'] == '(not set)')} of {n(sum(f(r, 'item_rows') for r in names))} item rows"
+    yield (
+        small,
+        f"{next(r['item_rows'] for r in names if r['kind'] == '(not set)')} of {n(sum(f(r, 'item_rows') for r in names))} item rows",
+    )
 
     table = "Order definitions"
     for number in range(1, 6):
@@ -155,7 +196,9 @@ def checks():
 
     fields = "Revenue fields"
     assert money["revenue_zero"] == money["no_revenue_and_no_id"] and money["currency_usd"] == money["purchase_events"]
-    assert all(float(money[k]) == 0 for k in ("revenue_null", "revenue_negative", "shipping_present", "refund_present", "revenue_with_cents"))
+    assert all(
+        float(money[k]) == 0 for k in ("revenue_null", "revenue_negative", "shipping_present", "refund_present", "revenue_with_cents")
+    )
     yield fields, n(f(money, "revenue_zero")), f"${f(money, 'value_usd'):,.2f}", usd(f(money, "item_revenue_usd")), usd(raw)
     yield fields, n(f(money, "item_more_by_over_2") + f(money, "item_less_by_over_2")) + " purchase events", usd(f(money, "tax_usd"))
     yield fields, usd(f(money, "median_order")), usd(f(money, "max_order")), n(f(money, "orders_500_plus")) + " purchase events"

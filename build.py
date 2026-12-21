@@ -4,6 +4,7 @@ python build.py --offline     from the saved results/, without BigQuery: tests, 
 python build.py               everything: SQL, tables, statistics, then the offline part (needs GCP_PROJECT and a Google login)
 python build.py --skip-audit  like the full build, but keeps the saved results of the audit queries sql/00 to sql/31 (about 36 GB less)
 """
+
 import argparse
 import os
 import subprocess
@@ -18,11 +19,22 @@ TABLES = ["40", "41", "42", "43", "44", "45", "46", "47"]  # one after the other
 
 def run(script, *args):
     start = time.time()
-    done = subprocess.run([sys.executable, str(ROOT / script), *args], cwd=ROOT, env={**os.environ, "PYTHONIOENCODING": "utf-8"}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+    done = subprocess.run(
+        [sys.executable, str(ROOT / script), *args],
+        cwd=ROOT,
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+    )
     if done.returncode:
         sys.exit(f"{done.stdout}\nStopped: {script} failed.")
     lines = done.stdout.strip().splitlines()
-    print(f"{script} {' '.join(Path(a).name for a in args)}\n   {lines[-1][:150] if lines else 'done'} ({time.time() - start:.0f} s)", flush=True)
+    print(
+        f"{script} {' '.join(Path(a).name for a in args)}\n   {lines[-1][:150] if lines else 'done'} ({time.time() - start:.0f} s)",
+        flush=True,
+    )
 
 
 def queries(numbers):
@@ -39,12 +51,29 @@ def online(skip_audit):
     run("src/run_sql.py", *queries([str(i) for i in range(50, 100)]))
     run("src/export_tables.py")
     with ThreadPoolExecutor(3) as pool:  # independent of each other
-        list(pool.map(run, [f"src/{name}.py" for name in ("robustness", "analysis_funnel", "analysis_channels", "analysis_retention", "analysis_items")]))
+        list(
+            pool.map(
+                run,
+                [
+                    f"src/{name}.py"
+                    for name in ("robustness", "analysis_funnel", "analysis_channels", "analysis_retention", "analysis_items")
+                ],
+            )
+        )
     run("tests/test_tables.py")
 
 
 def offline():
-    for name in ("summarise_periods", "blank_purchase_test", "label_checks", "rule_effect", "test_plan", "make_charts", "make_memo_pdf", "make_dashboard_data"):
+    for name in (
+        "summarise_periods",
+        "blank_purchase_test",
+        "label_checks",
+        "rule_effect",
+        "test_plan",
+        "make_charts",
+        "make_memo_pdf",
+        "make_dashboard_data",
+    ):
         run(f"src/{name}.py")
     for name in ("test_data_quality_doc", "test_findings_doc", "test_unlisted_numbers", "test_documents"):
         run(f"tests/{name}.py")
