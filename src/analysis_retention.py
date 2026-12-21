@@ -27,7 +27,7 @@ def main():
                 centre, half = (p + z * z / (2 * n)) / (1 + z * z / n), z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
                 out.append({"cohort_week_start": cohort.strftime("%Y-%m-%d"), "new_users": n, "week": week, "returned": x, "retention": p, "low": centre - half, "high": centre + half})
     r = pd.DataFrame(out)
-    r.round(6).to_csv(RESULTS / "retention_weekly.csv", index=False)
+    r.round(6).to_csv(RESULTS / "retention_weekly.csv", index=False, lineterminator="\n")
     print(r.pivot(index="cohort_week_start", columns="week", values="retention").round(4).to_string())
     save(r.groupby("week").agg(cohorts=("new_users", "size"), new_users=("new_users", "sum"), returned=("returned", "sum")).assign(retention=lambda d: d.returned / d.new_users).reset_index(), "retention_pooled")
 

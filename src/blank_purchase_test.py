@@ -31,7 +31,7 @@ def main():
     for rank, i in enumerate(result.p_value.sort_values().index):
         running = max(running, min(1, result.p_value[i] * (len(result) - rank)))
         result.loc[i, "p_holm"] = round(running, 5)
-    result.to_csv(RESULTS / "blank_purchase_test.csv", index=False)
+    result.to_csv(RESULTS / "blank_purchase_test.csv", index=False, lineterminator="\n")
     print(result.to_string())
 
 

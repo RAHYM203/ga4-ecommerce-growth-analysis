@@ -27,7 +27,7 @@ def rank(frame, n, x, minimum, name):
     d["q"] = benjamini_hochberg(d.p)
     d["missing_events"] = (d.category_rate - d.shrunk) * d[n]
     d = d.sort_values("missing_events", ascending=False)
-    d.drop(columns=["rate_x"], errors="ignore").round(6).to_csv(RESULTS / f"{name}.csv", index=False)
+    d.drop(columns=["rate_x"], errors="ignore").round(6).to_csv(RESULTS / f"{name}.csv", index=False, lineterminator="\n")
     low = d[(d.high < d.category_rate) & (d.q < 0.05)]
     print(f"\n== {name}: {len(d)} products, {len(low)} clearly low, {((d.low > d.category_rate) & (d.q < 0.05)).sum()} clearly high\n{low.head(14).round(4).to_string()}")
 
@@ -42,7 +42,7 @@ def main():
     listed = g[g.category != "Unknown"]
     save(pd.DataFrame([{"group": "in the item data", "products": len(listed), "viewing_users": listed.viewed.sum(), "users_reaching_checkout_with_it": listed.viewed_checkout.sum()},
                        {"group": "page views only, never listed or sold", "products": len(never), "viewing_users": never.viewed.sum(), "users_reaching_checkout_with_it": never.viewed_checkout.sum()}]), "items_never_listed")
-    never.sort_values("viewed", ascending=False)[["product", "viewed"]].head(25).to_csv(RESULTS / "items_never_listed_top.csv", index=False)
+    never.sort_values("viewed", ascending=False)[["product", "viewed"]].head(25).to_csv(RESULTS / "items_never_listed_top.csv", index=False, lineterminator="\n")
     print(never.sort_values("viewed", ascending=False)[["product", "viewed"]].head(12).to_string())
     rank(listed, "viewed", "viewed_checkout", 200, "items_view_to_checkout")
     rank(listed, "checkout", "checkout_bought", 50, "items_checkout_to_order")

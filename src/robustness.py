@@ -37,7 +37,7 @@ def main():
             measure("add_to_cart only", s, ["V", "A", "K", "P", "O"]), measure("one session per user and day", day), measure("basket page only, from 1 November", full, ["V", "B", "K", "P", "O"]),
             measure("without 26 to 30 November", s[s.day > "20201130"]), measure("without unattributable users", s[s.channel != "Unattributable"]), measure("without click ID sessions", s[~s.has_gclid])]
     frame = pd.DataFrame(rows)
-    frame.round(6).to_csv(RESULTS / "robustness.csv", index=False)
+    frame.round(6).to_csv(RESULTS / "robustness.csv", index=False, lineterminator="\n")
     for k in [c for c in frame.columns if c + "_low" in frame]:
         print(f"\n{k}\n" + frame[["variant", k, k + "_low", k + "_high"]].round(4).to_string())
 

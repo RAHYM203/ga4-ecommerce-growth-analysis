@@ -107,5 +107,5 @@ def benjamini_hochberg(p):
 
 
 def save(frame, name, digits=6):
-    frame.round(digits).to_csv(RESULTS / f"{name}.csv", index=False)
+    frame.round(digits).to_csv(RESULTS / f"{name}.csv", index=False, lineterminator="\n")
     print(f"\n== {name}\n{frame.round(4).to_string(max_colwidth=46)}")

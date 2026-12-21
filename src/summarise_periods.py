@@ -47,7 +47,7 @@ def main():
         row["revenue_usd_all_events"] = total(purchases, "event_date", "revenue_usd", start, end)
         out.append(row)
     with (RESULTS / "tracking_periods.csv").open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=out[0].keys())
+        writer = csv.DictWriter(f, fieldnames=out[0].keys(), lineterminator="\n")
         writer.writeheader()
         writer.writerows(out)
 

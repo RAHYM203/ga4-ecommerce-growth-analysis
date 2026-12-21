@@ -30,7 +30,7 @@ def logged_bytes():
 def log_query(sql_file, size):
     is_new = not LOG.exists()
     with LOG.open("a", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, lineterminator="\n")
         if is_new:
             writer.writerow(["run_at_utc", "sql_file", "bytes"])
         run_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -58,7 +58,7 @@ def save(sql_file, job, size):
         return
     out = RESULTS / f"{sql_file.stem}.csv"
     with out.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, lineterminator="\n")
         writer.writerow([field.name for field in rows.schema])
         writer.writerows(row.values() for row in rows)
     print(f"{sql_file.name}: {size:,} bytes, {rows.total_rows} rows -> {out.name}")
