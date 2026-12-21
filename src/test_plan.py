@@ -114,6 +114,39 @@ def simulate(plan, runs=200_000, looks=12):
     save(pd.DataFrame(out), "test_simulation")
 
 
+def gain_range(c):
+    """Weekly gain for smaller lifts, and its sampling interval for the planned lift.
+
+    The gain is a fixed share of the revenue of the page's users, so its relative error is that of the revenue sum over users.
+    The interval does not cover the assumptions (lift, half quality) or next quarter's traffic.
+    """
+    out = []
+    for case, period in CASES.items():
+        r = c.loc[CHOSEN, period]
+        week = r.successes * r.buy_after_success * QUALITY * r.revenue_per_buyer * 7 / r.days
+        error = np.sqrt(r.revenue_sd ** 2 + r.revenue_per_user ** 2) / (r.revenue_per_user * np.sqrt(r.users))
+        for lift in (0.02, 0.05, TARGET):
+            gain = week * lift
+            out.append({"case": case, "lift": lift, "per_week": gain, "per_week_low": gain * (1 - 1.959964 * error), "per_week_high": gain * (1 + 1.959964 * error), "three_months": 13 * gain})
+    save(pd.DataFrame(out), "test_gain_range")
+
+
+def other_signins():
+    """How many of the sign-in views after the basket may be ordinary sign-ins and not checkout attempts?
+
+    Assumes that basket visitors use the general sign-in link as often as visitors of the home page (high) or of other pages (low).
+    """
+    p = pd.read_csv(RESULTS / "67_signin_from_other_pages.csv").set_index("page")
+    s = pd.read_csv(RESULTS / "58_signin_context.csv").groupby("page_before")[["sessions", "info_later"]].sum()
+    total, reached, out = s.sessions["basket"], s.info_later["basket"], []
+    for page in ("other", "home"):
+        rate, form = p.next_is_signin[page] / p.page_views[page], s.info_later[page] / s.sessions[page]
+        n = rate * p.page_views["basket"]
+        out.append({"rate_from": page, "signin_per_page_view": rate, "reach_form": form, "ordinary_signins": n, "of_them_not_reaching_form": n * (1 - form),
+                    "share_of_lost": n * (1 - form) / (total - reached), "form_rate_all": reached / total, "form_rate_without_them": (reached - n * form) / (total - n)})
+    save(pd.DataFrame(out), "test_ordinary_signins")
+
+
 MARGIN_TWO_SIDED, MARGIN = 0.03, 0.035  # first version of the purchase rule, and the one in the plan
 
 
@@ -163,3 +196,5 @@ if __name__ == "__main__":
     plan = design(c)
     simulate(plan)
     safety(c, plan)
+    gain_range(c)
+    other_signins()

@@ -1,4 +1,4 @@
--- Session funnel, 26 Nov 2020 to 25 Jan 2021, under four first-step and cart definitions. Steps must happen in time order.
+-- Session funnel, 26 Nov 2020 to 25 Jan 2021, under five first-step and cart definitions. Steps must happen in time order.
 -- Letters in steps: see sql/41_table_sessions.sql.
 WITH s AS (SELECT IFNULL(steps, '') AS steps FROM ga4_growth.sessions WHERE day BETWEEN '20201126' AND '20210125')
 SELECT d.name AS definition, COUNT(*) AS sessions, COUNTIF(REGEXP_CONTAINS(steps, 'O')) AS all_purchase_sessions,

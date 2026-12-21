@@ -9,7 +9,7 @@ A user is a browser or device, not a person. Money is for the observed days only
 
 | | |
 |---|---|
-| Who | Users who open the sign-in page straight from the basket |
+| Who | Users who open the sign-in page straight from the basket (better: after a click on the checkout button, once it is recorded) |
 | Primary metric | Share of these users who open the information form within 7 days |
 | Baseline | 59.8% (cautious), 67.3% (optimistic) |
 | Smallest effect planned for | +4.2 points, a 7% relative lift |
@@ -19,11 +19,23 @@ A user is a browser or device, not a person. Money is for the observed days only
 
 The gain is small in money. A successful test is worth about $206 a week with traffic as after Christmas and $611 with the average of 26 November to 18 January, once everyone gets the change. Choose a version that is cheap to build.
 
+**The main reason not to run it.** The test can miss a fall in purchases that costs up to $695 a week, more than three times the gain it looks for ([details](#what-the-purchase-rule-can-and-cannot-protect-against)). A positive result is therefore weak support for a rollout, and the 20% on the old page are a necessary part of the plan.
+
 **Order of decisions**
 
 1. **Look at the live site.** The data suggests that people may already be able to continue without an account (see below). If so, test it as the main button, or stop.
 2. **Get a cost estimate.** A successful test is worth $2,684 to $7,938 of extra sales in three months (13 weeks) if everyone gets the change. With the 20% who stay on the old page (see the decision rule) it is $2,148 to $6,351.
-   This is sales, not profit, and the data has no margins. Use the low figure times the margin as the cost limit. If building costs more, stop.
+   This is sales, not profit, and the data has no margins. Use $2,684 times the margin as the upper limit for the cost. If building costs more, stop.
+   It is what a success brings, not a forecast. 7% is the smallest lift that 12 cautious weeks can reliably show, and the test may also end without a rollout. Smaller lifts bring less:
+
+   | True lift | A week, cautious | Three months, cautious | A week, optimistic |
+   |---|---|---|---|
+   | 2% | $59 | $767 | $174 |
+   | 5% | $147 | $1,917 | $436 |
+   | 7% | $206 ($173 to $240) | $2,684 | $611 ($563 to $658) |
+
+   The 95% intervals cover only the sampling error of the observed revenue. They do not cover the assumptions.
+
    The high figure is three times the low one because before Christmas more people came to the page, more of them bought, and they spent more.
 3. **Accept or reject the safety limit** of 3.5 points for purchases. If it is too wide, stop.
 4. **Only then run the test.** Stopping at step 1, 2 or 3 is a realistic and useful result.
@@ -60,7 +72,7 @@ Extra revenue assumes that people who are won back finish half as often as other
 **What speaks against it.** With the same relative lift the form brings more money ($5,159 against $3,365) and needs less time. We still prefer the sign-in page because the form would have to keep 16.2% of its leavers for that, against 10.3% here.
 If 1 in 10 leavers stay, both are worth the same. This is a close call, not a proof.
 
-**Why not the product page.** 1 in 10 leavers sounds small, but it would be a 24% lift of the success rate. Most of these visitors only look: 9.4% buy within 7 days. `add_to_cart` is also not recorded on product pages.
+**Why not the product page.** 1 in 10 leavers sounds small, but it would be a 24% lift of the success rate. The data does not show why these visitors leave. Few are close to buying: 9.4% buy within 7 days, against 37.5% at the sign-in page. `add_to_cart` is also not recorded on product pages.
 
 **What this data cannot show**
 
@@ -68,6 +80,9 @@ If 1 in 10 leavers stay, both are worth the same. This is a close call, not a pr
   - 567 of the 2,980 first-ever sessions that came to the sign-in page from the basket went straight on to the form. Only 2 of the 567 saw a `registersuccess` page, and 323 bought. A first-ever session has no earlier sign-in in this browser. But it can belong to a person who already had an account.
   - 1,697 sessions reached the form without opening the sign-in page first.
 - Why people leave: no error messages, no failed sign-ins, no form fields.
+- Who really tried to check out. We see only that the basket was the page before. The click on the checkout button is not recorded, and every page has a way to sign in.
+  2.2% of home page views and 0.7% of other page views lead straight to the sign-in page. At these rates, 220 to 653 of the 5,877 basket cases (4% to 11%) are ordinary sign-ins. Most of those never reach the form, so they would be 9% to 30% of the 1,894 lost sessions.
+  Without them, 69.7% to 74.7% of sessions reach the form instead of 67.8%, and there is less to win. This is an estimate, not a measurement.
 - What the `registersuccess` page means. It follows the sign-in page in 1,972 of the 5,877 sessions. It may be a new account or a normal sign-in.
 
 **First step, before building anything:** open the real checkout and look. If guest checkout already exists, which we think is likely, the test becomes "guest checkout as the main button". That is cheaper, but the effect will probably be smaller too. If it does not exist, estimate the cost of building it first.
@@ -208,16 +223,17 @@ So a positive test means "more people reach the form, and a large fall in purcha
 
 ## Tracking to fix first
 
-1. An event when a user is assigned, with the version, sent once at the sign-in page.
-2. Separate events for sign-in, new account, guest checkout and failed sign-in.
-3. An error event with a reason, on the sign-in page and the form.
-4. `purchase` always with order number and revenue. 450 purchases in this data have neither.
-5. `add_to_cart` on product pages. It is not needed for this test, but it is for the next one.
-6. A filter for automated traffic.
+1. An event for the click on the checkout button in the basket. Only users who click it should enter the test.
+2. An event when a user is assigned, with the version, sent once at the sign-in page.
+3. Separate events for sign-in, new account, guest checkout and failed sign-in.
+4. An error event with a reason, on the sign-in page and the form.
+5. `purchase` always with order number and revenue. 450 purchases in this data have neither.
+6. `add_to_cart` on product pages. It is not needed for this test, but it is for the next one.
+7. A filter for automated traffic.
 
 Before the start, run both groups with the same page for one week. Group sizes and rates must agree.
 
 ## Sources
 
-[59](../sql/59_test_candidates.sql) users, successes and purchases per candidate; [58](../sql/58_signin_context.sql) pages before and after sign-in; [63](../sql/63_signin_to_form_by_visitor.sql) the direct way to the form;
+[59](../sql/59_test_candidates.sql) users, successes and purchases per candidate; [58](../sql/58_signin_context.sql) pages before and after sign-in; [63](../sql/63_signin_to_form_by_visitor.sql) the direct way to the form (one session fewer than the query before it, because events at the same time are ordered differently); [67](../sql/67_signin_from_other_pages.sql) sign-in from ordinary pages;
 [56](../sql/56_checkout_pages.sql) checkout pages; [test_plan.py](../src/test_plan.py) sample sizes, detectable effects and simulation. Results are in `results/test_*.csv`.

@@ -33,7 +33,7 @@ straight from a list or did not follow this order.
 | Every product page address opened | 49,976 | 16.8% |
 | Every address, without sessions on the Dino Game Tee page | 32,564 | 24.9% |
 
-Under every definition most of these sessions never reach the cart. Steps after the cart hardly change.
+Under every definition most of these sessions do not go on to the cart. Steps after the cart hardly change.
 
 At user level, steps may be spread over several sessions: 23,068 users had a recorded product view and 2,218 of them completed the path (9.6%).
 This is higher than the session rate because some people return to finish.
@@ -78,7 +78,8 @@ Source: [54](../sql/54_scripted_sessions.sql), [60](../sql/60_daily_funnel.sql),
 
 ## 2. Most visits end before checkout
 
-**Fact.** 73.8% of sessions with a recorded product view never reach the cart, and 52.4% of cart sessions never begin checkout. After that, about three in four continue at each step.
+**Fact.** 73.8% of sessions with a recorded product view did not go on to the cart. Of the 7,231 that did, 52.4% did not begin checkout. After that, about three in four continue at each step.
+Of all 20,573 sessions with a cart, with or without a recorded product view before it, 70.9% did not begin checkout.
 Of the 6,712 sessions that went from the basket to the sign-in page, 36.5% did not reach the information form: 43.4% for new visitors and 29.7% for returning visitors.
 That count includes people who opened the sign-in page later, for example from the menu. In 5,877 sessions the first view of this page came straight from the basket; 32.2% of these did not reach the form.
 Another 1,697 sessions reached the form without opening the sign-in page first.
@@ -212,8 +213,8 @@ Source: [robustness.py](../src/robustness.py).
 
 | Conclusion | Range over the variants | Survives? |
 |---|---|---|
-| Most sessions that view a product never reach the cart | 14.1% to 28.7% reach it | Yes |
-| The cart loses more than checkout or payment | Cart to checkout 36.0% to 53.6% | Yes, but the exact rate depends on the definition |
+| Most sessions that view a product do not go on to the cart | 14.1% to 28.7% reach it | Yes |
+| The cart loses more than checkout or payment | Cart to checkout 36.0% to 53.6% after a product view, 29.1% for all sessions with a cart | Yes, but the exact rate depends on the definition |
 | Returning visitors convert better | Gap of 5.4 to 10.8 points from product view to purchase | Yes |
 | The buying rate fell after 24 December | -1.05 to -0.76 points | Yes |
 | Many customers stop at payment information | 62.0% continue with scripted users, 76.2% to 83.3% without | **No**, it came from the script |

@@ -62,15 +62,17 @@
     <p class="soft">This part does not change with the filters.</p>
     <p><strong>Do this first, in this order:</strong></p>
     <ol>
-      <li>Open the live store and check if people can already check out without an account. The data suggests that they may.</li>
+      <li>Open the live store and check if people can already check out without an account. <span id="guest-signs"></span></li>
       <li>Get a cost estimate. <span id="cost-limit"></span></li>
       <li>Decide if you can accept the safety limit below. If not, stop here.</li>
       <li>Only then run the test.</li>
+      <li>At the end, <span id="end-rule"></span></li>
     </ol>
     <p><strong>Money.</strong> <span id="money"></span></p>
     <p><strong>Safety limit.</strong> <span id="safety"></span></p>
-    <p><strong>Why this step, when the largest loss is earlier?</strong> People at the sign-in page have already asked to check out. Most people on a product page are only looking. <span id="reason"></span></p>
+    <p><strong>Why this step, when the largest loss is earlier?</strong> <span id="closer"></span> <span id="reason"></span></p>
     <p>It was a close choice. A shorter name and address form is the next idea to test: with the same improvement it brings more money, but more of the people who stop there would have to be won back.</p>
+    <p><strong>And the largest loss?</strong> We have no test for the way from product page to cart yet. The data does not show why people leave, and adding to the cart is not recorded on product pages. Fix that first.</p>
     <details><summary>Size and length of the test</summary><ul id="plan"></ul></details>
   </section>
 
@@ -101,22 +103,6 @@
     <details><summary>Show as table</summary><div id="auto-table"></div></details>
   </section>
 
-  <div class="two">
-    <section class="card">
-      <h2>Few new users come back</h2>
-      <p class="soft">Share of new users who return, by week of first visit. Week 1 starts seven days after the first visit.</p>
-      <div class="scroll" id="cohorts" tabindex="0" aria-label="Returning users by week of first visit"></div>
-      <p class="soft">An empty cell means that the data ends before that week was over. This is background only; the test does not depend on it.</p>
-    </section>
-    <section class="card">
-      <h2>Channel labels cannot be trusted, so do not compare channels</h2>
-      <p class="soft">Users with an order as a share of all users, 1 November to 25 January. The thin line shows the range in which the true value probably lies (95% interval). "Direct" means no known source, "Referral" a link on another website.</p>
-      <div class="chart" id="channels"></div>
-      <p id="channel-text"></p>
-      <details><summary>Show as table</summary><div id="channels-table"></div></details>
-    </section>
-  </div>
-
   <section class="card" id="labels">
     <h2>Why there is no filter for channel, country or device</h2>
     <p>These labels fail simple checks. A filter would show differences that say nothing about the real source, country or device.</p>
@@ -124,9 +110,22 @@
     <p class="soft">Google says the sample is obfuscated but not how, so the cause is not known.</p>
   </section>
 
-  <footer class="soft">
-    <p>Every number on this page comes from saved query results.</p>
-  </footer>
+  <div class="two">
+    <section class="card">
+      <h2>Few new users come back</h2>
+      <p class="soft">Share of new users who return, by week of first visit. Week 1 starts seven days after the first visit. This table starts on 2 November, the first full week.</p>
+      <div class="scroll" id="cohorts" tabindex="0" aria-label="Returning users by week of first visit"></div>
+      <p class="soft">An empty cell means that the data ends before that week was over. This is background only; the test does not depend on it.</p>
+    </section>
+    <section class="card">
+      <h2>Channel labels cannot be trusted, so do not compare channels</h2>
+      <p class="soft">Users with an order as a share of all users. This chart starts on 1 November, because orders are complete from that day. The thin line shows the range in which the true value probably lies (95% interval). "Direct" means no known source, "Referral" a link on another website.</p>
+      <div class="chart" id="channels"></div>
+      <p id="channel-text"></p>
+      <details><summary>Show as table</summary><div id="channels-table"></div></details>
+    </section>
+  </div>
+
 </main>
 <div id="tip" role="tooltip" hidden></div>
 <noscript><p>This page needs JavaScript to draw the charts. The same numbers are in the PDF memo.</p></noscript>

@@ -12,6 +12,7 @@ const pct = (v, d = 1) => isFinite(v) ? (100 * v).toFixed(d) + "%" : "no data";
 const usd = (v, d = 0) => isFinite(v) ? "$" + v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) : "no data";
 const toDate = d => new Date(Date.UTC(+String(d).slice(0, 4), +String(d).slice(4, 6) - 1, +String(d).slice(6)));
 const show = (d, year) => toDate(d).toLocaleDateString("en-GB", { day: "numeric", month: year ? "long" : "short", ...(year && { year: "numeric" }), timeZone: "UTC" });
+const range = (a, b, year) => a === b ? show(a, year) : `${show(a, year)} to ${show(b, year)}`;
 const COLUMNS = ["sessions", "product_view", "cart", "checkout", "payment", "purchase", "buying_sessions", "orders", "revenue"];
 const STEPS = [["product_view", "Product view recorded"], ["cart", "Reached the cart"], ["checkout", "Began checkout"], ["payment", "Entered payment"], ["purchase", "Bought"]];
 const COLOUR = { all: "var(--all)", new: "var(--new)", returning: "var(--returning)" };
@@ -104,7 +105,7 @@ function tiles(t) {
   }));
 }
 function funnel(t, who) {
-  $("funnel-title").textContent = `${pct(t.cart / t.product_view, 0)} of visits with a product view reach the cart, ${pct(t.purchase / t.product_view, 0)} end with a purchase`;
+  $("funnel-title").textContent = `${pct(t.cart / t.product_view, 0)} of visits with a product view go on to the cart, ${pct(t.purchase / t.product_view, 0)} end with a purchase`;
   $("funnel-note").textContent = `In total ${int(t.buying_sessions)} visits ended with a purchase; ${int(t.purchase)} of them followed this exact path. The others added products from a list or have no recorded product view.`;
   const row = 52, { width, add } = svg($("funnel"), STEPS.length * row + 4, "Funnel from product view to purchase"), narrow = width < 560;
   const left = narrow ? 0 : 190, room = width - left - 64, max = t.product_view || 1;
@@ -133,13 +134,13 @@ function xLabels(f, w) {
   const every = Math.ceil(52 / f.slot);
   w.forEach((k, i) => { if (i % every === 0) f.add("text", { x: f.x(i), y: f.bottom + 20, "text-anchor": "middle" }, show(k.first)); });
 }
-const span = k => `${show(k.first)} to ${show(k.last)} (${k.days} ${k.days === 1 ? "day" : "days"})`;
+const span = k => `${range(k.first, k.last)} (${k.days} ${k.days === 1 ? "day" : "days"})`;
 function rate(s) {
   const groups = s.who === "all" ? ["all", "new", "returning"] : [s.who];
   const series = groups.map(g => ({ g, w: weeks(s.days.filter(r => g === "all" || r.visitor === g)) })), w = series[0].w;
   const top = Math.max(...series.flatMap(k => k.w.map(r => r.buying_sessions / r.sessions || 0)));
   const whole = w.filter(r => r.days === 7 && r.sessions), lowest = (whole.length ? whole : w).reduce((a, b) => b.buying_sessions / b.sessions < a.buying_sessions / a.sessions ? b : a);
-  $("rate-title").textContent = whole.length > 1 ? `The share of visits that buy was lowest from ${show(lowest.first)} to ${show(lowest.last)}` : "Visits that buy, by week";
+  $("rate-title").textContent = whole.length > 1 ? `The share of visits that buy was lowest from ${range(lowest.first, lowest.last)}` : "Visits that buy, by week";
   $("rate-note").textContent = "Visits with a purchase as a share of all visits. The first and last week can be shorter; the title compares full weeks only.";
   legend($("rate-legend"), groups.map(g => [NAME[g], COLOUR[g]]));
   const f = frame($("rate"), "Buying rate by week", top, 260, v => pct(v, top < 0.02 ? 1 : 0), w.length);
@@ -151,12 +152,12 @@ function rate(s) {
   const at = (k, i) => pct(k.w[i].buying_sessions / k.w[i].sessions, 2);
   w.forEach((r, i) => tip(f.add("rect", { x: f.x(i) - f.slot / 2, y: f.up, width: f.slot, height: f.bottom - f.up, class: "hit" }), `${span(r)}\n` + series.map(k => `${at(k, i)} ${NAME[k.g].toLowerCase()}`).join("\n")));
   xLabels(f, w);
-  table($("rate-table"), ["Days", ...groups.map(g => NAME[g])], w.map((r, i) => [`${show(r.first)} to ${show(r.last)}`, ...series.map(k => at(k, i))]));
+  table($("rate-table"), ["Days", ...groups.map(g => NAME[g])], w.map((r, i) => [`${range(r.first, r.last)}`, ...series.map(k => at(k, i))]));
 }
 function revenue(rows, who) {
   const w = weeks(rows), top = Math.max(...w.map(r => r.revenue / r.days));
   const whole = w.filter(r => r.days === 7), best = (whole.length ? whole : w).reduce((a, b) => b.revenue / b.days > a.revenue / a.days ? b : a);
-  $("revenue-title").textContent = whole.length > 1 ? `Revenue per day was highest from ${show(best.first)} to ${show(best.last)}` : "Revenue per day";
+  $("revenue-title").textContent = whole.length > 1 ? `Revenue per day was highest from ${range(best.first, best.last)}` : "Revenue per day";
   const f = frame($("revenue"), "Revenue per day by week", top, 260, v => usd(v), w.length), bar = Math.min(24, f.slot - 4);
   w.forEach((r, i) => {
     const v = r.revenue / r.days, h = f.bottom - f.y(v);
@@ -164,11 +165,11 @@ function revenue(rows, who) {
     tip(f.add("rect", { x: f.x(i) - f.slot / 2, y: f.up, width: f.slot, height: f.bottom - f.up, class: "hit" }), `${span(r)}\n${usd(v)} a day\n${usd(r.revenue)} in total`);
   });
   xLabels(f, w);
-  table($("revenue-table"), ["Days", "Per day", "Total"], w.map(r => [`${show(r.first)} to ${show(r.last)}`, usd(r.revenue / r.days), usd(r.revenue)]));
+  table($("revenue-table"), ["Days", "Per day", "Total"], w.map(r => [`${range(r.first, r.last)}`, usd(r.revenue / r.days), usd(r.revenue)]));
 }
 function filtered() {
   const s = selection(), t = sum(s.rows);
-  $("selection").textContent = `${show(s.from, true)} to ${show(s.to, true)}, ${NAME[s.who].toLowerCase()}, automated traffic ${$("scripted").checked ? "included" : "left out"}.`;
+  $("selection").textContent = `${range(s.from, s.to, true)}, ${NAME[s.who].toLowerCase()}, automated traffic ${$("scripted").checked ? "included" : "left out"}.`;
   $("missing-views").hidden = s.from !== 20201126 || s.to !== 20210125 || s.who !== "all" || $("scripted").checked;
   const typed = ["from", "to"].map(k => +$(k).value.replace(/-/g, "")), changed = $("period").value === "custom" && (typed[0] !== s.from || typed[1] !== s.to);
   $("date-note").hidden = !changed;
@@ -230,21 +231,25 @@ function texts() {
     "The automated visits have the same mix of channels, countries and devices as everyone else. One program should not."]);
   const seen = data["66_labels_and_first_visit"].filter(r => r.label === "channel"), k = (v, n) => seen.find(r => r.value === v && r.has_first_visit === n), rate = (v, n) => k(v, n).buyers / k(v, n).users;
   const before = v => k(v, "False").users / (k(v, "False").users + k(v, "True").users);
-  $("channel-text").textContent = `The named channels are almost equal, but that does not mean that they work equally well: the labels fail the checks described below. The group with a hidden source is higher mainly because it holds more browsers that were seen before (${pct(before("Unattributable"))} against ${pct(before("Organic search"))} for organic search). Among new browsers it is ${pct(rate("Unattributable", "True"), 2)} against ${pct(rate("Organic search", "True"), 2)}.`;
+  $("channel-text").textContent = `The named channels are almost equal, but that does not mean that they work equally well: the labels fail the checks described above. The group with a hidden source is higher mainly because it holds more browsers that were seen before (${pct(before("Unattributable"))} against ${pct(before("Organic search"))} for organic search). Among new browsers it is ${pct(rate("Unattributable", "True"), 2)} against ${pct(rate("Organic search", "True"), 2)}.`;
   const [a, b] = data.test_design, s = data["58_signin_context"].filter(r => r.page_before === "basket"), all = s.reduce((t, r) => t + r.sessions, 0), on = s.reduce((t, r) => t + r.info_later, 0);
   const safe = data.test_safety_rule.find(r => r.case === "cautious" && r.true_effect === "no effect"), full = data.opportunity.find(r => r.leak === "cart to checkout");
-  $("cost-limit").textContent = `Set the limit at three months of extra profit: about ${usd(13 * a.extra_revenue_per_week)} of extra sales times your profit margin. With a margin of 40%, for example, that is ${usd(0.4 * 13 * a.extra_revenue_per_week)}. If it costs more, stop here.`;
-  $("money").textContent = `Small: about ${usd(a.extra_revenue_per_week)} more sales a week with the lower traffic seen after Christmas, ${usd(b.extra_revenue_per_week)} with the average of 26 November to 18 January, when more people came, more of them bought and they spent more. ` +
-    `This assumes that the share of people who reach the name and address form rises by 7%, for example from ${pct(a.baseline)} to ${pct(a.target_rate)}, and that the extra people buy half as often as others.`;
+  $("cost-limit").textContent = `Spend at most three months of the extra profit from a success: ${usd(13 * a.extra_revenue_per_week)} of extra sales times your profit margin. With a margin of 40%, for example, that is ${usd(0.4 * 13 * a.extra_revenue_per_week)}. If it costs more, stop here.`;
+  $("money").textContent = `Small, even if the test succeeds: about ${usd(a.extra_revenue_per_week)} more sales a week with the lower traffic seen after Christmas, ${usd(b.extra_revenue_per_week)} with the average of 26 November to 18 January, when more people came, more of them bought and they spent more. ` +
+    `This assumes that the share of people who reach the name and address form rises by 7%, from ${pct(a.baseline)} to ${pct(a.target_rate)} of users after Christmas, and that the extra people buy half as often as others. 7% is not a forecast. It is the smallest rise that a test of this length can reliably show.`;
   $("safety").textContent = `More people on the form does not prove more sales, so purchases are watched too. The test can only rule out a large fall: from ${pct(safe.purchase_rate)} to ${pct(safe.purchase_rate - 0.035)} of the people who reach the sign-in page. ` +
-    `Such a fall would cost about ${usd(safe.revenue_per_week_at_limit)} a week. A smaller fall could go unseen and still cost more than the gain, so 1 in 5 users should keep the old page for another three months.`;
-  $("reason").textContent = `In ${int(all)} visits they came straight from the cart, and in ${int(all - on)} of these they never reached the name and address form. We do not know why.`;
+    `This is the safety limit. In money: you hope to gain ${usd(a.extra_revenue_per_week)} a week, but a loss of almost ${usd(safe.revenue_per_week_at_limit)} a week could go unseen. Accept this only if you can live with that risk and keep 1 in 5 users on the old page for another three months, to compare their purchases.`;
+  $("reason").textContent = `In ${int(all)} visits they came straight from the cart, and in ${int(all - on)} of these they did not reach the name and address form. We do not know why. Some may only have wanted to sign in.`;
+  const user = k => data.test_candidates.find(r => r.candidate === k && r.period === "full").purchase_rate, first = data["63_signin_to_form_by_visitor"].find(r => r.visitor === "new");
+  $("closer").textContent = `People at the sign-in page are closer to buying: ${pct(user("sign-in page"))} buy within 7 days, against ${pct(user("product page"))} of people on a product page.`;
+  $("guest-signs").textContent = `The data suggests that they may: in ${int(first.straight_to_form)} of ${int(first.sessions)} first visits, people went straight from the sign-in page to the name and address form.`;
+  $("end-rule").textContent = `after ${a.weeks} weeks and one week of waiting, keep the new page only if clearly more people reach the form, purchases stay above the safety limit, and neither sales nor visits to the payment page clearly fell. Otherwise go back to the old page.`;
   list($("plan"), [
     `The test compares two groups of ${int(a.per_group)} users. It takes ${a.weeks} weeks with the lower traffic seen after Christmas and ${b.weeks_for_planned_sample} weeks with the average of 26 November to 18 January, plus one week to wait for late purchases.`,
     `It counts users, not visits. After Christmas ${pct(a.baseline)} of users reached the form. In the full period it is ${pct(on / all, 0)} of visits.`,
     `The ${int(all)} visits to the sign-in page are more than "Began checkout" in the chart above, because the chart counts only visits with a recorded product view. Without that condition, ${int(full.sessions_going_on)} visits went from cart to checkout.`]);
   const v = data["62_product_view_recording"].filter(r => r.view_recorded === "False"), dino = v.find(r => r.dino_page === "True").sessions, w = data["62_product_view_recording"], count = k => w.reduce((t, r) => t + r[k], 0);
-  $("missing-views").textContent = `All 61 days: another ${int(v.reduce((t, r) => t + r.sessions, 0))} visits opened a product page, but the view was not recorded. ${int(dino)} of them opened the page of one T-shirt, almost always nothing else. With them, ${pct(count("cart") / count("sessions"))} of product page visits reach the cart instead of 26%.`;
+  $("missing-views").textContent = `All 61 days: another ${int(v.reduce((t, r) => t + r.sessions, 0))} visits opened a product page, but the view was not recorded. ${int(dino)} of them opened the page of one T-shirt, almost always nothing else. With them, ${pct(count("cart") / count("sessions"))} of product page visits go on to the cart instead of 26%. Use the 26% to compare steps; the true share may be lower.`;
 }
 
 const fixed = () => { automated(); cohorts(); channels(); };

@@ -187,6 +187,9 @@ def claims():
     yield "12. Many product", [f"{n(z.sessions.sum())} sessions", f"only {n(z.sessions[True].sum())} have", f"{n(z.sessions[False].sum())} have none", f"{n(d.sessions)} of the", f"{n(d.landed_on_product_page)} of these", f"{n(d.opened_nothing_else)} opened", f"about {d.average_engagement_events:.0f} engagement", f"against {v0.average_engagement_events:.0f} in", f"The other {n(o6.sessions)}", f"{pc(o6.cart / o6.sessions)} of them", f"against {pc(v0.cart / v0.sessions)}"]
     y = csv("robustness").set_index("variant").view_to_cart
     yield "12. Many product", [f"{pc(y['product page address opened'])} to {pc(y['recorded view, without the Dino Game Tee page'])}"]
+    allcarts = csv("opportunity").set_index("leak").loc["cart to checkout"]
+    yield "2. Most visits", [f"Of the {n(csv('rule_effect').cart[1])} that did", f"Of all {n(allcarts.sessions_at_step)} sessions with a cart", f"{pc(1 - allcarts.step_rate)} did not begin"]
+    yield "Robustness", [f"{pc(allcarts.step_rate)} for all sessions"]
     ps = [f"{label.p[f'{k}: scripted against other first sessions']:.2f}" for k in ("device", "country", "channel")]
     yield "11. Channel, country", [paid, language_p, f"p = {ps[0]}, {ps[1]} and {ps[2]}", f"{pc(hours.lowest_hour_share, 2)} and {pc(hours.highest_hour_share, 2)}"]
 

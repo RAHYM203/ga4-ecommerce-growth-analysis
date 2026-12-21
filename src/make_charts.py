@@ -40,7 +40,7 @@ def finish(fig, name, note):
 def funnel():
     r = csv("funnel_rates").query("dimension == 'all'").set_index(["from_step", "to_step"])
     steps = [("sessions", "view", "Product view recorded"), ("view", "cart", "Reached the cart"), ("cart", "checkout", "Began checkout"), ("checkout", "payment", "Entered payment"), ("payment", "purchase", "Bought")]
-    fig, ax = figure("Three in four visits with a product view never reach the cart", "Visits that reached each step in order, 26 November 2020 to 25 January 2021")
+    fig, ax = figure("Three in four product view visits do not go on to the cart", "Visits that reached each step in order, 26 November 2020 to 25 January 2021")
     values = [r.loc[(a, b), "to_sessions"] for a, b, _ in steps]
     labels = [label if i == 0 else f"{label}\n{r.loc[(a, b), 'rate']:.1%} of the step before" for i, (a, b, label) in enumerate(steps)]
     bars = ax.barh(labels, values, height=0.5, color=ALL)

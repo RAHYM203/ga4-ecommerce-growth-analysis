@@ -121,7 +121,7 @@ Channel, device and country labels fail simple checks, so groups cannot be compa
 - **The other 6,620** are spread over many products, mostly apparel. 14.6% of them reach the cart, against 27.5% of sessions with a recorded view and without this page.
 - **Affected:** the first step of the funnel and every product view count.
 - **Treatment:** the main funnel says "recorded product view" and the findings show the other counts next to it. Product comparisons count opened addresses and leave the Dino Game Tee out.
-- **Could it change a conclusion?** It changes the size: 16.8% to 27.0% of these sessions reach the cart. It does not change the conclusion that most never do.
+- **Could it change a conclusion?** It changes the size: 16.8% to 27.0% of these sessions reach the cart. It does not change the conclusion that most do not.
 - **Source:** [46](../sql/46_table_product_pages.sql), [62](../sql/62_product_view_recording.sql), [robustness.py](../src/robustness.py). Why the event is missing is not known.
 
 ## Purchases without ID and revenue

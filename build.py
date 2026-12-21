@@ -46,7 +46,7 @@ def online(skip_audit):
 def offline():
     for name in ("summarise_periods", "blank_purchase_test", "label_checks", "rule_effect", "test_plan", "make_charts", "make_memo_pdf", "make_dashboard_data"):
         run(f"src/{name}.py")
-    for name in ("test_data_quality_doc", "test_findings_doc", "test_documents"):
+    for name in ("test_data_quality_doc", "test_findings_doc", "test_unlisted_numbers", "test_documents"):
         run(f"tests/{name}.py")
 
 
