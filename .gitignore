@@ -1,0 +1,7 @@
+PROGRESS.md
+private/
+.env
+*credentials*.json
+__pycache__/
+.venv/
+.pytest_cache/

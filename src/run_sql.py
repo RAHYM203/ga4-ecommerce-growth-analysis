@@ -1,0 +1,70 @@
+"""Run SQL files in BigQuery and save each result as a CSV file.
+
+Usage: python src/run_sql.py sql/00_access_check.sql [more.sql ...]
+
+Needs the GCP_PROJECT environment variable and Application Default Credentials.
+Each query is dry-run first. Its estimated bytes are added to
+results/query_log.csv, and the script stops before the total passes 100 GB.
+"""
+import csv
+import os
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from google.cloud import bigquery
+
+RESULTS = Path(__file__).resolve().parent.parent / "results"
+LOG = RESULTS / "query_log.csv"
+MAX_TOTAL_BYTES = 100 * 10**9
+
+
+def logged_bytes():
+    if not LOG.exists():
+        return 0
+    with LOG.open(newline="", encoding="utf-8") as f:
+        return sum(int(row["bytes"]) for row in csv.DictReader(f))
+
+
+def log_query(sql_file, size):
+    is_new = not LOG.exists()
+    with LOG.open("a", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        if is_new:
+            writer.writerow(["run_at_utc", "sql_file", "bytes"])
+        run_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        writer.writerow([run_at, sql_file.name, size])
+
+
+def run(client, sql_file):
+    sql = sql_file.read_text(encoding="utf-8")
+    dry_run = client.query(
+        sql, job_config=bigquery.QueryJobConfig(dry_run=True, use_query_cache=False)
+    )
+    size = dry_run.total_bytes_processed
+    total = logged_bytes() + size
+    if total > MAX_TOTAL_BYTES:
+        sys.exit(f"Stopped before {sql_file.name}: total would be {total:,} bytes.")
+    log_query(sql_file, size)
+
+    rows = client.query(sql).result()
+    out = RESULTS / f"{sql_file.stem}.csv"
+    with out.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow([field.name for field in rows.schema])
+        writer.writerows(row.values() for row in rows)
+    print(f"{sql_file.name}: {size:,} bytes, {rows.total_rows} rows -> {out.name}")
+
+
+def main():
+    project = os.environ.get("GCP_PROJECT")
+    if not project or len(sys.argv) < 2:
+        sys.exit("Set GCP_PROJECT and pass at least one SQL file.")
+    RESULTS.mkdir(exist_ok=True)
+    client = bigquery.Client(project=project)
+    for path in sys.argv[1:]:
+        run(client, Path(path))
+
+
+if __name__ == "__main__":
+    main()
