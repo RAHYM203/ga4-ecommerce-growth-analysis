@@ -134,3 +134,11 @@ run_at_utc,sql_file,bytes
 2026-12-21T23:15:50+00:00,review_r1c_rawpay.sql,144805570
 2026-12-21T23:15:59+00:00,review_r1c_chan.sql,11898629
 2026-12-21T23:18:17+00:00,67_signin_from_other_pages.sql,1077168596
+2026-12-21T23:23:48+00:00,review_panel_main.sql,20560294
+2026-12-21T23:23:56+00:00,review_panel_orders.sql,187761410
+2026-12-21T23:24:04+00:00,review_panel_ordtab.sql,186374
+2026-12-21T23:24:09+00:00,review_panel_signin.sql,62641394
+2026-12-21T23:24:17+00:00,review_panel_raw_week.sql,330938972
+2026-12-21T23:24:50+00:00,review_panel_raw2.sql,330938972
+2026-12-21T23:24:56+00:00,review_panel_extra.sql,32099407
+2026-12-21T23:25:26+00:00,review_panel_buyers.sql,20560294
