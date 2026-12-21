@@ -129,7 +129,8 @@ def test_readme():
     r, a, b, raw, clean, signin, lost, _, v = shared()
     sql, t, click, cost = csv("55_").set_index("visitor"), csv("time_decomposition").value, csv("label_channel_click_id").set_index("value").loc["Paid search"], csv("rule_cost").normal_first_sessions
     events = csv("10_session_ids").iloc[0]
-    log = csv("query_log").drop_duplicates("sql_file", keep="last").bytes.sum() / 1e9
+    log = csv("query_log").drop_duplicates("sql_file", keep="last")
+    log = log[log.sql_file.str.match(r"\d\d_")].bytes.sum() / 1e9  # the project's own files, without one-off checks
     figures = [f"of {n(clean['view'])} visits", f"{pc(clean.view_to_cart)} reached the cart", f"{pc(clean.view_to_purchase)} ended", f"({pc(v['new'])} against {pc(v['returning'])})", f"{usd(a.extra_revenue_per_week)} to {usd(b.extra_revenue_per_week)} a week",
                f"{n(clean['view'])} visits opened a product page, {n(clean.cart)} reached the cart, {n(clean.checkout)} began checkout, {n(clean.payment)} entered payment and {n(clean.purchase)} bought",
                f"{pc(raw.checkout_to_payment)} of checkouts", f"without them, {pc(clean.checkout_to_payment)}", f"({usd(raw.revenue_86_days)} against {usd(clean.revenue_86_days)})", f"{pc(1 - clean.view_to_cart)} of product page visits", f"{pc(1 - clean.cart_to_checkout)} of carts",
