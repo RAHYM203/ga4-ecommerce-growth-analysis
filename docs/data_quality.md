@@ -6,8 +6,8 @@ This is an audit of Google's obfuscated GA4 sample from the Google Merchandise S
 In this data `user_pseudo_id` is a browser or device, not a person. "User" below always means that.
 
 **Short answer:** good enough for orders and revenue from 1 November to 25 January, and for cart analysis from
-26 November to 25 January if the basket page is used as a cart signal (problem 9). Marketing channels can only be read with large gaps. Profit, return on ad spend
-and seasonality cannot be answered.
+26 November to 25 January if the basket page is used as a cart signal (problem 9). One automated script must be removed first (problem 10).
+Channel, device and country labels are probably shuffled (problem 11). Profit, return on ad spend and seasonality cannot be answered.
 
 ## Headline totals
 
@@ -99,6 +99,20 @@ and seasonality cannot be answered.
 - **Could it change a conclusion?** Yes. With `add_to_cart` alone, the step from product page to cart measures a tracking gap, not customers. The data cannot show which product was added from a product page.
 - **Source:** [30](../sql/30_cart_signal_pages.sql), [51](../sql/51_cart_signal_by_day.sql).
 
+### 10. One automated script inflates product pages, carts and checkouts
+- **What:** from 1 November to 15 December, about 53 first sessions a day opened the page of one product, the YouTube Twill Sandwich Cap Black. Afterwards it was about 4 a day. Many of these sessions share identical paths of more than 80 steps.
+- **Affected:** 2,378 users with 2,540 sessions. They make up 27.4% of checkout sessions up to 15 December, but only 21 orders and $2,126.
+- **Treatment:** leave these users out of all Phase 3 results. The rule looks only at the product page, never at checkout or purchase. The order totals above still include them.
+- **Could it change a conclusion?** Yes. With them, 62.0% of main-funnel checkouts reach payment; without them, 78.4%.
+- **Source:** [54](../sql/54_scripted_sessions.sql), [55](../sql/55_funnel_without_scripts.sql), [analysis_funnel.py](../src/analysis_funnel.py).
+
+### 11. Channel, country and device labels are probably shuffled between users
+- **What:** the labels do not behave like real ones. Users with a Google ad click ID are labelled paid search as often as others (5.41% against 5.43%). Browser language does not follow country (p = 0.08). The script from problem 10 has the same device, country and channel mix as normal visitors (p = 0.73, 0.42 and 0.79).
+- **Affected:** every breakdown by `traffic_source`, `geo` or `device`. Hour of day is also flat, between 4.07% and 4.24% of sessions in every hour.
+- **Treatment:** report these breakdowns only to show that they carry no signal.
+- **Could it change a conclusion?** Yes. Equal results for mobile and desktop say nothing about the real store.
+- **Source:** [52](../sql/52_label_checks.sql), [53](../sql/53_language_and_system.sql), [label_checks.py](../src/label_checks.py). Google does not say which fields it shuffled, so this is inferred. It is weakest for device.
+
 ## Purchases without ID and revenue
 
 450 purchase events have neither. 232 fall on 26-31 January and 218 on earlier days.
@@ -127,11 +141,11 @@ and seasonality cannot be answered.
 | Metro area | 100% not set | Do not use | No | [07](../sql/07_placeholders.sql) |
 | Language NULL | 42.58% of events, 52.34% of revenue | Do not use | Yes, for language | [07](../sql/07_placeholders.sql) |
 | Browser hidden | 2.66% of events, 2.05% of revenue | Show as other | No | [07](../sql/07_placeholders.sql) |
-| Users on several device categories | 1.55% of users, 17.86% of revenue | Use the device of the session | Possibly, per user | [19](../sql/19_traffic_source_conflicts.sql) |
+| Users on several device categories | 1.55% of users, 17.86% of revenue | See problem 11 | No | [19](../sql/19_traffic_source_conflicts.sql) |
 | Item coupon | Never set | Use the order `coupon` parameter if needed | No | [09](../sql/09_item_placeholders.sql) |
 | Item placeholders in purchases | 448 of 16,003 item rows, no revenue | Leave out | No | [09](../sql/09_item_placeholders.sql) |
 
-`device.category` is complete ([07](../sql/07_placeholders.sql)).
+`device.category` is always filled ([07](../sql/07_placeholders.sql)), but see problem 11.
 
 ## Order definitions compared
 
@@ -181,18 +195,18 @@ Source: [12](../sql/12_purchase_ids.sql).
 
 **Can answer**
 - How many orders, how much revenue and what average order value the store recorded from 1 November to 25 January.
-- Which products, categories, countries and device types brought that revenue.
+- Which products and product groups brought that revenue.
 - Where sessions stop between cart, checkout, payment and purchase, from 26 November to 25 January.
 - How new and returning browsers differ within the period.
 
 **Can answer only with a warning**
-- Which acquisition channel brings valuable users: a large part is hidden and the field is not stable.
 - How product page views lead to purchases: only after separating list views from product pages.
 
 **Cannot answer**
 - Profit, margin or return on ad spend: there are no costs.
 - Net sales after returns: refunds are not recorded.
 - Whether a trend is seasonal: there are three months, all around the holidays, and no earlier year.
+- Which channel, country or device performs better: the labels are probably shuffled.
 - Reliable conversion rates by session source, or the true size of paid search.
 - Customer lifetime value or behaviour of real people across devices.
 - Why something happened. This data can suggest what to test, not prove a cause.

@@ -1,0 +1,19 @@
+visitor,from_page,to_page,from_sessions,to_sessions,rate,low,high
+all,basket,sign-in page,16821,6712,0.399025,0.391649,0.406448
+all,basket,your information,16821,5982,0.355627,0.348426,0.362893
+all,sign-in page,your information,6712,4260,0.634684,0.623091,0.646124
+all,your information,payment,5982,4566,0.76329,0.752351,0.77389
+all,payment,review,4566,1985,0.434735,0.420417,0.449163
+all,review,order completed,1985,1796,0.904786,0.891081,0.916927
+new,basket,sign-in page,9395,3354,0.356998,0.347371,0.366743
+new,basket,your information,9395,2602,0.276956,0.268,0.286094
+new,sign-in page,your information,3354,1900,0.566488,0.54965,0.583173
+new,your information,payment,2602,1791,0.688317,0.670253,0.705825
+new,payment,review,1791,698,0.389726,0.367399,0.412526
+new,review,order completed,698,629,0.901146,0.87676,0.921141
+returning,basket,sign-in page,7426,3358,0.452195,0.440903,0.463537
+returning,basket,your information,7426,3380,0.455158,0.443857,0.466504
+returning,sign-in page,your information,3358,2360,0.702799,0.687117,0.718018
+returning,your information,payment,3380,2775,0.821006,0.80772,0.833563
+returning,payment,review,2775,1287,0.463784,0.445292,0.482375
+returning,review,order completed,1287,1167,0.90676,0.889641,0.921458

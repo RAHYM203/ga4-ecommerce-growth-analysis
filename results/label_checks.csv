@@ -1,0 +1,6 @@
+check,rows,chi_square,degrees_of_freedom,p,cramers_v
+device: scripted against other first sessions,127120,0.63756643,2,0.72703314,0.00223952
+country: scripted against other first sessions,127120,12.34064741,12,0.4187241,0.00985285
+channel: scripted against other first sessions,127120,1.69175337,4,0.79221509,0.00364806
+"country against browser language, users",265972,119.04712871,99,0.08300427,0.00705213
+"channel against click ID key, first sessions",258860,5.80644625,4,0.2140768,0.00473612

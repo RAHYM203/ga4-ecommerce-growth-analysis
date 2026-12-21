@@ -1,0 +1,5 @@
+from_step,to_step,leaving_sessions,of_these_order_in_same_session,order_later_in_window,leaving_until_26_dec,with_order_same_or_later_until_26_dec,share_buying_anyway,share_buying_anyway_30_days_follow_up
+view,cart,20349,18,572,10948,438,0.028994,0.040007
+cart,checkout,3789,3,441,2374,356,0.117181,0.149958
+checkout,payment,745,0,53,485,42,0.071141,0.086598
+payment,purchase,646,1,167,440,129,0.260062,0.293182

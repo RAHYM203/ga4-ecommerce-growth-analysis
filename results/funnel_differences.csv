@@ -1,0 +1,50 @@
+dimension,group,reference,from_step,to_step,difference,low,high,p,p_holm
+device,mobile,desktop,sessions,view,-0.001985,-0.004699,0.000775,0.162848,1.0
+device,mobile,desktop,view,cart,-0.005238,-0.016646,0.00573,0.36153,1.0
+device,mobile,desktop,cart,checkout,-0.013274,-0.036896,0.012117,0.287927,1.0
+device,mobile,desktop,checkout,payment,0.002028,-0.026731,0.031311,0.889653,1.0
+device,mobile,desktop,payment,purchase,0.018546,-0.014934,0.051437,0.271867,1.0
+device,mobile,desktop,view,purchase,-0.00156,-0.007902,0.004453,0.625808,1.0
+device,mobile,desktop,sessions,buying,0.000449,-0.000532,0.00142,0.367714,1.0
+device,tablet,desktop,sessions,view,-0.002047,-0.01156,0.007228,0.674566,1.0
+device,tablet,desktop,view,cart,-0.014565,-0.053757,0.024889,0.463053,1.0
+device,tablet,desktop,cart,checkout,0.019231,-0.054705,0.09576,0.616959,1.0
+device,tablet,desktop,checkout,payment,-0.006611,-0.107103,0.085333,0.893089,1.0
+device,tablet,desktop,payment,purchase,0.061534,-0.040454,0.153564,0.220143,1.0
+device,tablet,desktop,view,purchase,0.004058,-0.018124,0.02775,0.72841,1.0
+device,tablet,desktop,sessions,buying,0.000208,-0.003039,0.003598,0.901701,1.0
+visitor,returning,new,sessions,view,0.048339,0.044647,0.0522,0.0,0.0
+visitor,returning,new,view,cart,0.166555,0.154717,0.178134,0.0,0.0
+visitor,returning,new,cart,checkout,0.136938,0.115561,0.159294,0.0,0.0
+visitor,returning,new,checkout,payment,0.126089,0.099163,0.152521,0.0,0.0
+visitor,returning,new,payment,purchase,0.083676,0.051775,0.117752,1e-06,4e-05
+visitor,returning,new,view,purchase,0.093237,0.085969,0.100876,0.0,0.0
+visitor,returning,new,sessions,buying,0.026461,0.025005,0.027914,0.0,0.0
+channel,Direct,Organic search,sessions,view,0.003797,5.7e-05,0.007673,0.050576,1.0
+channel,Direct,Organic search,view,cart,0.001141,-0.013162,0.01662,0.880842,1.0
+channel,Direct,Organic search,cart,checkout,-0.004437,-0.033696,0.025546,0.770536,1.0
+channel,Direct,Organic search,checkout,payment,-0.028056,-0.06834,0.007628,0.145479,1.0
+channel,Direct,Organic search,payment,purchase,0.006256,-0.035751,0.052155,0.778531,1.0
+channel,Direct,Organic search,view,purchase,-0.002386,-0.010832,0.00576,0.565508,1.0
+channel,Direct,Organic search,sessions,buying,6.9e-05,-0.001161,0.00134,0.913865,1.0
+channel,Paid search,Organic search,sessions,view,-0.003996,-0.010491,0.002316,0.217829,1.0
+channel,Paid search,Organic search,view,cart,-0.014709,-0.042533,0.012225,0.289255,1.0
+channel,Paid search,Organic search,cart,checkout,-0.008601,-0.063811,0.049428,0.765659,1.0
+channel,Paid search,Organic search,checkout,payment,0.033228,-0.029994,0.096213,0.306036,1.0
+channel,Paid search,Organic search,payment,purchase,0.049499,-0.025553,0.127433,0.205751,1.0
+channel,Paid search,Organic search,view,purchase,0.002159,-0.01228,0.016926,0.775551,1.0
+channel,Paid search,Organic search,sessions,buying,-0.000122,-0.00229,0.002054,0.912617,1.0
+channel,Referral,Organic search,sessions,view,0.002778,-0.00233,0.008047,0.298763,1.0
+channel,Referral,Organic search,view,cart,0.002984,-0.017606,0.023196,0.774597,1.0
+channel,Referral,Organic search,cart,checkout,-0.013283,-0.055631,0.027543,0.533079,1.0
+channel,Referral,Organic search,checkout,payment,-0.012827,-0.066194,0.038812,0.62689,1.0
+channel,Referral,Organic search,payment,purchase,0.043021,-0.016767,0.102242,0.162975,1.0
+channel,Referral,Organic search,view,purchase,0.0017,-0.009906,0.01361,0.773052,1.0
+channel,Referral,Organic search,sessions,buying,0.000525,-0.001132,0.002367,0.555423,1.0
+channel,Unattributable,Organic search,sessions,view,0.006688,0.002952,0.010439,0.00044,0.018464
+channel,Unattributable,Organic search,view,cart,0.009684,-0.0053,0.024297,0.197822,1.0
+channel,Unattributable,Organic search,cart,checkout,-0.005961,-0.035942,0.023968,0.700301,1.0
+channel,Unattributable,Organic search,checkout,payment,0.001539,-0.035011,0.035545,0.932918,1.0
+channel,Unattributable,Organic search,payment,purchase,0.008518,-0.033302,0.050833,0.698624,1.0
+channel,Unattributable,Organic search,view,purchase,0.002813,-0.005858,0.011318,0.516433,1.0
+channel,Unattributable,Organic search,sessions,buying,0.001732,0.000459,0.00304,0.008829,0.361992

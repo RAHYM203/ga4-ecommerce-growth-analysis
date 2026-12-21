@@ -1,0 +1,6 @@
+step,users_any_session_in_order,users_within_one_session,sessions,rate_users_any_session_in_order,rate_users_within_one_session,rate_sessions,all_users
+view,23068,23068,27580,,,,192205
+cart,6561,6215,7231,0.28442,0.269421,0.262183,192205
+checkout,3417,3150,3442,0.520805,0.506838,0.476006,192205
+payment,2717,2463,2697,0.795142,0.781905,0.783556,192205
+purchase,2218,1944,2051,0.816342,0.789281,0.760475,192205

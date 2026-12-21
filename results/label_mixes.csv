@@ -1,0 +1,22 @@
+label,value,scripted_sessions,share_scripted,share_other
+device,desktop,1372,0.576955,0.582194
+device,mobile,948,0.398654,0.395536
+device,tablet,58,0.02439,0.02227
+country,Australia,17,0.007149,0.009139
+country,Canada,175,0.073591,0.07546
+country,China,48,0.020185,0.017284
+country,France,39,0.0164,0.020009
+country,Germany,32,0.013457,0.018318
+country,India,207,0.087048,0.093192
+country,Italy,39,0.0164,0.014157
+country,Japan,29,0.012195,0.013203
+country,Spain,49,0.020606,0.018646
+country,Taiwan,35,0.014718,0.01653
+country,United Kingdom,73,0.030698,0.031617
+country,United States,1092,0.459209,0.438553
+country,other,543,0.228343,0.233891
+channel,Direct,552,0.232128,0.23725
+channel,Organic search,930,0.391085,0.381355
+channel,Paid search,122,0.051304,0.054977
+channel,Referral,214,0.089992,0.093056
+channel,Unattributable,560,0.235492,0.233362

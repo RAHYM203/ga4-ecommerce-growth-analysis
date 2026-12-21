@@ -1,0 +1,155 @@
+pair,a,b,users
+country and language,Canada,en-us,9730
+country and language,Canada,NULL,5708
+country and language,Canada,en-gb,1443
+country and language,Canada,en,741
+country and language,Canada,zh,735
+country and language,Canada,en-ca,565
+country and language,Canada,es-es,363
+country and language,Canada,fr,315
+country and language,Canada,de,192
+country and language,Canada,ko,162
+country and language,China,en-us,2079
+country and language,China,NULL,1376
+country and language,China,en-gb,328
+country and language,China,zh,181
+country and language,China,en,180
+country and language,China,en-ca,131
+country and language,China,es-es,95
+country and language,China,fr,73
+country and language,China,de,61
+country and language,China,ko,35
+country and language,France,en-us,2608
+country and language,France,NULL,1504
+country and language,France,en-gb,383
+country and language,France,zh,198
+country and language,France,en,165
+country and language,France,en-ca,158
+country and language,France,es-es,96
+country and language,France,fr,87
+country and language,France,ko,56
+country and language,France,de,45
+country and language,Germany,en-us,2337
+country and language,Germany,NULL,1402
+country and language,Germany,en-gb,367
+country and language,Germany,zh,150
+country and language,Germany,en,149
+country and language,Germany,en-ca,133
+country and language,Germany,es-es,78
+country and language,Germany,fr,78
+country and language,Germany,de,58
+country and language,Germany,ko,51
+country and language,India,en-us,12058
+country and language,India,NULL,7203
+country and language,India,en-gb,1908
+country and language,India,zh,888
+country and language,India,en,855
+country and language,India,en-ca,673
+country and language,India,es-es,467
+country and language,India,fr,465
+country and language,India,de,250
+country and language,India,ko,208
+country and language,Italy,en-us,1813
+country and language,Italy,NULL,1055
+country and language,Italy,en-gb,274
+country and language,Italy,zh,138
+country and language,Italy,en,117
+country and language,Italy,en-ca,103
+country and language,Italy,fr,61
+country and language,Italy,es-es,56
+country and language,Italy,de,37
+country and language,Italy,ko,27
+country and language,Japan,en-us,1676
+country and language,Japan,NULL,999
+country and language,Japan,en-gb,261
+country and language,Japan,zh,134
+country and language,Japan,en,129
+country and language,Japan,en-ca,87
+country and language,Japan,es-es,75
+country and language,Japan,fr,59
+country and language,Japan,ko,44
+country and language,Japan,de,34
+country and language,Spain,en-us,2436
+country and language,Spain,NULL,1452
+country and language,Spain,en-gb,370
+country and language,Spain,en,168
+country and language,Spain,zh,166
+country and language,Spain,en-ca,125
+country and language,Spain,es-es,92
+country and language,Spain,fr,85
+country and language,Spain,de,48
+country and language,Spain,ko,35
+country and language,Taiwan,en-us,2210
+country and language,Taiwan,NULL,1260
+country and language,Taiwan,en-gb,301
+country and language,Taiwan,en,181
+country and language,Taiwan,zh,158
+country and language,Taiwan,en-ca,155
+country and language,Taiwan,fr,76
+country and language,Taiwan,es-es,73
+country and language,Taiwan,de,45
+country and language,Taiwan,ko,31
+country and language,United Kingdom,en-us,4083
+country and language,United Kingdom,NULL,2416
+country and language,United Kingdom,en-gb,645
+country and language,United Kingdom,zh,314
+country and language,United Kingdom,en,274
+country and language,United Kingdom,en-ca,237
+country and language,United Kingdom,es-es,154
+country and language,United Kingdom,fr,144
+country and language,United Kingdom,de,91
+country and language,United Kingdom,ko,57
+country and language,United States,en-us,56387
+country and language,United States,NULL,33565
+country and language,United States,en-gb,8888
+country and language,United States,zh,4283
+country and language,United States,en,4020
+country and language,United States,en-ca,3324
+country and language,United States,es-es,2047
+country and language,United States,fr,1989
+country and language,United States,de,1191
+country and language,United States,ko,991
+country and language,other,en-us,31179
+country and language,other,NULL,18802
+country and language,other,en-gb,4732
+country and language,other,zh,2477
+country and language,other,en,2249
+country and language,other,en-ca,1845
+country and language,other,es-es,1123
+country and language,other,fr,1076
+country and language,other,de,616
+country and language,other,ko,556
+device and brand,desktop,Google,87731
+device and brand,desktop,Apple,53996
+device and brand,desktop,Microsoft,6488
+device and brand,desktop,Mozilla,3857
+device and brand,desktop,<Other>,2784
+device and brand,mobile,Apple,55037
+device and brand,mobile,Samsung,18016
+device and brand,mobile,<Other>,16816
+device and brand,mobile,Xiaomi,5919
+device and brand,mobile,Google,5675
+device and brand,mobile,Huawei,3716
+device and brand,mobile,Microsoft,11
+device and brand,mobile,Mozilla,7
+device and brand,tablet,Apple,3843
+device and brand,tablet,Samsung,1136
+device and brand,tablet,<Other>,704
+device and brand,tablet,Huawei,167
+device and brand,tablet,Microsoft,39
+device and brand,tablet,Google,18
+device and brand,tablet,Xiaomi,12
+device and system,desktop,Web,97608
+device and system,desktop,Windows,30766
+device and system,desktop,Macintosh,19816
+device and system,desktop,<Other>,6666
+device and system,mobile,Web,54362
+device and system,mobile,iOS,28857
+device and system,mobile,Android,21945
+device and system,mobile,<Other>,31
+device and system,mobile,Windows,2
+device and system,tablet,Web,3179
+device and system,tablet,iOS,1781
+device and system,tablet,Android,943
+device and system,tablet,Windows,15
+device and system,tablet,<Other>,1

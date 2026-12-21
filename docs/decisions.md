@@ -21,4 +21,7 @@ Each choice, with the reason. Evidence is in [data_quality.md](data_quality.md).
 | 2026-12-21 | Tied events are put in funnel order | A tie then never breaks a funnel; Phase 1 found no tie between payment and purchase |
 | 2026-12-21 | Main channel rule: first event in the period. Alternative: first known channel | The first event is closest to acquisition; the alternative shows how much hidden values matter |
 | 2026-12-21 | The store's own site as source is Unattributable | It says nothing about where the user came from |
+| 2026-12-21 | Users of one automated script are left out of Phase 3 | They create false checkouts; the rule does not look at the outcome ([54](../sql/54_scripted_sessions.sql)) |
+| 2026-12-21 | No ranking of channels, countries or devices | The labels fail independent checks and are probably shuffled ([52](../sql/52_label_checks.sql), [53](../sql/53_language_and_system.sql)) |
+| 2026-12-21 | Opportunity uses relative lifts of 2%, 5% and 10% and a quality discount | There is no experiment to measure them, so they are stated as assumptions |
 | 2026-12-21 | Four narrow tables in the `ga4_growth` dataset, about 60 MB | Later queries become almost free; sandbox tables expire after 60 days and can be rebuilt from SQL files 40 to 44 |

@@ -1,0 +1,78 @@
+dimension,group,from_step,to_step,from_sessions,to_sessions,rate,low,high
+all,all,sessions,view,247496,27580,0.111436,0.11003,0.112814
+all,all,view,cart,27580,7231,0.262183,0.256496,0.267543
+all,all,cart,checkout,7231,3442,0.476006,0.464821,0.48802
+all,all,checkout,payment,3442,2697,0.783556,0.770523,0.797256
+all,all,payment,purchase,2697,2051,0.760475,0.743686,0.777111
+all,all,view,purchase,27580,2051,0.074365,0.071088,0.077676
+all,all,sessions,buying,247496,3359,0.013572,0.013088,0.014055
+device,desktop,sessions,view,143554,16117,0.112271,0.110402,0.114149
+device,desktop,view,cart,16117,4264,0.264565,0.257609,0.271945
+device,desktop,cart,checkout,4264,2050,0.480769,0.465144,0.49581
+device,desktop,checkout,payment,2050,1605,0.782927,0.765674,0.800695
+device,desktop,payment,purchase,1605,1207,0.752025,0.731131,0.774438
+device,desktop,view,purchase,16117,1207,0.07489,0.070988,0.079183
+device,desktop,sessions,buying,143554,1922,0.013389,0.012755,0.014006
+device,mobile,sessions,view,98426,10855,0.110286,0.10828,0.112306
+device,mobile,view,cart,10855,2815,0.259327,0.250398,0.267896
+device,mobile,cart,checkout,2815,1316,0.467496,0.449106,0.486345
+device,mobile,checkout,payment,1316,1033,0.784954,0.761611,0.806094
+device,mobile,payment,purchase,1033,796,0.770571,0.743167,0.795459
+device,mobile,view,purchase,10855,796,0.07333,0.068461,0.078079
+device,mobile,sessions,buying,98426,1362,0.013838,0.013055,0.014611
+device,tablet,sessions,view,5516,608,0.110225,0.100688,0.119419
+device,tablet,view,cart,608,152,0.25,0.210436,0.288581
+device,tablet,cart,checkout,152,76,0.5,0.426895,0.572464
+device,tablet,checkout,payment,76,59,0.776316,0.675,0.864865
+device,tablet,payment,purchase,59,48,0.813559,0.711856,0.903846
+device,tablet,view,purchase,608,48,0.078947,0.056934,0.102074
+device,tablet,sessions,buying,5516,75,0.013597,0.01045,0.016865
+channel,Direct,sessions,view,59010,6649,0.112676,0.109737,0.115519
+channel,Direct,view,cart,6649,1736,0.261092,0.249397,0.271885
+channel,Direct,cart,checkout,1736,826,0.475806,0.452717,0.497729
+channel,Direct,checkout,payment,826,629,0.761501,0.729295,0.789924
+channel,Direct,payment,purchase,629,476,0.756757,0.72317,0.790579
+channel,Direct,view,purchase,6649,476,0.07159,0.065606,0.077914
+channel,Direct,sessions,buying,59010,777,0.013167,0.01225,0.014197
+channel,Organic search,sessions,view,92993,10125,0.108879,0.106635,0.111265
+channel,Organic search,view,cart,10125,2632,0.259951,0.250372,0.268766
+channel,Organic search,cart,checkout,2632,1264,0.480243,0.460876,0.499427
+channel,Organic search,checkout,payment,1264,998,0.789557,0.767981,0.811794
+channel,Organic search,payment,purchase,998,749,0.750501,0.721946,0.777783
+channel,Organic search,view,purchase,10125,749,0.073975,0.068925,0.079115
+channel,Organic search,sessions,buying,92993,1218,0.013098,0.012294,0.013878
+channel,Paid search,sessions,view,13024,1366,0.104883,0.098847,0.110636
+channel,Paid search,view,cart,1366,335,0.245242,0.220075,0.272044
+channel,Paid search,cart,checkout,335,158,0.471642,0.419992,0.525242
+channel,Paid search,checkout,payment,158,130,0.822785,0.762229,0.883212
+channel,Paid search,payment,purchase,130,104,0.8,0.729158,0.871221
+channel,Paid search,view,purchase,1366,104,0.076135,0.062638,0.090059
+channel,Paid search,sessions,buying,13024,169,0.012976,0.010892,0.014918
+channel,Referral,sessions,view,23196,2590,0.111657,0.107057,0.116193
+channel,Referral,view,cart,2590,681,0.262934,0.244392,0.281438
+channel,Referral,cart,checkout,681,318,0.46696,0.429892,0.504063
+channel,Referral,checkout,payment,318,247,0.77673,0.728357,0.821431
+channel,Referral,payment,purchase,247,196,0.793522,0.738586,0.848367
+channel,Referral,view,purchase,2590,196,0.075676,0.065744,0.086711
+channel,Referral,sessions,buying,23196,316,0.013623,0.012101,0.015285
+channel,Unattributable,sessions,view,59273,6850,0.115567,0.112619,0.118583
+channel,Unattributable,view,cart,6850,1847,0.269635,0.258538,0.280481
+channel,Unattributable,cart,checkout,1847,876,0.474283,0.450827,0.498217
+channel,Unattributable,checkout,payment,876,693,0.791096,0.763061,0.818988
+channel,Unattributable,payment,purchase,693,526,0.759019,0.725688,0.791908
+channel,Unattributable,view,purchase,6850,526,0.076788,0.0703,0.083652
+channel,Unattributable,sessions,buying,59273,879,0.01483,0.01382,0.015872
+visitor,new,sessions,view,184449,18283,0.099122,0.097734,0.100443
+visitor,new,view,cart,18283,3767,0.206038,0.200064,0.211847
+visitor,new,cart,checkout,3767,1546,0.410406,0.395106,0.42618
+visitor,new,checkout,payment,1546,1104,0.714101,0.69241,0.735315
+visitor,new,payment,purchase,1104,785,0.711051,0.682539,0.737466
+visitor,new,view,purchase,18283,785,0.042936,0.040004,0.045883
+visitor,new,sessions,buying,184449,1260,0.006831,0.006446,0.007223
+visitor,returning,sessions,view,63047,9297,0.147461,0.143824,0.15099
+visitor,returning,view,cart,9297,3464,0.372593,0.361886,0.383325
+visitor,returning,cart,checkout,3464,1896,0.547344,0.531117,0.564386
+visitor,returning,checkout,payment,1896,1593,0.84019,0.823401,0.856533
+visitor,returning,payment,purchase,1593,1266,0.794727,0.774605,0.814933
+visitor,returning,view,purchase,9297,1266,0.136173,0.129365,0.143288
+visitor,returning,sessions,buying,63047,2099,0.033293,0.031841,0.034724

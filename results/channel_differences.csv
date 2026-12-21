@@ -1,0 +1,25 @@
+rule,channel,metric,difference_from_organic,low,high,p,p_holm
+channel,Direct,conversion,0.000143,-0.00109,0.001387,0.821196,1.0
+channel,Direct,revenue_per_user,0.09415,-0.079005,0.262414,0.277651,1.0
+channel,Direct,average_order,3.611777,-2.798932,10.207285,0.274749,1.0
+channel,Paid search,conversion,-0.000361,-0.002491,0.001855,0.744391,1.0
+channel,Paid search,revenue_per_user,0.03296,-0.279713,0.384286,0.846822,1.0
+channel,Paid search,average_order,7.416143,-6.161414,23.040299,0.336697,1.0
+channel,Referral,conversion,0.000804,-0.000975,0.002572,0.372586,1.0
+channel,Referral,revenue_per_user,0.033987,-0.168801,0.242739,0.747744,1.0
+channel,Referral,average_order,2.054388,-5.658869,10.577275,0.616846,1.0
+channel,Unattributable,conversion,0.003605,0.002298,0.004951,0.0,1e-06
+channel,Unattributable,revenue_per_user,0.383745,0.205723,0.562597,2e-05,0.000219
+channel,Unattributable,average_order,3.392057,-2.446073,9.663754,0.279163,1.0
+channel_alt,Direct,conversion,0.001027,-0.000286,0.002362,0.125522,0.878652
+channel_alt,Direct,revenue_per_user,0.218439,0.034011,0.408365,0.024711,0.222395
+channel_alt,Direct,average_order,3.884035,-1.95524,10.172978,0.213158,0.878652
+channel_alt,Paid search,conversion,-0.001689,-0.003859,0.000564,0.141231,0.878652
+channel_alt,Paid search,revenue_per_user,-0.10709,-0.429555,0.240096,0.536513,1.0
+channel_alt,Paid search,average_order,5.758494,-6.933862,20.302659,0.420831,1.0
+channel_alt,Referral,conversion,0.003123,0.001257,0.004993,0.001269,0.012691
+channel_alt,Referral,revenue_per_user,0.278557,0.036224,0.536962,0.026974,0.222395
+channel_alt,Referral,average_order,0.432529,-6.871137,8.264041,0.911683,1.0
+channel_alt,Unattributable,conversion,-0.009041,-0.010229,-0.007964,0.0,0.0
+channel_alt,Unattributable,revenue_per_user,-0.877245,-1.001628,-0.748389,0.0,0.0
+channel_alt,Unattributable,average_order,-5.670081,-12.679318,1.768548,0.129239,0.878652
