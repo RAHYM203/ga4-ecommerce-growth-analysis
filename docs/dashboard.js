@@ -207,7 +207,7 @@ function channels() {
     const y = i * row + 28;
     add("text", { x: left - 12, y: y + 4, "text-anchor": "end", class: "value" }, r.channel);
     add("line", { x1: x(r.conversion_low), x2: x(r.conversion_high), y1: y, y2: y, stroke: "var(--all)", "stroke-width": 2 });
-    add("circle", { cx: x(r.conversion), cy: y, r: 5, fill: "var(--all)", stroke: "var(--surface)", "stroke-width": 2 });
+    add("circle", { cx: x(r.conversion), cy: y, r: 4, fill: "var(--all)" });
     add("text", { x: x(r.conversion), y: y - 11, "text-anchor": "middle", class: "value" }, pct(r.conversion, 2));
     tip(add("rect", { x: left, y: i * row, width: room, height: row, class: "hit" }), `${r.channel}\n${pct(r.conversion, 2)} of ${int(r.users)} users\nInterval ${pct(r.conversion_low, 2)} to ${pct(r.conversion_high, 2)}`);
   });

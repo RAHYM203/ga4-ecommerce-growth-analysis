@@ -9,6 +9,7 @@ import os
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -16,13 +17,12 @@ TABLES = ["40", "41", "42", "43", "44", "45"]  # one after the other: later tabl
 
 
 def run(script, *args):
-    print(f"\n>> {script} {' '.join(args)}", flush=True)
     start = time.time()
     done = subprocess.run([sys.executable, str(ROOT / script), *args], cwd=ROOT, env={**os.environ, "PYTHONIOENCODING": "utf-8"}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
     if done.returncode:
         sys.exit(f"{done.stdout}\nStopped: {script} failed.")
     lines = done.stdout.strip().splitlines()
-    print(f"   {lines[-1] if lines else 'done'} ({time.time() - start:.0f} s)", flush=True)
+    print(f"{script} {' '.join(Path(a).name for a in args)}\n   {lines[-1][:150] if lines else 'done'} ({time.time() - start:.0f} s)", flush=True)
 
 
 def queries(numbers):
@@ -38,8 +38,8 @@ def online(skip_audit):
         run("src/run_sql.py", *queries([number]))
     run("src/run_sql.py", *queries([str(i) for i in range(50, 100)]))
     run("src/export_tables.py")
-    for name in ("analysis_funnel", "analysis_channels", "analysis_retention", "analysis_items", "robustness"):
-        run(f"src/{name}.py")
+    with ThreadPoolExecutor(3) as pool:  # independent of each other
+        list(pool.map(run, [f"src/{name}.py" for name in ("robustness", "analysis_funnel", "analysis_channels", "analysis_retention", "analysis_items")]))
     run("tests/test_tables.py")
 
 

@@ -26,4 +26,4 @@ g AS (
   FROM f WHERE pos IS NOT NULL
 )
 SELECT page_before, page_after, COUNT(*) AS sessions, COUNTIF(info_later) AS info_later, COUNTIF(purchase_later) AS purchase_later
-FROM g GROUP BY 1, 2 ORDER BY sessions DESC;
+FROM g GROUP BY 1, 2 ORDER BY sessions DESC, page_before, page_after;

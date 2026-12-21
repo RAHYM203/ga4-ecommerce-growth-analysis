@@ -10,4 +10,4 @@ SELECT 'country and language' AS pair, IF(country IN ('United States', 'India', 
 FROM u WHERE device_types = 1 GROUP BY 1, 2, 3
 UNION ALL SELECT 'device and system', device_type, system, COUNT(*) AS users FROM u WHERE device_types = 1 GROUP BY 1, 2, 3
 UNION ALL SELECT 'device and brand', device_type, IFNULL(brand, 'NULL'), COUNT(*) AS users FROM u WHERE device_types = 1 GROUP BY 1, 2, 3
-ORDER BY 1, 2, 4 DESC;
+ORDER BY 1, 2, 4 DESC, 3;

@@ -11,4 +11,4 @@ s AS (
 SELECT d.label, d.value, s.hour, weekend, scripted, session_number = 1 AS new_session, has_gclid, day <= '20201215' AS to_15_dec, COUNT(*) AS sessions
 FROM s, UNNEST([STRUCT('device' AS label, s.device AS value), ('country', IF(s.country IN ('United States', 'India', 'Canada', 'United Kingdom', 'France', 'Spain', 'China', 'Taiwan', 'Germany', 'Italy', 'Japan', 'Australia'), s.country, 'other')),
   ('channel', s.channel)]) AS d
-GROUP BY 1, 2, 3, 4, 5, 6, 7, 8;
+GROUP BY 1, 2, 3, 4, 5, 6, 7, 8 ORDER BY 1, 2, 3, 4, 5, 6, 7, 8;

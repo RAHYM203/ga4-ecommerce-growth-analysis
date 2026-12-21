@@ -21,4 +21,4 @@ SELECT IF(session_number = 1, 'new', 'returning') AS visitor, REGEXP_CONTAINS(pa
   REGEXP_CONTAINS(pages, 'B.*Y.*P.*R') AS then_review, REGEXP_CONTAINS(pages, 'B.*Y.*P.*R.*C') AS then_completed, COUNT(*) AS sessions, COUNT(DISTINCT user_key) AS users
 FROM s JOIN ga4_growth.sessions USING (user_key, session_id)
 WHERE day BETWEEN '20201126' AND '20210125' AND user_key NOT IN (SELECT user_key FROM scripted)
-GROUP BY 1, 2, 3, 4, 5, 6, 7, 8 ORDER BY sessions DESC;
+GROUP BY 1, 2, 3, 4, 5, 6, 7, 8 ORDER BY sessions DESC, 1, 2, 3, 4, 5, 6, 7, 8;

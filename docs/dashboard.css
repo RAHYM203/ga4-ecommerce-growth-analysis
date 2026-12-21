@@ -45,6 +45,7 @@ table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-nu
 th, td { padding: 5px 6px; text-align: right; border-bottom: 1px solid var(--grid); }
 th { color: var(--soft); font-weight: 500; }
 th:first-child, td:first-child { text-align: left; white-space: nowrap; }
+#auto-text { margin-top: 12px; }
 details { margin-top: 8px; font-size: 14px; }
 details > div { overflow-x: auto; }
 summary { cursor: pointer; color: var(--soft); padding: 6px 0; }
@@ -57,5 +58,8 @@ li { margin-bottom: 6px; }
   .two { grid-template-columns: 1fr; gap: 0; }
   .tiles { grid-template-columns: 1fr 1fr; }
   .tile { padding: 12px; }
+  #cohorts th:nth-child(2), #cohorts td:nth-child(2) { display: none; }
+  #cohorts th, #cohorts td { padding: 5px 3px; }
+  #cohorts th:first-child { white-space: normal; }
   .tile strong { font-size: 22px; }
 }

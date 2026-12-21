@@ -38,8 +38,8 @@ register,register,3,0,0
 register,other,2,0,0
 myaccount,registersuccess,2,0,0
 (session starts),yourinfo,2,2,1
-myaccount,home,1,0,0
-register,home,1,0,0
-myaccount,(session ends),1,0,0
-forgot_password,basket,1,0,0
 register,basket,1,0,0
+forgot_password,basket,1,0,0
+myaccount,(session ends),1,0,0
+register,home,1,0,0
+myaccount,home,1,0,0

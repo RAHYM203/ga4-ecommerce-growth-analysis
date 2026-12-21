@@ -16,5 +16,5 @@ n AS (
   SELECT *, LEAD(page) OVER w AS next_page, LEAD(title) OVER w AS next_title FROM e
   WHERE user_key NOT IN (SELECT user_key FROM scripted) WINDOW w AS (PARTITION BY user_key, session_id ORDER BY ts, page)
 )
-SELECT title, IFNULL(next_page, '(session ends)') AS next_page, ANY_VALUE(next_title) AS next_title, COUNT(*) AS page_views, COUNT(DISTINCT user_key) AS users
-FROM n WHERE page LIKE '%signin.html' GROUP BY 1, 2 ORDER BY page_views DESC LIMIT 60;
+SELECT title, IFNULL(next_page, '(session ends)') AS next_page, MIN(next_title) AS next_title, COUNT(*) AS page_views, COUNT(DISTINCT user_key) AS users
+FROM n WHERE page LIKE '%signin.html' GROUP BY 1, 2 ORDER BY page_views DESC, title, next_page LIMIT 60;

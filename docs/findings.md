@@ -14,9 +14,9 @@ Sessions that did each step in time order. Tied events count as in order.
 | All sessions | 247,496 | | |
 | Opened a product page | 27,580 | 11.1% | 11.0% to 11.3% |
 | Reached the cart | 7,231 | 26.2% | 25.6% to 26.8% |
-| Began checkout | 3,442 | 47.6% | 46.5% to 48.8% |
-| Entered payment | 2,697 | 78.4% | 77.1% to 79.7% |
-| Bought | 2,051 | 76.0% | 74.4% to 77.7% |
+| Began checkout | 3,442 | 47.6% | 46.4% to 48.8% |
+| Entered payment | 2,697 | 78.4% | 77.0% to 79.7% |
+| Bought | 2,051 | 76.0% | 74.5% to 77.8% |
 
 ![Visits that reached each step](charts/funnel.png)
 
@@ -75,10 +75,10 @@ Another 1,697 sessions reached the form without opening the sign-in page first.
 
 | Leak | Low | Base | High | Sampling interval of base |
 |---|---|---|---|---|
-| Product page to cart | $727 | $3,633 | $10,900 | $3,409 to $3,887 |
-| Cart to checkout | $1,143 | $5,713 | $17,140 | $5,408 to $6,042 |
-| Checkout to payment | $1,137 | $5,687 | $17,061 | $5,357 to $6,020 |
-| Payment to purchase | $953 | $4,767 | $14,301 | $4,480 to $5,070 |
+| Product page to cart | $727 | $3,633 | $10,900 | $3,407 to $3,858 |
+| Cart to checkout | $1,143 | $5,713 | $17,140 | $5,393 to $6,047 |
+| Checkout to payment | $1,137 | $5,687 | $17,061 | $5,366 to $6,001 |
+| Payment to purchase | $953 | $4,767 | $14,301 | $4,483 to $5,066 |
 
 *Formula:* sessions at the step x step rate x lift x later rate x (1 - share who buy anyway) x quality x revenue per buying session ($72.98).
 
@@ -113,7 +113,7 @@ Returning visitors make 25.5% of sessions but 62.5% of buying sessions.
 
 ## 4. The buying rate halved after 24 December and partly recovered
 
-**Fact.** 1.79% of sessions bought from 26 November to 24 December, and 0.87% from 25 December to 25 January. The change is -0.92 points (-1.01 to -0.83).
+**Fact.** 1.79% of sessions bought from 26 November to 24 December, and 0.87% from 25 December to 25 January. The change is -0.92 points (-1.02 to -0.83).
 -0.77 points come from lower rates within the same kind of visitor and -0.15 points from a different mix of visitors.
 The fall did not last at full depth. By week, the rate was 2.0% from 7 December, 0.6% from 4 January and 1.4% from 18 January.
 
@@ -134,11 +134,11 @@ The fall did not last at full depth. By week, the rate was 2.0% from 7 December,
 
 | Channel | Users | Conversion | Revenue per user | Average order | Share of revenue |
 |---|---|---|---|---|---|
-| Organic search | 94,574 | 1.50% (1.42% to 1.58%) | $1.22 ($1.13 to $1.31) | $66.98 | 34.3% |
-| Direct | 59,634 | 1.51% (1.41% to 1.61%) | $1.31 ($1.18 to $1.46) | $70.59 | 23.3% |
+| Organic search | 94,574 | 1.50% (1.42% to 1.57%) | $1.22 ($1.12 to $1.31) | $66.98 | 34.3% |
+| Direct | 59,634 | 1.51% (1.42% to 1.61%) | $1.31 ($1.18 to $1.45) | $70.59 | 23.3% |
 | Referral | 23,500 | 1.58% (1.42% to 1.74%) | $1.25 ($1.07 to $1.44) | $69.03 | 8.8% |
-| Paid search | 13,268 | 1.46% (1.27% to 1.66%) | $1.25 ($0.95 to $1.59) | $74.39 | 4.9% |
-| Unattributable | 60,255 | 1.86% (1.76% to 1.97%) | $1.60 ($1.46 to $1.75) | $70.37 | 28.7% |
+| Paid search | 13,268 | 1.46% (1.26% to 1.67%) | $1.25 ($0.97 to $1.60) | $74.39 | 4.9% |
+| Unattributable | 60,255 | 1.86% (1.76% to 1.97%) | $1.60 ($1.46 to $1.76) | $70.37 | 28.7% |
 
 ![Conversion by channel label](charts/channels.png)
 

@@ -1,6 +1,6 @@
 part,value,low,high
-rate 26 Nov to 24 Dec,0.017916,0.017166,0.018664
-rate 25 Dec to 25 Jan,0.008691,0.008124,0.009277
-change,-0.009224,-0.010121,-0.008316
-from rates inside segments,-0.007745,-0.00861,-0.006856
-from traffic mix,-0.001479,-0.001622,-0.001345
+rate 26 Nov to 24 Dec,0.017916,0.017173,0.01867
+rate 25 Dec to 25 Jan,0.008691,0.008128,0.009244
+change,-0.009224,-0.010165,-0.008324
+from rates inside segments,-0.007745,-0.008661,-0.006867
+from traffic mix,-0.001479,-0.001627,-0.001339
