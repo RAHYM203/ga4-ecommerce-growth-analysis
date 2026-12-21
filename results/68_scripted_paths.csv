@@ -1,0 +1,5 @@
+kind,path_length,sessions,different_paths,shared,most_common_path,with_checkout,with_payment
+other first sessions with checkout,more than 80 steps,98,98,0,1,98,87
+other first sessions with checkout,up to 80 steps,2246,2073,249,15,2246,1532
+rule,more than 80 steps,1058,418,786,73,1043,3
+rule,up to 80 steps,1320,162,1189,365,1060,21

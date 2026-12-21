@@ -1,44 +1,86 @@
-# A/B test plan for next quarter
+# Plan for next quarter: check first, then maybe test
 
-Data: Google's obfuscated GA4 sample from the Google Merchandise Store, without the automated traffic (finding 1 in [findings.md](findings.md)).
+Data: Google's obfuscated GA4 sample from the Google Merchandise Store, without the traffic that looks automated (finding 1 in [findings.md](findings.md)).
 A user is a browser or device, not a person. Money is for the observed days only. The figures describe the sample, not the true performance of the store.
 
-## Choice in short
+## Recommendation in short
 
-**Test the sign-in page: let people continue to checkout without an account.**
+**Step 1, next quarter: open the live checkout, fix the tracking and find out why people leave product pages.** This is useful whatever comes later.
+
+**Step 2, only under conditions: test checkout without an account.** Run it only if
+
+- the live store does not offer it yet,
+- building it costs less than the limit below, and
+- the business has set a weekly loss that it can accept, and the test is large enough to see it.
+
+If guest checkout already exists, do not run this test. The next candidate is then a shorter information form.
+
+**Why not test at once?**
+
+- There are signs that guest checkout already exists ([below](#what-this-data-cannot-show)).
+- The click on the checkout button is not recorded, so we cannot tell who really tried to check out.
+- The test can miss a fall in purchases that costs almost $695 a week, more than three times the $206 it hopes to gain.
+- It does not fit in the quarter: the test alone takes 14 weeks.
+
+## Calendar
+
+| When | What | Done when |
+|---|---|---|
+| Next quarter, week 1 | Open the live checkout without an account | We know if guest checkout exists |
+| Weeks 1 to 2 | Business sets the acceptable weekly loss and the cost limit | Two numbers are written down |
+| Weeks 1 to 6 | Fix the tracking ([list](#tracking-to-fix-first)) | Events arrive for every step |
+| Weeks 2 to 6 | User research on product pages ([below](#user-research-for-the-largest-loss)) | One clear idea to test, or none |
+| Weeks 7 to 10 | Measure a new baseline from the checkout click | Baseline and traffic are known, and the test size is calculated again |
+| Weeks 8 to 11 | Build the variant, if the conditions hold | It works on desktop and phone |
+| Week 12 | Same-page test: both groups see the old page | Group sizes and rates agree |
+| Week 13 | Decide: run, change or stop | |
+| Quarter after next, weeks 1 to 12 | The test | 2,105 users per group, or the size for the chosen limit |
+| Week 13 | Wait for late purchases, then decide | |
+
+Same-page test, test and waiting take 1 + 12 + 1 = 14 weeks. A quarter has 13. The set-up comes before that. The weeks for set-up are estimates, not results from the data.
+Next quarter can finish everything up to the decision in week 13. If the conditions fail, nothing is lost: the tracking and the research are still useful.
+
+## User research for the largest loss
+
+The largest loss is between product page and cart. The project can measure it: a visit to the basket page is recorded, also after a product page. What is missing is a reason why people leave, so there is no idea to test yet.
+
+1. **Watch 5 to 8 people** look for a gift on the live store, on a phone and on a computer. Note where they hesitate.
+2. **Ask one question** on product pages for two weeks: "What stopped you from adding this product?"
+3. **Write one hypothesis.** Test it only if several people named the same problem.
+
+The possible gain is larger here: if 1 in 10 leavers stay, $17,456 in 54 days, against $3,269 at the sign-in page. But that would be a 24% lift of the success rate, and nothing in the data says that it is possible.
+
+## Is the test worth it?
 
 | | |
 |---|---|
-| Who | Users who open the sign-in page straight from the basket (better: after a click on the checkout button, once it is recorded) |
+| Change | Continue to checkout without an account |
+| Who | Users who open the sign-in page straight from the basket. Better: users who click the checkout button, once this is recorded |
 | Primary metric | Share of these users who open the information form within 7 days |
 | Baseline | 59.8% (cautious), 67.3% (optimistic) |
 | Smallest effect planned for | +4.2 points, a 7% relative lift |
 | Sample | 2,105 users per group |
-| Length with cautious traffic | 12 full weeks, plus 1 week of follow-up |
-| Length with optimistic traffic | 7 full weeks for the same sample, plus 1 week of follow-up |
+| Length with cautious traffic | 12 full weeks, plus 1 week of same-page test and 1 week of follow-up |
+| Length with optimistic traffic | 7 full weeks for the same sample, plus the same 2 weeks |
 
-The gain is small in money. A successful test is worth about $206 a week with traffic as after Christmas and $611 with the average of 26 November to 18 January, once everyone gets the change. Choose a version that is cheap to build.
+A successful test is worth about $206 a week with traffic as after Christmas and $611 with the average of 26 November to 18 January, once everyone gets the change.
 
-**The main reason not to run it.** The test can miss a fall in purchases that costs up to $695 a week, more than three times the gain it looks for ([details](#what-the-purchase-rule-can-and-cannot-protect-against)). A positive result is therefore weak support for a rollout, and the 20% on the old page are a necessary part of the plan.
+**Cost limit: at most $2,148 times the profit margin.**
 
-**Order of decisions**
+- After a success, 20% of users stay on the old page for another quarter (see the decision rule). The other 80% bring $2,148 in three months (13 weeks) with cautious traffic, and $6,351 with optimistic traffic. With all users it would be $2,684 to $7,938.
+- This is sales, not profit, and the data has no margins.
+- The cost is paid before the test, the gain comes only after a success. Even if the 7% lift is real, the test leads to a rollout in 77% of cases (cautious). The expected value is therefore about $1,659 of sales. To break even on average, spend at most $1,659 times the margin.
+- We count three months because the data covers one season and cannot show how long a gain lasts. A business that accepts a longer payback can set a higher limit.
 
-1. **Look at the live site.** The data suggests that people may already be able to continue without an account (see below). If so, test it as the main button, or stop.
-2. **Get a cost estimate.** A successful test is worth $2,684 to $7,938 of extra sales in three months (13 weeks) if everyone gets the change. With the 20% who stay on the old page (see the decision rule) it is $2,148 to $6,351.
-   This is sales, not profit, and the data has no margins. Use $2,684 times the margin as the upper limit for the cost. If building costs more, stop.
-   It is what a success brings, not a forecast. 7% is the smallest lift that 12 cautious weeks can reliably show, and the test may also end without a rollout. Smaller lifts bring less:
+7% is not a forecast. It is the smallest lift that 12 cautious weeks can reliably show. Smaller lifts bring less, here with all users on the new page:
 
-   | True lift | A week, cautious | Three months, cautious | A week, optimistic |
-   |---|---|---|---|
-   | 2% | $59 | $767 | $174 |
-   | 5% | $147 | $1,917 | $436 |
-   | 7% | $206 ($173 to $240) | $2,684 | $611 ($563 to $658) |
+| True lift | A week, cautious | Three months, cautious | A week, optimistic |
+|---|---|---|---|
+| 2% | $59 | $767 | $174 |
+| 5% | $147 | $1,917 | $436 |
+| 7% | $206 ($173 to $240) | $2,684 | $611 ($563 to $658) |
 
-   The 95% intervals cover only the sampling error of the observed revenue. They do not cover the assumptions.
-
-   The high figure is three times the low one because before Christmas more people came to the page, more of them bought, and they spent more.
-3. **Accept or reject the safety limit** of 3.5 points for purchases. If it is too wide, stop.
-4. **Only then run the test.** Stopping at step 1, 2 or 3 is a realistic and useful result.
+The 95% intervals cover only the sampling error of the observed revenue. They do not cover the assumptions. The optimistic figures are three times the cautious ones because before Christmas more people came to the page, more of them bought, and they spent more.
 
 ## Three candidates
 
@@ -55,26 +97,32 @@ The gain is small in money. A successful test is worth about $206 a week with tr
 | Leavers who must stay for that | 10.3% | 16.2% | 2.1% |
 | Extra revenue if 1 in 10 leavers stay | $3,269 | $3,191 | $17,456 |
 | Weeks to detect a 5% lift, cautious traffic | 23 | 16 | 22 |
-| Confidence that a change can help (judgement) | Medium | Low to medium | Low |
+| Confidence that a change can help (judgement) | Medium, if guest checkout is missing | Low to medium | Low, no idea yet |
 | Effort (judgement) | Medium, high if guest checkout does not exist | Low to medium | Medium, tracking must be fixed first |
-| **Rank** | **1** | **2** | **3** |
 
 Extra revenue assumes that people who are won back finish half as often as others, as in the base case of the findings.
 
-**Why the sign-in page.**
+**Sign-in page or information form?** Neither is better in every way. The answer depends on what a change can do. Cautious traffic, gains with all users on the new page:
 
-1. *Room.* 1,572 users opened it from the basket and did not reach the form. That is 47% more than the users who stopped at the form itself. In sessions, 36.5% of those who saw both basket and sign-in page never reach the form.
-2. *A visible pattern.* In 5,877 sessions people came straight from the basket, and 1,894 of these never reached the form. Of the 1,894, 524 ended the visit on the sign-in page, 353 went back to the basket and 334 went to the home page. Another 296 saw the `registersuccess` page and still did not reach the form. If that page means a finished sign-in, this change would not help them.
-   So we can see where these visits went next. For the form we see only that they stop. Neither shows why.
-3. *Size of the possible change.* A sign-in demand can be removed. An address form can only be made shorter, because the store needs an address.
-4. *Order.* The page comes first. Whoever leaves here never sees the form.
+| Assumption | | Sign-in page | Information form |
+|---|---|---|---|
+| Both rise by 7% | Gain a week | $206 | $365 |
+| | Leavers who must stay | 10.4% | 17.4% |
+| | Weeks to detect it | 12 | 8 |
+| 1 in 10 leavers stay on both | Gain a week | $198 | $210 |
+| | Lift this needs | 6.7% | 4.0% |
+| | Weeks to detect it | 13 | 25 |
+| Safety limit of 3.5 points | Weeks | 12 | 17 |
 
-**What speaks against it.** With the same relative lift the form brings more money ($5,159 against $3,365) and needs less time. We still prefer the sign-in page because the form would have to keep 16.2% of its leavers for that, against 10.3% here.
-If 1 in 10 leavers stay, both are worth the same. This is a close call, not a proof.
+- *For the form:* people there are closest to buying (59.5% buy within 7 days, against 37.5% at the sign-in page). At the same lift it brings more money, and the main measure shows it sooner. Nobody has to check first if it already exists.
+- *For the sign-in page:* the step can be removed. An address form can only be shortened, because the store needs an address. If both keep the same share of leavers, the money is about equal and the sign-in test needs half the time. With the same safety limit it is also shorter, 12 weeks against 17, because the purchase rate at the form is harder to check. More users stop here: 1,572, which is 47% more than at the form.
+- *Our choice:* the sign-in page, only if guest checkout is missing. If it exists, the form. "Closer to buying" is not a reason for either: whoever is further along is always closer.
 
-**Why not the product page.** 1 in 10 leavers sounds small, but it would be a 24% lift of the success rate. The data does not show why these visitors leave. Few are close to buying: 9.4% buy within 7 days, against 37.5% at the sign-in page. `add_to_cart` is also not recorded on product pages.
+**What we see at the sign-in page.** In 5,877 sessions people came straight from the basket, and 1,894 of these did not reach the form. Of the 1,894, 524 ended the visit on the sign-in page, 353 went back to the basket and 334 went to the home page. Another 296 saw the `registersuccess` page and still did not reach the form. If that page means a finished sign-in, this change would not help them.
 
-**What this data cannot show**
+**Why not the product page.** 1 in 10 leavers sounds small, but it would be a 24% lift of the success rate. The data does not show why these visitors leave, so there is no change to test yet.
+
+### What this data cannot show
 
 - Whether guest checkout already exists. There are signs that it does:
   - 567 of the 2,980 first-ever sessions that came to the sign-in page from the basket went straight on to the form. Only 2 of the 567 saw a `registersuccess` page, and 323 bought. A first-ever session has no earlier sign-in in this browser. But it can belong to a person who already had an account.
@@ -85,9 +133,7 @@ If 1 in 10 leavers stay, both are worth the same. This is a close call, not a pr
   Without them, 69.7% to 74.7% of sessions reach the form instead of 67.8%, and there is less to win. This is an estimate, not a measurement.
 - What the `registersuccess` page means. It follows the sign-in page in 1,972 of the 5,877 sessions. It may be a new account or a normal sign-in.
 
-**First step, before building anything:** open the real checkout and look. If guest checkout already exists, which we think is likely, the test becomes "guest checkout as the main button". That is cheaper, but the effect will probably be smaller too. If it does not exist, estimate the cost of building it first.
-
-## Hypothesis
+## Hypothesis of the test
 
 If people can continue without an account, more of those who start checkout will reach the information form, because one step before the form is no longer required.
 
@@ -120,7 +166,7 @@ New accounts will probably fall. This is expected and is reported next to the re
 
 ## Sample size
 
-Two groups of equal size, two-sided 5% level, 80% power. Traffic is eligible users per week, without the automated traffic.
+Two groups of equal size, two-sided 5% level, 80% power. Traffic is eligible users per week, without the traffic that looks automated.
 
 | Case | Period | Users per week | Baseline | Per group for a 7% lift | Weeks |
 |---|---|---|---|---|---|
@@ -176,7 +222,7 @@ The scenarios in the findings raise the whole step from cart to checkout, not on
 - **No early stopping.** Nobody looks at the metrics by group before the end, except for errors and group sizes. In the simulation, stopping at the first significant result of 12 weekly looks raises false alarms from 5% to 21%.
 - **Group size check (sample ratio mismatch).** Chi-square test against 50 to 50 every week. If p < 0.001, stop and find the fault; do not read the result. With 4,210 users this means a smaller group of 1,998 or less.
 - **Analysis.** Compare all assigned users, difference in shares with a 95% interval. New and returning visitors are reported separately for information only, not as new tests.
-- **Automated traffic.** Leave it out with a rule fixed before the start that uses only behaviour before the sign-in page.
+- **Traffic that looks automated.** Leave it out with a rule fixed before the start that uses only behaviour before the sign-in page.
 
 ## Decision rule
 
@@ -188,12 +234,28 @@ The scenarios in the findings raise the whole step from cart to checkout, not on
 | **Inconclusive:** interval includes 0 | Any | Keep the control. Do not extend the test. Effects above about 4 points are unlikely, so test the information form next |
 | **Negative:** interval below 0 | Any | Keep the control and write down what was learned |
 
-The purchase bound is the lower end of a one-sided 95% interval for the difference in purchase rate: variant minus control. It replaces an earlier rule, see below.
+The purchase bound is the lower end of a one-sided 95% interval for the difference in purchase rate: variant minus control. The 3.5 points are an example: the business sets the limit, see below.
 
 ### What the purchase rule can and cannot protect against
 
-The first version of this plan asked for a two-sided 95% interval above -3 points. That rule was too strict for this sample: it would have stopped a change with no effect on purchases in 43% of the tests (cautious) or 48% (optimistic).
-We changed two things before any test data exists. The bound is one-sided, because only a fall matters here. The limit is 3.5 points, the smallest one that lets a harmless change pass in 80% of the tests in the cautious case.
+The limit must come from the business, not from the sample size. The question to ask is: **how much loss a week could you accept without noticing it?** One point of the purchase rate is worth about $199 a week with cautious traffic. What each limit needs, so that a harmless change still passes in 80% of the tests:
+
+| Limit | Loss a week at the limit, cautious | Users per group, cautious | Weeks, cautious | Weeks, optimistic |
+|---|---|---|---|---|
+| 1 point | $199 | 25,815 | 141 | 94 |
+| 2 points | $397 | 6,454 | 36 | 24 |
+| 2.5 points | $497 | 4,131 | 23 | 15 |
+| 3 points | $596 | 2,869 | 16 | 11 |
+| 3.5 points | $695 | 2,108 | 12 | 8 |
+| 5 points | $993 | 1,033 | 6 | 4 |
+
+These weeks are only for the purchase limit. The main measure needs 12 cautious weeks in any case, so a limit above 3.5 points does not make the test shorter.
+
+If the business can accept only $206 a week, the gain it hopes for, the test would need 131 weeks. Then do not run it.
+
+**The rest of this plan uses 3.5 points as an example.** It is the smallest limit that 12 cautious weeks can check. That makes it possible, not acceptable. If the business sets another limit, take size and length from the table.
+
+An earlier version of this plan asked for a two-sided 95% interval above -3 points. For this sample it was too strict: it would have stopped a change with no effect on purchases in 43% of the tests (cautious) or 48% (optimistic). We changed it before any test data exists. The bound is now one-sided, because only a fall matters here.
 
 How often the purchase rule stops the rollout, from 200,000 simulated tests with 2,105 users per group:
 
@@ -204,22 +266,23 @@ How often the purchase rule stops the rollout, from 200,000 simulated tests with
 | Fall of 2 points | 89% | 71% | 90% | 73% |
 | Fall of 3.5 points | 99% | 95% | 99% | 95% |
 
-Both parts of the decision rule together, form rate and purchases, lead to a rollout this often:
+All parts of the decision rule together (form rate, purchases, payment page and revenue per user) lead to a rollout this often:
 
 | True change in purchase rate, while the form rate rises as planned | Rollout, cautious | Rollout, optimistic |
 |---|---|---|
-| None | 69% | 72% |
-| Rise as expected (about 1 point) | 78% | 88% |
-| Fall of 2 points | 27% | 26% |
-| Fall of 3.5 points | 5% | 5% |
+| None | 68% | 72% |
+| Rise as expected (about 1 point) | 77% | 87% |
+| Fall of 2 points | 25% | 25% |
+| Fall of 3.5 points | 3% | 4% |
 
-- **It protects against** a fall of 3.5 points or more. Such a change passes in 5% of the tests.
-- **It does not protect against** smaller falls. A true fall of 2 points passes the purchase rule in 29% of the tests (cautious) and leads to a rollout in 27%.
-- **The gap is large compared with the gain.** A fall of 3.5 points would cost about $695 a week with cautious traffic; the expected gain is $206. A rule that catches a fall as small as the expected gain would need 131 weeks.
-- **Why not simply test longer?** Keeping the limit at 3 points with the one-sided bound needs 2,869 users per group, 16 cautious weeks. That does not fit in a quarter.
+The payment page rate is assumed to move in proportion to purchases, and the value of an order to stay the same. Errors at sign-in are not simulated.
+
+- **It protects against** a fall of 3.5 points or more. Such a change passes the purchase rule in 5% of the tests.
+- **It does not protect against** smaller falls. A true fall of 2 points passes the purchase rule in 29% of the tests (cautious) and leads to a rollout in 25%.
+- **The gap is large compared with the gain.** A fall of 3.5 points would cost about $695 a week with cautious traffic; the expected gain is $206.
 - **What we do instead:** the 20% who stay on the old page for another quarter. With as many users again, the one-sided margin of error shrinks from 2.3 to 1.8 points.
 
-So a positive test means "more people reach the form, and a large fall in purchases is unlikely". It does not mean that purchases are safe. The business must accept the limit of 3.5 points before the start. If it cannot, do not run this test.
+So a positive test means "more people reach the form, and a large fall in purchases is unlikely". It does not mean that purchases are safe. The business must set its limit before the start. If no test of a possible length can check it, do not run this test.
 
 ## Tracking to fix first
 
@@ -228,12 +291,12 @@ So a positive test means "more people reach the form, and a large fall in purcha
 3. Separate events for sign-in, new account, guest checkout and failed sign-in.
 4. An error event with a reason, on the sign-in page and the form.
 5. `purchase` always with order number and revenue. 450 purchases in this data have neither.
-6. `add_to_cart` on product pages. It is not needed for this test, but it is for the next one.
-7. A filter for automated traffic.
+6. `add_to_cart` and `view_item` on every product page. They are not needed for this test, but for any test of product pages.
+7. A filter for traffic that looks automated.
 
 Before the start, run both groups with the same page for one week. Group sizes and rates must agree.
 
 ## Sources
 
-[59](../sql/59_test_candidates.sql) users, successes and purchases per candidate; [58](../sql/58_signin_context.sql) pages before and after sign-in; [63](../sql/63_signin_to_form_by_visitor.sql) the direct way to the form (one session fewer than the query before it, because events at the same time are ordered differently); [67](../sql/67_signin_from_other_pages.sql) sign-in from ordinary pages;
+[47](../sql/47_table_scripted_users.sql) users left out; [59](../sql/59_test_candidates.sql) users, successes and purchases per candidate; [58](../sql/58_signin_context.sql) pages before and after sign-in; [63](../sql/63_signin_to_form_by_visitor.sql) the direct way to the form (one session fewer than the query before it, because events at the same time are ordered differently); [67](../sql/67_signin_from_other_pages.sql) sign-in from ordinary pages;
 [56](../sql/56_checkout_pages.sql) checkout pages; [test_plan.py](../src/test_plan.py) sample sizes, detectable effects and simulation. Results are in `results/test_*.csv`.

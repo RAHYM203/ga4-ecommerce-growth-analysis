@@ -1,10 +1,6 @@
 -- Where people come from when they open the sign-in page, where they go next, and whether they reach the information form and buy later in the session.
 -- One row per session (first sign-in page view of the session). Repeated views of the sign-in page are skipped. 26 Nov 2020 to 25 Jan 2021, without scripted users.
-WITH scripted AS (
-  SELECT DISTINCT user_key FROM ga4_growth.sessions JOIN ga4_growth.session_products AS p USING (user_key, session_id)
-  WHERE session_number = 1 AND sessions.day <= '20201215' AND p.product = 'YouTube Twill Sandwich Cap Black' AND p.viewed
-),
-e AS (
+WITH e AS (
   SELECT FARM_FINGERPRINT(user_pseudo_id) AS user_key, event_timestamp AS ts, event_name,
     (SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS session_id,
     (SELECT REGEXP_REPLACE(REGEXP_EXTRACT(value.string_value, r'^https?://[^/]+/?([^?#]*)'), r'/$', '') FROM UNNEST(event_params)
@@ -17,7 +13,7 @@ p AS (
     WHEN path IN ('basket.html', 'signin.html', 'yourinfo.html', 'payment.html', 'registersuccess.html', 'register.html',
     'myaccount.html', 'forgot_password.html') THEN REPLACE(path, '.html', '')
       WHEN path IN ('', 'store.html') THEN 'home' ELSE 'other' END AS page
-  FROM e WHERE user_key NOT IN (SELECT user_key FROM scripted)
+  FROM e WHERE user_key NOT IN (SELECT user_key FROM ga4_growth.scripted_users)
 ),
 s AS (SELECT user_key, session_id, ARRAY_AGG(page ORDER BY ts, page) AS pages FROM p GROUP BY 1, 2),
 f AS (SELECT *, (SELECT MIN(i) FROM UNNEST(pages) AS q WITH OFFSET i WHERE q = 'signin') AS pos FROM s),

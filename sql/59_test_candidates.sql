@@ -5,11 +5,7 @@
 --   product page:     opens a product page; success = adds to cart or opens the basket
 -- Exposures end on 18 January, so that all 7 days fall before purchases lose their revenue (26 January).
 -- full: 26 Nov to 18 Jan (54 days). late: 25 Dec to 18 Jan (25 days); a user seen earlier can enter again, as in a new test.
-WITH scripted AS (
-  SELECT DISTINCT user_key FROM ga4_growth.sessions JOIN ga4_growth.session_products AS p USING (user_key, session_id)
-  WHERE session_number = 1 AND sessions.day <= '20201215' AND p.product = 'YouTube Twill Sandwich Cap Black' AND p.viewed
-),
-ev AS (SELECT * FROM ga4_growth.shop_events WHERE user_key NOT IN (SELECT user_key FROM scripted)),
+WITH ev AS (SELECT * FROM ga4_growth.shop_events WHERE user_key NOT IN (SELECT user_key FROM ga4_growth.scripted_users)),
 periods AS (
   SELECT * FROM UNNEST([STRUCT('full' AS period, TIMESTAMP '2020-11-26' AS starts, TIMESTAMP '2021-01-19' AS ends, 54 AS days),
     ('late', TIMESTAMP '2020-12-25', TIMESTAMP '2021-01-19', 25)])

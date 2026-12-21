@@ -1,0 +1,9 @@
+candidate,case,assumption,lift,share_of_leavers,gain_per_week,per_group,weeks
+sign-in page,cautious,7% lift,0.07,0.104335,206.4958,2105,12.0
+sign-in page,cautious,1 in 10 leavers stay,0.067092,0.1,197.916893,2294,13.0
+sign-in page,optimistic,7% lift,0.07,0.144097,610.644352,1491,5.0
+sign-in page,optimistic,1 in 10 leavers stay,0.048578,0.1,423.774025,3141,11.0
+information form,cautious,7% lift,0.07,0.173679,365.2656,1217,8.0
+information form,cautious,1 in 10 leavers stay,0.040304,0.1,210.310449,3771,25.0
+information form,optimistic,7% lift,0.07,0.226355,936.349167,906,4.0
+information form,optimistic,1 in 10 leavers stay,0.030925,0.1,413.663752,4893,17.0

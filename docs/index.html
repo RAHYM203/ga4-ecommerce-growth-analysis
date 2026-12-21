@@ -12,12 +12,12 @@
 <main>
   <header>
     <h1>Where visits to an online store end before a purchase</h1>
-    <p class="lead">The largest loss is between the product page and the cart. The best first test is <a href="#test">checkout without an account</a>, if the store does not already offer it and it is cheap to build.</p>
+    <p class="lead">The largest loss is between the product page and the cart. <a href="#test">First open the live checkout, fix the tracking and ask visitors why they leave</a>. A test comes later.</p>
     <p class="soft">26 November 2020 to 25 January 2021. <a href="executive_memo.pdf">One-page memo (PDF)</a></p>
     <aside class="caveat">
       <strong>Read this first.</strong> The data is Google's obfuscated GA4 sample from the Google Merchandise Store. GA4 is a tool that records website visits; "obfuscated" means that some values were hidden or changed. The figures do not show the true performance of the store.
       A user is a browser or device, not a person. The period covers one holiday season, so it cannot show what is seasonal.
-      It shows where to test, not what works.
+      It shows where to look, not what works.
     </aside>
   </header>
 
@@ -39,7 +39,7 @@
         <option value="returning">Returning</option>
       </select>
     </label>
-    <label class="check"><input type="checkbox" id="scripted"> Include automated traffic</label>
+    <label class="check"><input type="checkbox" id="scripted"> Include traffic that looks automated</label>
   </form>
   <p id="selection" class="soft" role="status"></p>
   <p id="date-note" class="soft" hidden></p>
@@ -58,22 +58,28 @@
   </section>
 
   <section class="card" id="test">
-    <h2>What to test first: checkout without an account</h2>
+    <h2>What to do first: open the live checkout and fix the tracking</h2>
     <p class="soft">This part does not change with the filters.</p>
-    <p><strong>Do this first, in this order:</strong></p>
+    <p><strong>Next quarter:</strong></p>
     <ol>
-      <li>Open the live store and check if people can already check out without an account. <span id="guest-signs"></span></li>
-      <li>Get a cost estimate. <span id="cost-limit"></span></li>
-      <li>Decide if you can accept the safety limit below. If not, stop here.</li>
-      <li>Only then run the test.</li>
-      <li>At the end, <span id="end-rule"></span></li>
+      <li><strong>Open the live store</strong> and check if people can already check out without an account. <span id="guest-signs"></span></li>
+      <li><strong>Fix the tracking.</strong> Record the click on the checkout button, every product view, and adding to the cart on product pages.</li>
+      <li><strong>Ask people why they leave product pages.</strong> The largest loss is there. We can measure it, but the data gives no reason, so there is no idea to test yet. Watch 5 to 8 people look for a gift, and ask one question on the page.</li>
     </ol>
-    <p><strong>Money.</strong> <span id="money"></span></p>
-    <p><strong>Safety limit.</strong> <span id="safety"></span></p>
-    <p><strong>Why this step, when the largest loss is earlier?</strong> <span id="closer"></span> <span id="reason"></span></p>
-    <p>It was a close choice. A shorter name and address form is the next idea to test: with the same improvement it brings more money, but more of the people who stop there would have to be won back.</p>
-    <p><strong>And the largest loss?</strong> We have no test for the way from product page to cart yet. The data does not show why people leave, and adding to the cart is not recorded on product pages. Fix that first.</p>
-    <details><summary>Size and length of the test</summary><ul id="plan"></ul></details>
+    <p><strong>After that, maybe: test checkout without an account.</strong> Only if the store does not offer it yet and you accept these three points:</p>
+    <ul>
+      <li><strong>The gain is small.</strong> <span id="money"></span></li>
+      <li><strong>There is a cost limit.</strong> <span id="cost-limit"></span></li>
+      <li><strong>A loss could go unseen.</strong> <span id="safety-short"></span></li>
+    </ul>
+    <p id="length"></p>
+    <details id="safety"><summary>Safety limit: what the test can miss</summary>
+      <p id="safety-people"></p>
+      <p>Decide first how much loss a week you could accept. A smaller limit needs a longer test, with the traffic seen after Christmas:</p>
+      <div id="limits-table"></div>
+    </details>
+    <details><summary>Why the sign-in page, and not the name and address form?</summary><ul id="choice"></ul></details>
+    <details><summary>Size and end of the test</summary><ul id="plan"></ul></details>
   </section>
 
   <div class="two">
@@ -95,7 +101,7 @@
   <h2 class="part">The parts below do not change with the filters</h2>
 
   <section class="card">
-    <h2>Automated visits exaggerated the payment problem</h2>
+    <h2>Traffic that looks automated exaggerated the payment problem</h2>
     <p class="soft">Share of visits that go on to the next step, all 61 days</p>
     <div class="legend" id="auto-legend"></div>
     <div class="chart" id="auto"></div>

@@ -1,10 +1,6 @@
 -- Sessions that opened the sign-in page straight from the basket: how many go directly to the information form, and is there any sign of a new account?
 -- A first-ever session cannot have signed in before in this browser. 26 Nov 2020 to 25 Jan 2021, without scripted users.
-WITH scripted AS (
-  SELECT DISTINCT user_key FROM ga4_growth.sessions JOIN ga4_growth.session_products AS p USING (user_key, session_id)
-  WHERE session_number = 1 AND sessions.day <= '20201215' AND p.product = 'YouTube Twill Sandwich Cap Black' AND p.viewed
-),
-x AS (SELECT user_key, session_id, ARRAY_AGG(step ORDER BY ts, step) AS pages FROM ga4_growth.shop_events
+WITH x AS (SELECT user_key, session_id, ARRAY_AGG(step ORDER BY ts, step) AS pages FROM ga4_growth.shop_events
   WHERE step NOT IN ('product', 'add') GROUP BY 1, 2),
 f AS (SELECT *, (SELECT MIN(i) FROM UNNEST(pages) AS q WITH OFFSET i WHERE q = 'signin') AS pos FROM x),
 g AS (
@@ -17,5 +13,5 @@ SELECT IF(session_number = 1, 'new', 'returning') AS visitor, COUNT(*) AS sessio
   COUNTIF(straight_to_form AND register_page) AS straight_to_form_with_register_page,
     COUNTIF(straight_to_form AND bought) AS straight_to_form_and_bought
 FROM g JOIN ga4_growth.sessions USING (user_key, session_id)
-WHERE day BETWEEN '20201126' AND '20210125' AND user_key NOT IN (SELECT user_key FROM scripted)
+WHERE day BETWEEN '20201126' AND '20210125' AND user_key NOT IN (SELECT user_key FROM ga4_growth.scripted_users)
 GROUP BY visitor ORDER BY visitor;

@@ -25,10 +25,10 @@ Funnel and products: 26 November 2020 to 25 January 2021 (61 days). The reasons 
 | Cohort | Users whose `first_visit` falls in the same week, Monday to Sunday | User | Only users with a `first_visit` event |
 | Retention, week n | Cohort users with a session 7n to 7n+6 days after their first visit / cohort users | User | Only weeks fully observed for the whole cohort |
 
-## Scripted traffic
+## Traffic that looks automated
 
 The funnel, channel, retention and product results leave out users whose first session opened the page of the YouTube Twill Sandwich Cap Black up to 15 December.
-They follow a script ([data_quality.md](data_quality.md), problem 10). The definitions table below still includes them; the final funnel is in [findings.md](findings.md).
+Many of them repeat the same long path ([data_quality.md](data_quality.md), problem 10). The definitions table below still includes them; the final funnel is in [findings.md](findings.md).
 
 ## Channel rule
 
@@ -59,7 +59,7 @@ straight from a list, so they never open a product page. Source: [50](../sql/50_
 
 ## Tables
 
-Built once in the BigQuery sandbox, from SQL files [41](../sql/41_table_sessions.sql) to [46](../sql/46_table_product_pages.sql).
+Built once in the BigQuery sandbox, from SQL files [41](../sql/41_table_sessions.sql) to [47](../sql/47_table_scripted_users.sql).
 
 | Table | One row per | Rows |
 |---|---|---|
@@ -68,6 +68,7 @@ Built once in the BigQuery sandbox, from SQL files [41](../sql/41_table_sessions
 | users | User | 270,154 |
 | session_products | Session and product | 162,655 |
 | product_pages | Session and product page address | 177,212 |
+| scripted_users | User left out of the analysis | 2,378 |
 
 Table shop_events has one row per page view, product view, cart or purchase event ([45](../sql/45_table_shop_events.sql)). It serves only the test plan.
 

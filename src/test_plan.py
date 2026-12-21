@@ -131,6 +131,38 @@ def gain_range(c):
     save(pd.DataFrame(out), "test_gain_range")
 
 
+def limits(c):
+    """What each possible purchase limit needs. A harmless change must pass in 80% of the tests (one-sided 95% bound)."""
+    out = []
+    for name in (CHOSEN, "information form"):
+        for case, period in CASES.items():
+            r = c.loc[name, period]
+            for points in (0.01, 0.015, 0.02, 0.025, 0.03, MARGIN, 0.05):
+                n = np.ceil((stats.norm.ppf(0.95) + stats.norm.ppf(0.8)) ** 2 * 2 * r.purchase_rate * (1 - r.purchase_rate) / points ** 2)
+                out.append({"candidate": name, "case": case, "limit_points": points, "loss_per_week_at_limit": points * r.users_per_week * r.revenue_per_buyer, "per_group": n, "weeks": np.ceil(2 * n / r.users_per_week)})
+    save(pd.DataFrame(out), "test_limits")
+
+
+def first_choice(c):
+    """Sign-in page against information form under two assumptions: the same relative lift, or the same share of leavers won back."""
+    out = []
+    for name in (CHOSEN, "information form"):
+        for case, period in CASES.items():
+            r = c.loc[name, period]
+            for assumption, lift in (("7% lift", TARGET), ("1 in 10 leavers stay", 0.1 * r.leavers / r.successes)):
+                n = sample_size(r.baseline, lift)
+                out.append({"candidate": name, "case": case, "assumption": assumption, "lift": lift, "share_of_leavers": lift * r.successes / r.leavers, "gain_per_week": r.successes * lift * r.buy_after_success * QUALITY * r.revenue_per_buyer * 7 / r.days,
+                            "per_group": n, "weeks": np.ceil(2 * n / r.users_per_week)})
+    save(pd.DataFrame(out), "test_first_choice")
+
+
+def expected_value(plan):
+    """Three months (13 weeks) of gain with 80% of users on the new page, and the same times the chance of a rollout if the 7% lift is real."""
+    rollout = pd.read_csv(RESULTS / "test_safety_rule.csv").query("true_effect == 'expected gain'").set_index("case").all_rules_rollout
+    out = [{"case": r.case, "three_months_all_users": 13 * r.extra_revenue_per_week, "three_months_80_percent": 0.8 * 13 * r.extra_revenue_per_week, "chance_of_rollout": rollout[r.case], "expected_value": 0.8 * 13 * r.extra_revenue_per_week * rollout[r.case]} for r in plan.itertuples()]
+    save(pd.DataFrame(out), "test_expected_value")
+
+
 def other_signins():
     """How many of the sign-in views after the basket may be ordinary sign-ins and not checkout attempts?
 
@@ -156,11 +188,13 @@ def safety(c, plan, runs=200_000):
     Users are drawn as in the test: some reach the form, and only those can buy. The form rate rises as planned in every case;
     the share of them who buy is set so that the purchase rate changes by exactly the assumed number of points.
     """
-    rng, out, n = np.random.default_rng(SEED + 1), [], int(plan.per_group.max())
+    rng, extra, out, n = np.random.default_rng(SEED + 1), np.random.default_rng(SEED + 2), [], int(plan.per_group.max())
     wide, one_sided, power = stats.norm.ppf(0.975), stats.norm.ppf(0.95), stats.norm.ppf(0.8)
     plan = plan.set_index("case")
     for case, period in CASES.items():
         r, d = c.loc[CHOSEN, period], plan.loc[case]
+        second_moment = (r.revenue_sd ** 2 + r.revenue_per_user ** 2) / r.purchase_rate  # mean squared revenue of a buyer
+        order_sd = np.sqrt(second_moment - r.revenue_per_buyer ** 2)
         for truth, change in (("no effect", 0.0), ("expected gain", d.expected_purchase_points), ("fall of 2 points", -0.02), ("fall at the limit", -MARGIN)):
             rates = (r.baseline, r.purchase_rate / r.baseline), (d.target_rate, (r.purchase_rate + change) / d.target_rate)
             form = [rng.binomial(n, reach, runs) for reach, _ in rates]
@@ -176,6 +210,19 @@ def safety(c, plan, runs=200_000):
                 row[name + "_blocked_formula"] = stats.norm.cdf((z * true_se - margin - change) / true_se)
                 row[name + "_blocked"] = 1 - safe.mean()
                 row[name + "_rollout"] = (win & safe & (gain + wide * error > 0)).mean()
+            # All parts of the decision rule: payment page rate and revenue per user must not be clearly lower either.
+            # Payment moves in proportion to purchases. The value of an order stays the same.
+            pay_share = r.payment_rate / r.purchase_rate
+            pay, money = [], []
+            for f, b, bought in zip(form, buy, (r.purchase_rate, r.purchase_rate + change)):
+                reach = rates[len(pay)][0]
+                others = extra.binomial(np.rint((f - b) * n).astype(int), bought * (pay_share - 1) / (reach - bought))
+                pay.append(b + others / n)
+                orders = np.maximum(np.rint(b * n), 1)
+                money.append(b * extra.normal(r.revenue_per_buyer, order_sd / np.sqrt(orders)))
+            revenue_error = np.sqrt(sum(b * second_moment - m ** 2 for b, m in zip(buy, money)) / n)
+            holds = (pay[1] - pay[0] + wide * se(pay) > 0) & (money[1] - money[0] + wide * revenue_error > 0)
+            row["all_rules_rollout"] = (win & safe & holds).mean()
             row["margin_for_80_percent"] = (one_sided + power) * se((r.purchase_rate, r.purchase_rate))
             row["per_group_for_3_points"] = np.ceil((one_sided + power) ** 2 * 2 * r.purchase_rate * (1 - r.purchase_rate) / MARGIN_TWO_SIDED ** 2)
             row["weeks_for_3_points"] = np.ceil(2 * row["per_group_for_3_points"] / r.users_per_week)
@@ -198,3 +245,6 @@ if __name__ == "__main__":
     safety(c, plan)
     gain_range(c)
     other_signins()
+    limits(c)
+    first_choice(c)
+    expected_value(plan)

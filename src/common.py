@@ -24,7 +24,7 @@ SCRIPT_PRODUCT, SCRIPT_END = "YouTube Twill Sandwich Cap Black", "20201215"
 
 
 def scripted_users():
-    """Users whose first session opened one cap's page up to 15 December: an automated script (docs/data_quality.md)."""
+    """Users whose first session opened one cap's page up to 15 December: traffic that looks automated (docs/data_quality.md). Same rule as sql/47."""
     p = load("session_products")
     p = p[(p["product"] == SCRIPT_PRODUCT) & p.viewed][KEY].drop_duplicates()
     s = load("sessions")

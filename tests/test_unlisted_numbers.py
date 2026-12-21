@@ -14,7 +14,7 @@ NUMBER = re.compile(r"\d[\d,.]*\d|\d")
 FIXED = {
     "Findings": "1 2,000 4 61 95",
     "Main funnel": "12 95",
-    "1. Automated traffic exaggerated the payment problem": "80",
+    "1. Traffic that looks automated exaggerated the payment problem": "80",
     "2. Most visits end before checkout": "1 10 2 25 5 50 61 75",
     "3. New visitors finish far less often than returning visitors": "0.001 3",
     "4. The buying rate halved after 24 December and partly recovered": "5",
@@ -31,7 +31,7 @@ FIXED = {
     "7. view_item is mostly category lists, not product pages": "12 7",
     "8. begin_checkout is not a separate step, and its event count drifts": "1 8",
     "9. add_to_cart never fires on product pages": "9",
-    "10. One automated script inflates product pages, carts and checkouts": "10 80",
+    "10. Traffic that looks automated inflates product pages, carts and checkouts": "10 80",
     "11. Channel, country and device labels fail simple checks": "10 11 5",
     "12. Many product page visits have no recorded view": "12",
     "Purchases without ID and revenue": "0.001 26",

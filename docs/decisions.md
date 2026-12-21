@@ -21,7 +21,7 @@ Each choice, with the reason. Evidence is in [data_quality.md](data_quality.md).
 | 2026-12-21 | Tied events are put in funnel order | A tie then never breaks a funnel; the audit found no tie between payment and purchase |
 | 2026-12-21 | Main channel rule: first event in the period. Alternative: first known channel | The first event is closest to acquisition; the alternative shows how much hidden values matter |
 | 2026-12-21 | The store's own site as source is Unattributable | It says nothing about where the user came from |
-| 2026-12-21 | Users of one automated script are left out of the analysis | They create false checkouts; the rule does not look at the outcome ([54](../sql/54_scripted_sessions.sql)) |
+| 2026-12-21 | Users whose traffic looks automated are left out of the analysis | They exaggerate the payment problem; the rule does not look at the outcome ([54](../sql/54_scripted_sessions.sql)) |
 | 2026-12-21 | No ranking of channels, countries or devices | The labels fail outside checks: ad clicks (first sessions) and browser language ([52](../sql/52_label_checks.sql), [53](../sql/53_language_and_system.sql)) |
 | 2026-12-21 | Opportunity uses relative lifts of 2%, 5% and 10% and a quality discount | There is no experiment to measure them, so they are stated as assumptions |
 | 2026-12-21 | The test is planned per user (browser), not per session | A browser must always see the same version, so it is the unit that is randomised |
@@ -29,4 +29,6 @@ Each choice, with the reason. Evidence is in [data_quality.md](data_quality.md).
 | 2026-12-21 | Test traffic: 25 December to 18 January as cautious case, 26 November to 18 January as optimistic case | Next quarter follows the holidays; 18 January leaves 7 days of follow-up before revenue goes missing |
 | 2026-12-21 | The first funnel step is a recorded product view; opened addresses are shown next to it | Many address visits are landings on one page. The choice changes the rate but not the conclusion ([62](../sql/62_product_view_recording.sql)) |
 | 2026-12-21 | The purchase safety rule is one-sided with a limit of 3.5 points | The first rule stopped a harmless change in 43% of simulated tests ([test_plan.py](../src/test_plan.py)) |
-| 2026-12-21 | Six narrow tables in the `ga4_growth` dataset | Later queries become almost free; sandbox tables expire after 60 days and can be rebuilt from SQL files 40 to 46 |
+| 2026-12-22 | Check the live site and the tracking first; the test is a conditional second step | Guest checkout may already exist, the checkout click is not recorded, and the test can miss a loss larger than its gain ([plan](ab_test_plan.md)) |
+| 2026-12-22 | The business sets the purchase limit from a weekly loss it can accept | 3.5 points is only the smallest limit that 12 weeks can check |
+| 2026-12-21 | Seven narrow tables in the `ga4_growth` dataset | Later queries become almost free; sandbox tables expire after 60 days and can be rebuilt from SQL files 40 to 47 |

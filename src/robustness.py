@@ -29,6 +29,13 @@ def measure(name, s, letters=MAIN):
     return row
 
 
+def view_first(s):
+    """Move the product view to the start of the session, so that a cart before the view counts too."""
+    s = s.copy()
+    s["steps"] = np.where(s.steps.str.contains("V"), "V" + s.steps, s.steps)
+    return s
+
+
 def main():
     s = sessions_with_context(FUNNEL_WINDOW)
     dino = opened_dino_page(s)
@@ -37,7 +44,8 @@ def main():
     rows = [measure("main", s), measure("scripted users kept", sessions_with_context(FUNNEL_WINDOW, True)), measure("product page address opened", s, ["[VW]"] + MAIN[1:]), measure("product page address, without the Dino Game Tee page", s[~dino], ["[VW]"] + MAIN[1:]),
             measure("recorded view, without the Dino Game Tee page", s[~dino]), measure("any product or list view", s, ["[VLW]"] + MAIN[1:]),
             measure("add_to_cart only", s, ["V", "A", "K", "P", "O"]), measure("one session per user and day", day), measure("basket page only, from 1 November", full, ["V", "B", "K", "P", "O"]),
-            measure("without 26 to 30 November", s[s.day > "20201130"]), measure("without unattributable users", s[s.channel != "Unattributable"]), measure("without click ID sessions", s[~s.has_gclid])]
+            measure("without 26 to 30 November", s[s.day > "20201130"]), measure("without unattributable users", s[s.channel != "Unattributable"]), measure("without click ID sessions", s[~s.has_gclid]),
+            measure("cart at any time in the session", view_first(s))]
     frame = pd.DataFrame(rows)
     frame.round(6).to_csv(RESULTS / "robustness.csv", index=False, lineterminator="\n")
     for k in [c for c in frame.columns if c + "_low" in frame]:

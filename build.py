@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-TABLES = ["40", "41", "42", "43", "44", "45", "46"]  # one after the other: later tables use earlier ones
+TABLES = ["40", "41", "42", "43", "44", "45", "46", "47"]  # one after the other: later tables use earlier ones
 
 
 def run(script, *args):

@@ -51,7 +51,7 @@ def funnel():
     ax.xaxis.set_major_formatter(lambda v, _: f"{v:,.0f}")
     ax.grid(axis="x", color=GRID)
     ax.set_xlabel("Visits")
-    finish(fig, "funnel", "Automated traffic left out.")
+    finish(fig, "funnel", "Traffic that looks automated left out.")
 
 
 def grouped(name, title, subtitle, groups, note):
@@ -78,14 +78,14 @@ STEP_PAIRS = [("view", "cart"), ("cart", "checkout"), ("checkout", "payment"), (
 def automated():
     e = csv("rule_effect")
     rates = [[e[f"{a}_to_{b}"][i] for a, b in STEP_PAIRS] for i in (0, 1)]
-    grouped("automated_traffic", "Automated visits exaggerated the payment problem", "Share of visits that go on to the next step, 26 November 2020 to 25 January 2021",
-            [("All traffic", RAW, rates[0]), ("Without automated traffic", ALL, rates[1])], "One script opened the same cap page about 53 times a day.")
+    grouped("automated_traffic", "Traffic that looks automated exaggerated the payment problem", "Share of visits that go on to the next step, 26 November 2020 to 25 January 2021",
+            [("All traffic", RAW, rates[0]), ("Without traffic that looks automated", ALL, rates[1])], "About 53 such first visits a day opened the same cap page.")
 
 
 def visitors():
     r = csv("funnel_rates").query("dimension == 'visitor'").set_index(["group", "from_step", "to_step"]).rate
     grouped("new_and_returning", "New visitors drop out more often at every step", "Share of visits that go on to the next step, 26 November 2020 to 25 January 2021",
-            [("New visitors", NEW, [r[("new", *p)] for p in STEP_PAIRS]), ("Returning visitors", RETURNING, [r[("returning", *p)] for p in STEP_PAIRS])], "Automated traffic left out.")
+            [("New visitors", NEW, [r[("new", *p)] for p in STEP_PAIRS]), ("Returning visitors", RETURNING, [r[("returning", *p)] for p in STEP_PAIRS])], "Traffic that looks automated left out.")
 
 
 def buying_rate():
@@ -108,7 +108,7 @@ def buying_rate():
     ax.spines["left"].set_visible(False)
     ax.set_xlabel("Week starting")
     ax.set_ylabel("Visits that buy")
-    finish(fig, "buying_rate", "Automated traffic left out. One season only.")
+    finish(fig, "buying_rate", "Traffic that looks automated left out. One season only.")
 
 
 def channels():

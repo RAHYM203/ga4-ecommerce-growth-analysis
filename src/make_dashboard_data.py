@@ -3,7 +3,7 @@ import json
 
 from common import RESULTS, ROOT
 
-FILES = ["60_daily_funnel", "rule_effect", "rule_cost", "scripted_totals", "retention_weekly", "channels", "label_channel_click_id", "label_country_language", "58_signin_context", "62_product_view_recording", "66_labels_and_first_visit", "opportunity", "test_design", "test_safety_rule", "test_candidates", "63_signin_to_form_by_visitor"]
+FILES = ["60_daily_funnel", "rule_effect", "rule_cost", "scripted_totals", "retention_weekly", "channels", "label_channel_click_id", "label_country_language", "58_signin_context", "62_product_view_recording", "66_labels_and_first_visit", "opportunity", "test_design", "test_safety_rule", "test_candidates", "63_signin_to_form_by_visitor", "test_limits", "test_first_choice", "test_expected_value"]
 
 if __name__ == "__main__":
     text = {name: (RESULTS / f"{name}.csv").read_text(encoding="utf-8") for name in FILES}

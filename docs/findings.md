@@ -1,7 +1,7 @@
 # Findings
 
 Data: Google's obfuscated GA4 sample from the Google Merchandise Store. The figures describe the sample, not the true performance of the store. "User" means a browser or device, not a person.
-Unless stated otherwise, the window is 26 November 2020 to 25 January 2021 (61 days) and scripted traffic is left out (finding 1).
+Unless stated otherwise, the window is 26 November 2020 to 25 January 2021 (61 days) and traffic that looks automated is left out (finding 1).
 Intervals are 95% and come from 2,000 bootstrap samples of users with a fixed seed. Comparisons are Holm-corrected.
 Money is for the observed window only and is never annualised. Definitions are in [metrics.md](metrics.md).
 
@@ -40,13 +40,24 @@ This is higher than the session rate because some people return to finish.
 
 Source: [55](../sql/55_funnel_without_scripts.sql), [62](../sql/62_product_view_recording.sql), [analysis_funnel.py](../src/analysis_funnel.py), [robustness.py](../src/robustness.py).
 
-## 1. Automated traffic exaggerated the payment problem
+## 1. Traffic that looks automated exaggerated the payment problem
 
 **Fact.** From 1 November to 15 December, about 53 first sessions a day opened the page of the same cap, against about 4 a day afterwards.
-Many followed identical paths of more than 80 steps. These 2,378 users made 27.4% of all checkout sessions up to 15 December but only 21 orders ($2,126).
+These 2,378 users made 27.4% of all checkout sessions up to 15 December but only 21 orders ($2,126).
 With them, 62.0% of main-funnel checkouts reach payment. Without them, 78.4% do.
 
-**Interpretation.** This looks like automated traffic, such as a test robot. It exaggerates the payment leak: 1,664 checkouts stop before payment with it and 745 without it, so 55% of them come from this traffic. The remaining leak is real: 21.6% of checkouts.
+Their first sessions are unusually alike, but not all the same:
+
+| First sessions, 1 November to 15 December | Sessions | Different paths | Share their path with another one | Reached payment |
+|---|---|---|---|---|
+| Under the rule, all | 2,378 | 580 | 1,975 (83.1%) | 24 |
+| Under the rule, more than 80 steps | 1,058 | 418 | 786 (74.3%) | 3 |
+| Other sessions with checkout, more than 80 steps | 98 | 98 | 0 | 87 |
+
+A path is the full order of shopping steps in a session. One path of more than 80 steps appears 73 times.
+
+**Interpretation.** This looks like automated traffic, and we call it that below. None of the 98 other long sessions shares its path with another one. But 580 different paths do not fit one fixed script. It may be one program with changing steps, or several sources. The data cannot show which.
+It exaggerates the payment leak: 1,664 checkouts stop before payment with it and 745 without it, so 55% of them come from this traffic. The remaining leak is real: 21.6% of checkouts.
 
 ![Step rates with and without the automated traffic](charts/automated_traffic.png)
 
@@ -73,12 +84,15 @@ Three estimates from the same page after the pattern stopped give 185, 234 and 3
 the same number a day as afterwards, the same share of product page visits, and the same share without checkout.
 Most of the 21 removed orders probably belong to these visitors.
 
+The rule was written after the payment problem was seen, so it is not independent of that finding. Three things limit the risk: it does not use the outcome, both versions are shown, and its cost is estimated.
+
 **Confidence: high** that the pattern is not normal shopping; medium on what it is.
-Source: [54](../sql/54_scripted_sessions.sql), [60](../sql/60_daily_funnel.sql), [61](../sql/61_rule_cost.sql), [rule_effect.py](../src/rule_effect.py).
+Source: [47](../sql/47_table_scripted_users.sql), [54](../sql/54_scripted_sessions.sql), [60](../sql/60_daily_funnel.sql), [61](../sql/61_rule_cost.sql), [68](../sql/68_scripted_paths.sql), [rule_effect.py](../src/rule_effect.py).
 
 ## 2. Most visits end before checkout
 
-**Fact.** 73.8% of sessions with a recorded product view did not go on to the cart. Of the 7,231 that did, 52.4% did not begin checkout. After that, about three in four continue at each step.
+**Fact.** 73.8% of sessions with a recorded product view did not go on to the cart. If a cart before the first view counts too, 1,376 more sessions reached it: 31.2% instead of 26.2%, so 68.8% did not.
+Of the 7,231 that went on, 52.4% did not begin checkout. After that, about three in four continue at each step.
 Of all 20,573 sessions with a cart, with or without a recorded product view before it, 70.9% did not begin checkout.
 Of the 6,712 sessions that went from the basket to the sign-in page, 36.5% did not reach the information form: 43.4% for new visitors and 29.7% for returning visitors.
 That count includes people who opened the sign-in page later, for example from the menu. In 5,877 sessions the first view of this page came straight from the basket; 32.2% of these did not reach the form.
@@ -103,7 +117,7 @@ Another 1,697 sessions reached the form without opening the sign-in page first.
 
 **Interpretation.** Most visits end while people are still looking. Many that reach the sign-in page also stop there. The data does not show why.
 
-**Recommendation.** Test the sign-in step and the product page before the payment page.
+**Recommendation.** First open the live checkout, fix the tracking and ask visitors why they leave product pages. Look at the sign-in step and the product page before the payment page.
 
 **Confidence: high** in the order of the losses, **low** in the money.
 Source: [55](../sql/55_funnel_without_scripts.sql), [56](../sql/56_checkout_pages.sql), [58](../sql/58_signin_context.sql), [analysis_funnel.py](../src/analysis_funnel.py).
@@ -161,9 +175,11 @@ The labels themselves fail simple checks. Real labels should pass all of them. T
 |---|---|---|---|---|
 | Channel and ad click | First sessions with a Google ad click ID are mostly paid search | 5.41% are labelled paid search, against 5.43% without a click ID | 3,057 of 56,520 against 10,986 of 202,340 | p = 0.21, V = 0.005 (all five channels) |
 | Country and language | Browsers labelled China use Chinese far more often | 4.0% for China, 3.1% for Germany, 3.7% for the United States | 181 of 4,539, 150 of 4,803 and 4,283 of 116,685 | p = 0.08, V = 0.007 (all countries and languages) |
-| Automated traffic and country | One robot has one or a few countries | The same country mix as normal visitors | 2,378 against 124,742 first sessions | p = 0.42, V = 0.010 |
-| Automated traffic and channel | One robot has one channel | The same channel mix | the same sessions | p = 0.79, V = 0.004 |
-| Automated traffic and device | One robot has one device type | The same device mix | the same sessions | p = 0.73, V = 0.002 |
+| Automated traffic and country | One source has one or a few countries | The same country mix as normal visitors | 2,378 against 124,742 first sessions | p = 0.42, V = 0.010 |
+| Automated traffic and channel | One source has one channel | The same channel mix | the same sessions | p = 0.79, V = 0.004 |
+| Automated traffic and device | One source has one device type | The same device mix | the same sessions | p = 0.73, V = 0.002 |
+
+The last three checks are weaker if the automated traffic came from many sources. The first two do not depend on it.
 
 V is Cramer's V: 0 means unrelated, 1 means that one field fixes the other. With this many rows even a weak link would show.
 
@@ -179,7 +195,7 @@ V is Cramer's V: 0 means unrelated, 1 means that one field fixes the other. With
 
 The link is clear (chi-square p < 0.001, V = 0.109). Device and country show no such link (p = 0.87 and p = 0.88).
 So the higher conversion of the Unattributable group (1.86% against 1.50%) is mostly a difference in visitor mix: among new browsers it is 1.32% against 1.35%.
-Device type also fits the operating system: 2 users are labelled mobile with Windows, 30,747 desktop with Windows. So device values may be real as a group, but they still show no link to the script.
+Device type also fits the operating system: 2 users are labelled mobile with Windows, 30,747 desktop with Windows. So device values may be real as a group, but they still show no link to the automated traffic.
 
 **Interpretation.** Among first sessions, channel values behave as if assigned independently of ad clicks, and country values as if assigned independently of browser language.
 All three labels behave as if assigned independently of the automated traffic. Across all users, the channel label is linked to earlier visits, so a raw comparison of channels mixes in returning browsers.
@@ -207,17 +223,17 @@ Source: [analysis_retention.py](../src/analysis_retention.py), [analysis_items.p
 
 ## Robustness
 
-Twelve variants: other product page and cart definitions, one session per user and day, basket page only from 1 November, without 26 to 30 November
-(Black Friday to Cyber Monday), without unattributable users, without click ID sessions, without the Dino Game Tee page, and with scripted users.
+Thirteen variants: other product page and cart definitions, a cart at any time in the session, one session per user and day, basket page only from 1 November, without 26 to 30 November
+(Black Friday to Cyber Monday), without unattributable users, without click ID sessions, without the Dino Game Tee page, and with the automated traffic.
 Source: [robustness.py](../src/robustness.py).
 
 | Conclusion | Range over the variants | Survives? |
 |---|---|---|
-| Most sessions that view a product do not go on to the cart | 14.1% to 28.7% reach it | Yes |
+| Most sessions that view a product do not go on to the cart | 14.1% to 31.2% reach it | Yes |
 | The cart loses more than checkout or payment | Cart to checkout 36.0% to 53.6% after a product view, 29.1% for all sessions with a cart | Yes, but the exact rate depends on the definition |
 | Returning visitors convert better | Gap of 5.4 to 10.8 points from product view to purchase | Yes |
 | The buying rate fell after 24 December | -1.05 to -0.76 points | Yes |
-| Many customers stop at payment information | 62.0% continue with scripted users, 76.2% to 83.3% without | **No**, it came from the script |
+| Many customers stop at payment information | 62.0% continue with the automated traffic, 76.2% to 83.3% without | **No**, it came from that traffic |
 | Unattributable users convert best | 1.86% under the main rule, 0.83% under the alternative rule | **No**, it depends on the rule and on the share of returning browsers |
 | Referral converts better than organic search | Only under the alternative rule | **No** |
 
@@ -225,12 +241,12 @@ The alternative rule favours users with many events, because they have more chan
 
 ## A/B test candidates
 
-Three pages are worth testing: the sign-in page, the information form and the product page.
-They are compared per user, with test length and choice, in [ab_test_plan.md](ab_test_plan.md).
+Three pages were compared: the sign-in page, the information form and the product page.
+A test is the second step, after a check of the live site and the tracking. The pages are compared per user, with test length and choice, in [ab_test_plan.md](ab_test_plan.md).
 
 ## Limits
 
 - Obfuscation: channel, country and device labels fail simple checks (finding 5), revenue is rounded, and hours of the day are flat, so nothing is said about time of day.
 - A basket page view can be an empty basket.
-- Other scripts may remain. Two unusual traffic patterns were found: the scripted cap page (finding 1) and the landings on the Dino Game Tee page. Only the first is removed.
+- Other automated traffic may remain. Two unusual traffic patterns were found: the cap page (finding 1) and the landings on the Dino Game Tee page. Only the first is removed.
 - This is observational data. It shows where to test, not what works.

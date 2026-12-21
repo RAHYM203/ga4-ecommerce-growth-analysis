@@ -1,10 +1,6 @@
 -- Page path through checkout, one row per pattern of pages: B basket, S sign-in, Y your information, P payment, R review, C order completed.
 -- Repeats of a page are kept in order. 26 Nov 2020 to 25 Jan 2021, without users who made a scripted session.
-WITH scripted AS (
-  SELECT DISTINCT user_key FROM ga4_growth.sessions JOIN ga4_growth.session_products AS p USING (user_key, session_id)
-  WHERE session_number = 1 AND sessions.day <= '20201215' AND p.product = 'YouTube Twill Sandwich Cap Black' AND p.viewed
-),
-e AS (
+WITH e AS (
   SELECT FARM_FINGERPRINT(user_pseudo_id) AS user_key, event_timestamp AS ts,
     (SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS session_id,
     (SELECT REGEXP_EXTRACT(value.string_value, r'(basket|signin|yourinfo|payment|revieworder|ordercompleted)\.html')
@@ -25,5 +21,5 @@ SELECT IF(session_number = 1, 'new', 'returning') AS visitor, REGEXP_CONTAINS(pa
   REGEXP_CONTAINS(pages, 'B.*Y.*P.*R') AS then_review, REGEXP_CONTAINS(pages, 'B.*Y.*P.*R.*C') AS then_completed,
     COUNT(*) AS sessions, COUNT(DISTINCT user_key) AS users
 FROM s JOIN ga4_growth.sessions USING (user_key, session_id)
-WHERE day BETWEEN '20201126' AND '20210125' AND user_key NOT IN (SELECT user_key FROM scripted)
+WHERE day BETWEEN '20201126' AND '20210125' AND user_key NOT IN (SELECT user_key FROM ga4_growth.scripted_users)
 GROUP BY 1, 2, 3, 4, 5, 6, 7, 8 ORDER BY sessions DESC, 1, 2, 3, 4, 5, 6, 7, 8;

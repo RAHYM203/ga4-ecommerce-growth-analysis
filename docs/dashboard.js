@@ -169,7 +169,7 @@ function revenue(rows, who) {
 }
 function filtered() {
   const s = selection(), t = sum(s.rows);
-  $("selection").textContent = `${range(s.from, s.to, true)}, ${NAME[s.who].toLowerCase()}, automated traffic ${$("scripted").checked ? "included" : "left out"}.`;
+  $("selection").textContent = `${range(s.from, s.to, true)}, ${NAME[s.who].toLowerCase()}, traffic that looks automated ${$("scripted").checked ? "included" : "left out"}.`;
   $("missing-views").hidden = s.from !== 20201126 || s.to !== 20210125 || s.who !== "all" || $("scripted").checked;
   const typed = ["from", "to"].map(k => +$(k).value.replace(/-/g, "")), changed = $("period").value === "custom" && (typed[0] !== s.from || typed[1] !== s.to);
   $("date-note").hidden = !changed;
@@ -180,12 +180,12 @@ function filtered() {
 // ---- fixed parts ----
 function automated() {
   const [raw, clean] = data.rule_effect, pairs = [["view_to_cart", "Product view to cart"], ["cart_to_checkout", "Cart to checkout"], ["checkout_to_payment", "Checkout to payment"], ["payment_to_purchase", "Payment to purchase"]];
-  legend($("auto-legend"), [["All traffic", "var(--raw)"], ["Without automated traffic", "var(--all)"]]);
-  const row = 66, { width, add } = svg($("auto"), pairs.length * row, "Step rates with and without automated traffic"), narrow = width < 560, left = narrow ? 0 : 170, room = width - left - 60;
+  legend($("auto-legend"), [["All traffic", "var(--raw)"], ["Without traffic that looks automated", "var(--all)"]]);
+  const row = 66, { width, add } = svg($("auto"), pairs.length * row, "Step rates with and without traffic that looks automated"), narrow = width < 560, left = narrow ? 0 : 170, room = width - left - 60;
   pairs.forEach(([key, label], i) => {
     const y = i * row;
     add("text", narrow ? { x: 0, y: y + 14 } : { x: left - 12, y: y + 34, "text-anchor": "end", class: "value" }, label);
-    [[raw, "var(--raw)", "all traffic"], [clean, "var(--all)", "without automated traffic"]].forEach(([r, colour, name], k) => {
+    [[raw, "var(--raw)", "all traffic"], [clean, "var(--all)", "without traffic that looks automated"]].forEach(([r, colour, name], k) => {
       const top = y + (narrow ? 20 : 10) + k * 20, w = room * r[key];
       add("path", { d: barRight(left, top, w, 18), fill: colour });
       add("text", { x: left + w + 8, y: top + 14, class: "value" }, pct(r[key]));
@@ -193,9 +193,9 @@ function automated() {
     });
   });
   const cost = data.rule_cost.map(r => r.normal_first_sessions), n = data.scripted_totals[0].users;
-  $("auto-text").textContent = `One automated program opened the page of the same cap again and again. Every user whose first visit opened that page up to 15 December is left out, ${int(n)} in total. This probably also removes ${int(Math.min(...cost))} to ${int(Math.max(...cost))} normal visitors: three ways to estimate it give different numbers. ` +
+  $("auto-text").textContent = `Many first visits opened the page of the same cap and repeated the same long paths. This looks automated, but the data cannot prove it, and it may be more than one program. Every user whose first visit opened that page up to 15 December is left out, ${int(n)} in total. This probably also removes ${int(Math.min(...cost))} to ${int(Math.max(...cost))} normal visitors: three ways to estimate it give different numbers. ` +
     `Revenue in the 61 days is ${usd(raw.revenue_61_days)} with this traffic and ${usd(clean.revenue_61_days)} without it.`;
-  table($("auto-table"), ["Step", "All traffic", "Without automated traffic"], pairs.map(([k, l]) => [l, pct(raw[k]), pct(clean[k])]));
+  table($("auto-table"), ["Step", "All traffic", "Without traffic that looks automated"], pairs.map(([k, l]) => [l, pct(raw[k]), pct(clean[k])]));
 }
 function cohorts() {
   const rows = data.retention_weekly.filter(r => r.cohort_week_start >= "2020-11-02" && r.week <= 6), max = Math.max(...rows.map(r => r.retention)), starts = [...new Set(rows.map(r => r.cohort_week_start))];
@@ -228,24 +228,33 @@ function texts() {
   list($("label-evidence"), [
     `Visits that came from a click on a Google ad should be labelled paid search. Only ${pct(paid.share_with_click_id, 2)} are, the same as for visits without an ad click (${pct(paid.share_without_click_id, 2)}).`,
     `Browsers labelled China use Chinese about as often as browsers labelled Germany: ${pct(zh("China"))} against ${pct(zh("Germany"))}.`,
-    "The automated visits have the same mix of channels, countries and devices as everyone else. One program should not."]);
+    "The visits that look automated have the same mix of channels, countries and devices as everyone else. That would be a surprise if they came from one source."]);
   const seen = data["66_labels_and_first_visit"].filter(r => r.label === "channel"), k = (v, n) => seen.find(r => r.value === v && r.has_first_visit === n), rate = (v, n) => k(v, n).buyers / k(v, n).users;
   const before = v => k(v, "False").users / (k(v, "False").users + k(v, "True").users);
   $("channel-text").textContent = `The named channels are almost equal, but that does not mean that they work equally well: the labels fail the checks described above. The group with a hidden source is higher mainly because it holds more browsers that were seen before (${pct(before("Unattributable"))} against ${pct(before("Organic search"))} for organic search). Among new browsers it is ${pct(rate("Unattributable", "True"), 2)} against ${pct(rate("Organic search", "True"), 2)}.`;
   const [a, b] = data.test_design, s = data["58_signin_context"].filter(r => r.page_before === "basket"), all = s.reduce((t, r) => t + r.sessions, 0), on = s.reduce((t, r) => t + r.info_later, 0);
-  const safe = data.test_safety_rule.find(r => r.case === "cautious" && r.true_effect === "no effect"), full = data.opportunity.find(r => r.leak === "cart to checkout");
-  $("cost-limit").textContent = `Spend at most three months of the extra profit from a success: ${usd(13 * a.extra_revenue_per_week)} of extra sales times your profit margin. With a margin of 40%, for example, that is ${usd(0.4 * 13 * a.extra_revenue_per_week)}. If it costs more, stop here.`;
-  $("money").textContent = `Small, even if the test succeeds: about ${usd(a.extra_revenue_per_week)} more sales a week with the lower traffic seen after Christmas, ${usd(b.extra_revenue_per_week)} with the average of 26 November to 18 January, when more people came, more of them bought and they spent more. ` +
-    `This assumes that the share of people who reach the name and address form rises by 7%, from ${pct(a.baseline)} to ${pct(a.target_rate)} of users after Christmas, and that the extra people buy half as often as others. 7% is not a forecast. It is the smallest rise that a test of this length can reliably show.`;
-  $("safety").textContent = `More people on the form does not prove more sales, so purchases are watched too. The test can only rule out a large fall: from ${pct(safe.purchase_rate)} to ${pct(safe.purchase_rate - 0.035)} of the people who reach the sign-in page. ` +
-    `This is the safety limit. In money: you hope to gain ${usd(a.extra_revenue_per_week)} a week, but a loss of almost ${usd(safe.revenue_per_week_at_limit)} a week could go unseen. Accept this only if you can live with that risk and keep 1 in 5 users on the old page for another three months, to compare their purchases.`;
-  $("reason").textContent = `In ${int(all)} visits they came straight from the cart, and in ${int(all - on)} of these they did not reach the name and address form. We do not know why. Some may only have wanted to sign in.`;
-  const user = k => data.test_candidates.find(r => r.candidate === k && r.period === "full").purchase_rate, first = data["63_signin_to_form_by_visitor"].find(r => r.visitor === "new");
-  $("closer").textContent = `People at the sign-in page are closer to buying: ${pct(user("sign-in page"))} buy within 7 days, against ${pct(user("product page"))} of people on a product page.`;
+  const safe = data.test_safety_rule.find(r => r.case === "cautious" && r.true_effect === "no effect"), full = data.opportunity.find(r => r.leak === "cart to checkout"), value = data.test_expected_value.find(r => r.case === "cautious");
+  const first = data["63_signin_to_form_by_visitor"].find(r => r.visitor === "new"), user = k => data.test_candidates.find(r => r.candidate === k && r.period === "full").purchase_rate;
+  const same = k => data.test_first_choice.find(r => r.candidate === k && r.case === "cautious" && r.assumption === "7% lift"), limits = data.test_limits.filter(r => r.candidate === "sign-in page" && r.case === "cautious");
   $("guest-signs").textContent = `The data suggests that they may: of ${int(first.sessions)} first visits that came from the cart to the sign-in page, ${int(first.straight_to_form)} went straight on to the name and address form.`;
-  $("end-rule").textContent = `after ${a.weeks} weeks and one week of waiting, keep the new page only if clearly more people reach the form, purchases stay above the safety limit, and neither sales nor visits to the payment page clearly fell. Otherwise go back to the old page.`;
+  $("money").textContent = `If the test succeeds, about ${usd(a.extra_revenue_per_week)} more sales a week with the lower traffic seen after Christmas, or ${usd(b.extra_revenue_per_week)} with the average of 26 November to 18 January. ` +
+    `This assumes that 7% more people reach the name and address form (after Christmas ${pct(a.target_rate)} of users instead of ${pct(a.baseline)}) and that the extra people buy half as often as others. 7% is not a forecast. It is the smallest rise that this test can reliably show.`;
+  $("cost-limit").textContent = `Spend at most ${usd(value.three_months_80_percent)} times your profit margin. With a margin of 40%, for example, that is ${usd(0.4 * value.three_months_80_percent)}. ${usd(value.three_months_80_percent)} is three months of extra sales after a success, with 1 in 5 users kept on the old page. ` +
+    `Even if the 7% is real, only ${pct(value.chance_of_rollout, 0)} of such tests end with the new page in use, so the expected value is about ${usd(value.expected_value)}.`;
+  $("safety-short").textContent = `You hope to gain ${usd(a.extra_revenue_per_week)} a week, but a loss of almost ${usd(safe.revenue_per_week_at_limit)} a week could go unseen.`;
+  $("length").textContent = `The test takes ${a.weeks + 2} weeks: one week in which both groups see the old page, ${a.weeks} weeks of test and one week of waiting for late purchases. It does not fit in next quarter.`;
+  $("safety-people").textContent = `Of 100 people who come from the cart to the sign-in page, about ${Math.round(100 * safe.purchase_rate)} buy within 7 days today. The test only notices a fall to about ${Math.round(100 * (safe.purchase_rate - 0.035))}. That is why 1 in 5 users would stay on the old page for another three months, to compare their purchases.`;
+  table($("limits-table"), ["Loss a week you accept", "Fall in buyers per 100 people", "Weeks of test"], limits.filter(r => r.limit_points >= 0.02 && r.limit_points <= 0.035).map(r => [usd(r.loss_per_week_at_limit), String(+(100 * r.limit_points).toFixed(1)), int(r.weeks)]));
+  const weeks = k => data.test_limits.find(r => r.candidate === k && r.case === "cautious" && r.limit_points === 0.035).weeks;
+  const sign = same("sign-in page"), form = same("information form");
+  list($("choice"), [
+    `It is a close choice. In ${int(all)} visits people came to the sign-in page straight from the cart, and in ${int(all - on)} of these they did not reach the name and address form. We do not know why. Some may only have wanted to sign in.`,
+    `For the form: with the same 7% it brings more money, ${usd(form.gain_per_week)} a week instead of ${usd(sign.gain_per_week)}, and shows it sooner, after ${form.weeks} weeks instead of ${sign.weeks}. More of its visitors buy within 7 days: ${pct(user("information form"))} against ${pct(user("sign-in page"))}.`,
+    `For the sign-in page: this step can be removed, but an address form can only be shortened. The form would have to keep ${pct(form.share_of_leavers, 0)} of the people who leave there, the sign-in page ${pct(sign.share_of_leavers, 0)}. With the same safety limit of 3.5 buyers per 100 people, the form also needs longer in total: ${weeks("information form")} weeks instead of ${weeks("sign-in page")}.`,
+    "If checkout without an account already exists, a shorter form is the next idea to test."]);
   list($("plan"), [
-    `The test compares two groups of ${int(a.per_group)} users. It takes ${a.weeks} weeks with the lower traffic seen after Christmas and ${b.weeks_for_planned_sample} weeks with the average of 26 November to 18 January, plus one week to wait for late purchases.`,
+    `The test compares two groups of ${int(a.per_group)} users. With the average traffic of 26 November to 18 January it would take ${b.weeks_for_planned_sample} weeks instead of ${a.weeks}, plus the same two extra weeks.`,
+    "At the end, keep the new page only if clearly more people reach the form, purchases stay above your safety limit, and neither sales nor visits to the payment page clearly fell. Otherwise go back to the old page.",
     `It counts users, not visits. After Christmas ${pct(a.baseline)} of users reached the form. In the full period it is ${pct(on / all, 0)} of visits.`,
     `The ${int(all)} visits to the sign-in page are more than "Began checkout" in the chart above, because the chart counts only visits with a recorded product view. Without that condition, ${int(full.sessions_going_on)} visits went from cart to checkout.`]);
   const v = data["62_product_view_recording"].filter(r => r.view_recorded === "False"), dino = v.find(r => r.dino_page === "True").sessions, w = data["62_product_view_recording"], count = k => w.reduce((t, r) => t + r[k], 0);

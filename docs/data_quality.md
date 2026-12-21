@@ -6,7 +6,7 @@ This is an audit of Google's obfuscated GA4 sample from the Google Merchandise S
 In this data `user_pseudo_id` is a browser or device, not a person. "User" below always means that.
 
 **Short answer:** good enough for orders and revenue from 1 November to 25 January, and for cart analysis from
-26 November to 25 January if the basket page is used as a cart signal (problem 9). One automated script must be removed first (problem 10), and product views are recorded for only about half of the product page visits (problem 12).
+26 November to 25 January if the basket page is used as a cart signal (problem 9). Traffic that looks automated must be removed first (problem 10), and product views are recorded for only about half of the product page visits (problem 12).
 Channel, device and country labels fail simple checks, so groups cannot be compared (problem 11). Profit, return on ad spend and seasonality cannot be answered.
 
 ## Headline totals
@@ -100,20 +100,20 @@ Channel, device and country labels fail simple checks, so groups cannot be compa
 - **Could it change a conclusion?** Yes. With `add_to_cart` alone, the step from product page to cart measures a tracking gap, not customers. The data cannot show which product was added from a product page.
 - **Source:** [30](../sql/30_cart_signal_pages.sql), [51](../sql/51_cart_signal_by_day.sql).
 
-### 10. One automated script inflates product pages, carts and checkouts
-- **What:** from 1 November to 15 December, about 53 first sessions a day opened the page of one product, the YouTube Twill Sandwich Cap Black. Afterwards it was about 4 a day. Many of these sessions share identical paths of more than 80 steps.
+### 10. Traffic that looks automated inflates product pages, carts and checkouts
+- **What:** from 1 November to 15 December, about 53 first sessions a day opened the page of one product, the YouTube Twill Sandwich Cap Black. Afterwards it was about 4 a day. Many of these sessions share the same path with others, even paths of more than 80 steps. There are 580 different paths, so it is not proven that one script made them.
 - **Affected:** 2,378 users with 2,540 sessions. They make up 27.4% of checkout sessions up to 15 December, but only 21 orders and $2,126.
 - **Treatment:** leave these users out of all funnel, channel, retention and product results. The rule looks only at the product page, never at checkout or purchase. The order totals above still include them.
 - **Could it change a conclusion?** Yes. With them, 62.0% of main-funnel checkouts reach payment; without them, 78.4%.
-- **Source:** [54](../sql/54_scripted_sessions.sql), [55](../sql/55_funnel_without_scripts.sql), [analysis_funnel.py](../src/analysis_funnel.py).
+- **Source:** [47](../sql/47_table_scripted_users.sql), [54](../sql/54_scripted_sessions.sql), [68](../sql/68_scripted_paths.sql), [55](../sql/55_funnel_without_scripts.sql), [analysis_funnel.py](../src/analysis_funnel.py).
 
 ### 11. Channel, country and device labels fail simple checks
-- **What:** the labels do not behave like real ones. First sessions with a Google ad click ID are labelled paid search as often as others (5.41% against 5.43%). Browser language does not follow country (p = 0.08). The script from problem 10 has the same device, country and channel mix as normal visitors (p = 0.73, 0.42 and 0.79).
+- **What:** the labels do not behave like real ones. First sessions with a Google ad click ID are labelled paid search as often as others (5.41% against 5.43%). Browser language does not follow country (p = 0.08). The traffic from problem 10 has the same device, country and channel mix as normal visitors (p = 0.73, 0.42 and 0.79).
 - **Affected:** every breakdown by `traffic_source`, `geo` or `device`. Hour of day is also flat, between 4.07% and 4.24% of sessions in every hour.
 - **What still holds:** the channel label is linked to earlier visits. 8.6% of Unattributable users were seen before, against 3.0% of organic search users. Device type fits the operating system. So the labels are not random in every way, but they do not show the real source, country or device mix.
 - **Treatment:** no ranking of these groups. The breakdowns are shown only next to these checks.
 - **Could it change a conclusion?** Yes. Equal results for mobile and desktop say nothing about the real store.
-- **Source:** [52](../sql/52_label_checks.sql), [53](../sql/53_language_and_system.sql), [66](../sql/66_labels_and_first_visit.sql), [label_checks.py](../src/label_checks.py). Google does not say how it obfuscated these fields, so the cause is not known. The evidence is weakest for device: it rests only on the script, and device passes the check against the operating system. Counts are in [findings.md](findings.md), finding 5.
+- **Source:** [52](../sql/52_label_checks.sql), [53](../sql/53_language_and_system.sql), [66](../sql/66_labels_and_first_visit.sql), [label_checks.py](../src/label_checks.py). Google does not say how it obfuscated these fields, so the cause is not known. The evidence is weakest for device: it rests only on the traffic from problem 10, and device passes the check against the operating system. Counts are in [findings.md](findings.md), finding 5.
 
 ### 12. Many product page visits have no recorded view
 - **What:** from 26 November to 25 January, 49,976 sessions opened a product page address, but only 27,580 have a `view_item` event for a product page. 22,396 have none.

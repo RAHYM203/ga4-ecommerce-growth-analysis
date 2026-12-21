@@ -62,17 +62,17 @@ def claims():
     yield head, [f"Another {n(lost.sessions.sum())} sessions", f"{n(one(lost, dino_page=True).sessions)} of them"]
     yield head, [f"| {label} | {n(x.product_views[v])} | {pc(x.view_to_cart[v])} |" for label, v in (("Recorded product view (main)", "main"), ("Recorded product view, without sessions on the Dino Game Tee page", "recorded view, without the Dino Game Tee page"),
                  ("Every product page address opened", "product page address opened"), ("Every address, without sessions on the Dino Game Tee page", "product page address, without the Dino Game Tee page"))]
-    yield "1. Automated traffic", script_claims()
+    yield "1. Traffic that looks", script_claims()
 
     e = csv("rule_effect")
     w, x = e.iloc[0], e.iloc[1]
-    yield "1. Automated traffic", [f"| {label} | {n(w[k])} | {n(x[k])} |" for label, k in (("Sessions", "sessions"), ("Product view recorded", "view"), ("Buying sessions, any path", "buying_sessions"), ("Orders, 1 November to 25 January", "orders_86_days"))]
-    yield "1. Automated traffic", [f"| Revenue, 1 November to 25 January | {usd(w.revenue_86_days)} | {usd(x.revenue_86_days)} |", pc(1 - x.revenue_86_days / w.revenue_86_days)]
-    yield "1. Automated traffic", [f"| {label} | {n(w[b])} ({pc(w[f'{a}_to_{b}'])}) | {n(x[b])} ({pc(x[f'{a}_to_{b}'])}) |" for label, a, b in (("Reached the cart", "view", "cart"), ("Began checkout", "cart", "checkout"), ("Entered payment", "checkout", "payment"), ("Bought", "payment", "purchase"))]
-    yield "1. Automated traffic", [f"{n(w.checkout - w.payment)} checkouts stop", f"{n(x.checkout - x.payment)} without it", f"so {pc(1 - (x.checkout - x.payment) / (w.checkout - w.payment), 0)} of them", f"{pc(1 - x.checkout_to_payment)} of checkouts"]
+    yield "1. Traffic that looks", [f"| {label} | {n(w[k])} | {n(x[k])} |" for label, k in (("Sessions", "sessions"), ("Product view recorded", "view"), ("Buying sessions, any path", "buying_sessions"), ("Orders, 1 November to 25 January", "orders_86_days"))]
+    yield "1. Traffic that looks", [f"| Revenue, 1 November to 25 January | {usd(w.revenue_86_days)} | {usd(x.revenue_86_days)} |", pc(1 - x.revenue_86_days / w.revenue_86_days)]
+    yield "1. Traffic that looks", [f"| {label} | {n(w[b])} ({pc(w[f'{a}_to_{b}'])}) | {n(x[b])} ({pc(x[f'{a}_to_{b}'])}) |" for label, a, b in (("Reached the cart", "view", "cart"), ("Began checkout", "cart", "checkout"), ("Entered payment", "checkout", "payment"), ("Bought", "payment", "purchase"))]
+    yield "1. Traffic that looks", [f"{n(w.checkout - w.payment)} checkouts stop", f"{n(x.checkout - x.payment)} without it", f"so {pc(1 - (x.checkout - x.payment) / (w.checkout - w.payment), 0)} of them", f"{pc(1 - x.checkout_to_payment)} of checkouts"]
     cost = csv("rule_cost")
     normal = [n(v) for v in cost.normal_first_sessions]
-    yield "1. Automated traffic", [f"{normal[0]}, {normal[1]} and {normal[2]} of the 2,378", f"{pc(cost.share_of_removed.min(), 0)} to {pc(cost.share_of_removed.max(), 0)}"]
+    yield "1. Traffic that looks", [f"{normal[0]}, {normal[1]} and {normal[2]} of the 2,378", f"{pc(cost.share_of_removed.min(), 0)} to {pc(cost.share_of_removed.max(), 0)}"]
 
     two, o, p = "2. Most visits", csv("opportunity").set_index("leak"), csv("checkout_page_rates")
     yield two, [pc(1 - a("view", "cart").rate), pc(1 - a("cart", "checkout").rate)]
@@ -166,7 +166,7 @@ def claims():
     robust, x = "Robustness", csv("robustness").set_index("variant")
     clean = x.drop("scripted users kept")
     span = lambda col, d=1: (x[col].min(), x[col].max())
-    assert len(x) == 12 and (x.view_to_cart < 0.5).all() and (x.cart_to_checkout < x[["checkout_to_payment", "payment_to_purchase"]].min(axis=1)).all()
+    assert len(x) == 13 and (x.view_to_cart < 0.5).all() and (x.cart_to_checkout < x[["checkout_to_payment", "payment_to_purchase"]].min(axis=1)).all()
     assert (x.returning_minus_new_view_to_purchase_low > 0).all() and (x.late_minus_early_buying_rate_high < 0).all()
     yield robust, [f"{pc(span('view_to_cart')[0])} to {pc(x.view_to_cart.max())}", f"{pc(x.cart_to_checkout.min())} to {pc(x.cart_to_checkout.max())}"]
     yield robust, [f"{pt(x.returning_minus_new_view_to_purchase.min())} to {pt(x.returning_minus_new_view_to_purchase.max())} points", f"{pt(x.late_minus_early_buying_rate.min(), 2)} to {pt(x.late_minus_early_buying_rate.max(), 2)} points"]
@@ -177,7 +177,7 @@ def claims():
     assert referral["channel_alt"] < 0.05 < referral["channel"]
 
     hours, totals = csv("label_hours").iloc[0], csv("scripted_totals").iloc[0]
-    yield "10. One automated", script_claims() + [n(totals.sessions)]
+    yield "10. Traffic that looks", script_claims() + [n(totals.sessions)]
     extra = csv("64_").iloc[0]
     yield "4. Some orders", [f"{extra.similar_orders:.0f} orders", f"({pc(extra.similar_orders / extra.orders)}, {usd(extra.similar_revenue)} or {pc(extra.similar_revenue / extra.revenue)} of revenue, {extra.similar_users:.0f} users)", f"{n(extra.orders - extra.similar_orders)} orders", usd((extra.revenue - extra.similar_revenue) / (extra.orders - extra.similar_orders), 2)]
     c23 = csv("23_").query("month == 'total' or month == 'all'") if csv("23_").month.astype(str).isin(["total", "all"]).any() else csv("23_")
@@ -187,8 +187,18 @@ def claims():
     yield "12. Many product", [f"{n(z.sessions.sum())} sessions", f"only {n(z.sessions[True].sum())} have", f"{n(z.sessions[False].sum())} have none", f"{n(d.sessions)} of the", f"{n(d.landed_on_product_page)} of these", f"{n(d.opened_nothing_else)} opened", f"about {d.average_engagement_events:.0f} engagement", f"against {v0.average_engagement_events:.0f} in", f"The other {n(o6.sessions)}", f"{pc(o6.cart / o6.sessions)} of them", f"against {pc(v0.cart / v0.sessions)}"]
     y = csv("robustness").set_index("variant").view_to_cart
     yield "12. Many product", [f"{pc(y['product page address opened'])} to {pc(y['recorded view, without the Dino Game Tee page'])}"]
+    path = csv("68_").set_index(["kind", "path_length"])
+    rule, long, other = path.loc["rule"].sum(), path.loc[("rule", "more than 80 steps")], path.loc[("other first sessions with checkout", "more than 80 steps")]
+    assert rule.sessions == csv("scripted_totals").users[0]
+    yield "1. Traffic that looks", [f"| Under the rule, all | {n(rule.sessions)} | {rule.different_paths} | {n(rule.shared)} ({pc(rule.shared / rule.sessions)}) | {rule.with_payment} |"]
+    yield "1. Traffic that looks", [f"| Under the rule, more than 80 steps | {n(long.sessions)} | {long.different_paths} | {long.shared} ({pc(long.shared / long.sessions)}) | {long.with_payment} |"]
+    yield "1. Traffic that looks", [f"more than 80 steps | {other.sessions} | {other.different_paths} | {other.shared} | {other.with_payment} |", f"appears {long.most_common_path} times", f"{rule.different_paths} different paths do not"]
+    yield "10. Traffic that looks", [f"There are {rule.different_paths} different"]
+    main, any_cart = csv("robustness").set_index("variant").loc["main"], csv("robustness").set_index("variant").loc["cart at any time in the session"]
+    more = round((any_cart.view_to_cart - main.view_to_cart) * main.product_views)
+    yield "2. Most visits", [f"{n(more)} more sessions reached it: {pc(any_cart.view_to_cart)} instead of {pc(main.view_to_cart)}, so {pc(1 - any_cart.view_to_cart)} did not"]
     allcarts = csv("opportunity").set_index("leak").loc["cart to checkout"]
-    yield "2. Most visits", [f"Of the {n(csv('rule_effect').cart[1])} that did", f"Of all {n(allcarts.sessions_at_step)} sessions with a cart", f"{pc(1 - allcarts.step_rate)} did not begin"]
+    yield "2. Most visits", [f"Of the {n(csv('rule_effect').cart[1])} that went on", f"Of all {n(allcarts.sessions_at_step)} sessions with a cart", f"{pc(1 - allcarts.step_rate)} did not begin"]
     yield "Robustness", [f"{pc(allcarts.step_rate)} for all sessions"]
     ps = [f"{label.p[f'{k}: scripted against other first sessions']:.2f}" for k in ("device", "country", "channel")]
     yield "11. Channel, country", [paid, language_p, f"p = {ps[0]}, {ps[1]} and {ps[2]}", f"{pc(hours.lowest_hour_share, 2)} and {pc(hours.highest_hour_share, 2)}"]
