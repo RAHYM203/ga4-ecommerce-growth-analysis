@@ -2,27 +2,26 @@
 
 *Google's obfuscated GA4 sample from the Google Merchandise Store, 26 November 2020 to 25 January 2021. The figures do not show the store's true performance.*
 
-**Recommendation.** Next quarter, test checkout without an account. First, check the live site: it may already be possible.
+**Recommendation.** Test checkout without an account, but only if two checks pass: the live site does not already offer it, and it is cheap to build. Dropping it is a realistic result.
 
 **What we found**
 
-- Most visits end before payment. Of 27,580 visits that opened a product page, 7,231 reached the cart and 2,051 ended with a purchase.
-- Many visits stop at the sign-in page. In 5,877 visits people came to it straight from the cart; 1,894 of these never reached the next page. We do not know why.
-- A payment problem in the raw data was mostly not real. Automated visits made it look as if 38% of checkouts stopped before payment. Without them it is 22%.
+- Most visits end before payment. Of 27,580 visits with a recorded product view, 7,231 reached the cart and 2,051 ended with a purchase. Another 22,396 product page visits were not recorded as views; most opened one T-shirt page and nothing else.
+- Many visits stop at the sign-in page. In 5,877 visits people came to it straight from the cart; 1,894 of these never reached the next page. Why is unknown.
+- Automated visits made payment look worse than it is: 38% of checkouts stopped there with them, 22% without.
 
 **Money at stake**
 
-The gain is small. Improving any one step by 5% would have brought about $3,633 to $5,713 more in 61 days, when sales were $245,086. The 5% is an assumption, and the amounts cannot be added. If the test works as planned, it is worth $206 to $611 a week, so it must be cheap to build.
+If the test works as planned, it brings $206 to $611 more sales a week, or $2,684 to $7,938 in three months. The low figure uses traffic after Christmas, the high one the average of the full period. Sales were $245,086 in 61 days, so the gain is small.
 
 **Risks**
 
-- More people on the next page does not prove more sales. The test can rule out only a large fall: 3.5 percentage points or more in the share of users who buy, now about 30%. A smaller fall could go unseen and cost more than the gain, so 1 in 5 users should keep the old page for another quarter.
-- After Christmas traffic is lower, so the test needs 12 weeks plus one of waiting.
-- Fewer people may create an account.
-- Some values are hidden or changed. The data cannot show which advertising channel, country or device works best.
+- More people on the next page does not prove more sales. The test can rule out only a large fall: 3.5 percentage points or more in the share of buyers, now about 30% of the people who reach the sign-in page. A smaller fall could go unseen and cost more than the gain, so 1 in 5 users should keep the old page for another quarter.
+- After Christmas traffic is lower, so the test needs 12 weeks, plus one for late purchases.
+- The data cannot show which advertising channel, country or device works best.
 
 **Decision needed**
 
 1. Check the live site and get a cost estimate.
-2. Set a cost limit for a gain of this size.
-3. Accept or reject the 3.5-point safety limit. If it is too wide, do not run this test.
+2. Set a cost limit. We suggest three months of gain.
+3. Accept or reject the 3.5-point safety limit.

@@ -13,7 +13,7 @@ const usd = (v, d = 0) => isFinite(v) ? "$" + v.toLocaleString("en-US", { minimu
 const toDate = d => new Date(Date.UTC(+String(d).slice(0, 4), +String(d).slice(4, 6) - 1, +String(d).slice(6)));
 const show = (d, year) => toDate(d).toLocaleDateString("en-GB", { day: "numeric", month: year ? "long" : "short", ...(year && { year: "numeric" }), timeZone: "UTC" });
 const COLUMNS = ["sessions", "product_view", "cart", "checkout", "payment", "purchase", "buying_sessions", "orders", "revenue"];
-const STEPS = [["product_view", "Opened a product page"], ["cart", "Reached the cart"], ["checkout", "Began checkout"], ["payment", "Entered payment"], ["purchase", "Bought"]];
+const STEPS = [["product_view", "Product view recorded"], ["cart", "Reached the cart"], ["checkout", "Began checkout"], ["payment", "Entered payment"], ["purchase", "Bought"]];
 const COLOUR = { all: "var(--all)", new: "var(--new)", returning: "var(--returning)" };
 const NAME = { all: "All visitors", new: "New visitors", returning: "Returning visitors" };
 
@@ -104,8 +104,9 @@ function tiles(t) {
   }));
 }
 function funnel(t, who) {
-  $("funnel-title").textContent = `${pct(t.cart / t.product_view, 0)} of product page visits reach the cart, ${pct(t.purchase / t.product_view, 0)} end with a purchase`;
-  const row = 52, { width, add } = svg($("funnel"), STEPS.length * row + 4, "Funnel from product page to purchase"), narrow = width < 560;
+  $("funnel-title").textContent = `${pct(t.cart / t.product_view, 0)} of visits with a product view reach the cart, ${pct(t.purchase / t.product_view, 0)} end with a purchase`;
+  $("funnel-note").textContent = `In total ${int(t.buying_sessions)} visits ended with a purchase; ${int(t.purchase)} of them followed this exact path. The others added products from a list or have no recorded product view.`;
+  const row = 52, { width, add } = svg($("funnel"), STEPS.length * row + 4, "Funnel from product view to purchase"), narrow = width < 560;
   const left = narrow ? 0 : 190, room = width - left - 64, max = t.product_view || 1;
   STEPS.forEach(([key, label], i) => {
     const y = i * row + 4, w = Math.max(room * t[key] / max, 1), before = i ? t[STEPS[i - 1][0]] : null;
@@ -137,6 +138,8 @@ function rate(s) {
   const groups = s.who === "all" ? ["all", "new", "returning"] : [s.who];
   const series = groups.map(g => ({ g, w: weeks(s.days.filter(r => g === "all" || r.visitor === g)) })), w = series[0].w;
   const top = Math.max(...series.flatMap(k => k.w.map(r => r.buying_sessions / r.sessions || 0)));
+  const lowest = w.filter(r => r.sessions).reduce((a, b) => b.buying_sessions / b.sessions < a.buying_sessions / a.sessions ? b : a);
+  $("rate-title").textContent = w.length > 1 ? `The share of visits that buy was lowest from ${show(lowest.first)} to ${show(lowest.last)}` : "Visits that buy, by week";
   $("rate-note").textContent = "Visits with a purchase as a share of all visits. The first and last week can be shorter.";
   legend($("rate-legend"), groups.map(g => [NAME[g], COLOUR[g]]));
   const f = frame($("rate"), "Buying rate by week", top, 260, v => pct(v, top < 0.02 ? 1 : 0), w.length);
@@ -152,6 +155,8 @@ function rate(s) {
 }
 function revenue(rows, who) {
   const w = weeks(rows), top = Math.max(...w.map(r => r.revenue / r.days));
+  const best = w.reduce((a, b) => b.revenue / b.days > a.revenue / a.days ? b : a);
+  $("revenue-title").textContent = w.length > 1 ? `Revenue per day was highest from ${show(best.first)} to ${show(best.last)}` : "Revenue per day";
   const f = frame($("revenue"), "Revenue per day by week", top, 260, v => usd(v), w.length), bar = Math.min(24, f.slot - 4);
   w.forEach((r, i) => {
     const v = r.revenue / r.days, h = f.bottom - f.y(v);
@@ -169,7 +174,7 @@ function filtered() {
 
 // ---- fixed parts ----
 function automated() {
-  const [raw, clean] = data.rule_effect, pairs = [["view_to_cart", "Product page to cart"], ["cart_to_checkout", "Cart to checkout"], ["checkout_to_payment", "Checkout to payment"], ["payment_to_purchase", "Payment to purchase"]];
+  const [raw, clean] = data.rule_effect, pairs = [["view_to_cart", "Product view to cart"], ["cart_to_checkout", "Cart to checkout"], ["checkout_to_payment", "Checkout to payment"], ["payment_to_purchase", "Payment to purchase"]];
   legend($("auto-legend"), [["All traffic", "var(--raw)"], ["Without automated traffic", "var(--all)"]]);
   const row = 66, { width, add } = svg($("auto"), pairs.length * row, "Step rates with and without automated traffic"), narrow = width < 560, left = narrow ? 0 : 170, room = width - left - 60;
   pairs.forEach(([key, label], i) => {
@@ -183,8 +188,8 @@ function automated() {
     });
   });
   const cost = data.rule_cost.map(r => r.normal_first_sessions), n = data.scripted_totals[0].users;
-  $("auto-text").textContent = `One script opened the page of the same cap again and again. Its ${int(n)} users are left out. The rule probably also removes ${int(Math.min(...cost))} to ${int(Math.max(...cost))} normal visitors. ` +
-    `Revenue from 1 November to 25 January is ${usd(raw.revenue_86_days)} with this traffic and ${usd(clean.revenue_86_days)} without it.`;
+  $("auto-text").textContent = `One script opened the page of the same cap again and again. Every user whose first visit opened that page up to 15 December is left out, ${int(n)} in total. This probably also removes ${int(Math.min(...cost))} to ${int(Math.max(...cost))} normal visitors. ` +
+    `Revenue in the 61 days is ${usd(raw.revenue_61_days)} with this traffic and ${usd(clean.revenue_61_days)} without it.`;
   table($("auto-table"), ["Step", "All traffic", "Without automated traffic"], pairs.map(([k, l]) => [l, pct(raw[k]), pct(clean[k])]));
 }
 function cohorts() {
@@ -216,15 +221,18 @@ function channels() {
 function texts() {
   const paid = data.label_channel_click_id.find(r => r.value === "Paid search"), zh = c => data.label_country_language.find(r => r.country === c).zh;
   list($("label-evidence"), [
-    `First visits that came from a Google ad click are labelled paid search as often as others: ${pct(paid.share_with_click_id, 2)} against ${pct(paid.share_without_click_id, 2)}.`,
+    `Visits that came from a click on a Google ad should be labelled paid search. Only ${pct(paid.share_with_click_id, 2)} are, the same as for visits without an ad click (${pct(paid.share_without_click_id, 2)}).`,
     `Browsers labelled China use Chinese about as often as browsers labelled Germany: ${pct(zh("China"))} against ${pct(zh("Germany"))}.`,
     "The automated visits have the same mix of channels, countries and devices as everyone else. One script should not."]);
   const [a, b] = data.test_design, s = data["58_signin_context"].filter(r => r.page_before === "basket"), all = s.reduce((t, r) => t + r.sessions, 0), on = s.reduce((t, r) => t + r.info_later, 0);
   list($("plan"), [
-    `In ${int(all)} visits people came to the sign-in page straight from the cart. In ${int(all - on)} of them they never reached the next page.`,
-    `The test compares ${int(a.per_group)} users in each group. It takes ${a.weeks} weeks with traffic as after Christmas and ${b.weeks_for_planned_sample} weeks with the average of the full period, plus one week of waiting.`,
-    `It can show a rise from ${pct(a.baseline)} to ${pct(a.target_rate)} in the share of users who reach the next page. Smaller changes would stay unclear.`,
-    `The money is small: about ${usd(a.extra_revenue_per_week)} to ${usd(b.extra_revenue_per_week)} a week if the test succeeds.`]);
+    `In ${int(all)} visits people came to the sign-in page straight from the cart. In ${int(all - on)} of them they never reached the next page, where they enter name and address. We do not know why.`,
+    `These are more visits than "Began checkout" in the chart above, because the chart counts only visits with a recorded product view. Without that condition, ${int(data.opportunity.find(r => r.leak === "cart to checkout").sessions_going_on)} visits went from cart to checkout.`,
+    `The money is small: about ${usd(a.extra_revenue_per_week)} (traffic as after Christmas) to ${usd(b.extra_revenue_per_week)} (average of the full period) more sales a week if the test succeeds. In three months that is ${usd(13 * a.extra_revenue_per_week)} to ${usd(13 * b.extra_revenue_per_week)}, before costs.`,
+    `The test compares two groups of ${int(a.per_group)} users. It takes ${a.weeks} weeks with traffic as after Christmas and ${b.weeks_for_planned_sample} weeks with the average of the full period, plus one week to wait for late purchases.`,
+    `It can show a rise from ${pct(a.baseline)} to ${pct(a.target_rate)} of users who reach the next page (users, not visits, with traffic as after Christmas). Smaller changes would stay unclear.`]);
+  const v = data["62_product_view_recording"].filter(r => r.view_recorded === "False"), dino = v.find(r => r.dino_page === "True").sessions, w = data["62_product_view_recording"], count = k => w.reduce((t, r) => t + r[k], 0);
+  $("missing-views").textContent = `All 61 days: another ${int(v.reduce((t, r) => t + r.sessions, 0))} visits opened a product page, but the view was not recorded. ${int(dino)} of them opened the page of one T-shirt, almost always nothing else. Counting all of them, ${pct(count("cart") / count("sessions"))} reach the cart.`;
 }
 
 const fixed = () => { automated(); cohorts(); channels(); };

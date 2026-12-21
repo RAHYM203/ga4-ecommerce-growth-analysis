@@ -31,9 +31,11 @@ def measure(name, s, letters=MAIN):
 
 def main():
     s = sessions_with_context(FUNNEL_WINDOW)
+    dino = opened_dino_page(s)
     full = sessions_with_context(REVENUE_WINDOW)
     day = s.sort_values(["user_key", "start_ts"]).groupby(["user_key", "day"]).agg(steps=("steps", "".join), visitor=("visitor", "first"), bought=("bought", "any")).reset_index()
-    rows = [measure("main", s), measure("scripted users kept", sessions_with_context(FUNNEL_WINDOW, True)), measure("product page address opened", s, ["[VW]"] + MAIN[1:]), measure("any product or list view", s, ["[VLW]"] + MAIN[1:]),
+    rows = [measure("main", s), measure("scripted users kept", sessions_with_context(FUNNEL_WINDOW, True)), measure("product page address opened", s, ["[VW]"] + MAIN[1:]), measure("product page address, without the Dino Game Tee page", s[~dino], ["[VW]"] + MAIN[1:]),
+            measure("recorded view, without the Dino Game Tee page", s[~dino]), measure("any product or list view", s, ["[VLW]"] + MAIN[1:]),
             measure("add_to_cart only", s, ["V", "A", "K", "P", "O"]), measure("one session per user and day", day), measure("basket page only, from 1 November", full, ["V", "B", "K", "P", "O"]),
             measure("without 26 to 30 November", s[s.day > "20201130"]), measure("without unattributable users", s[s.channel != "Unattributable"]), measure("without click ID sessions", s[~s.has_gclid])]
     frame = pd.DataFrame(rows)

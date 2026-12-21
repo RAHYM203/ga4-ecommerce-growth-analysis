@@ -10,7 +10,7 @@ from pathlib import Path
 from google.cloud import bigquery
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-TABLES = {"sessions": ["user_key", "session_id"], "orders": ["order_id"], "users": ["user_key"], "session_products": ["user_key", "session_id", "product"]}
+TABLES = {"sessions": ["user_key", "session_id"], "orders": ["order_id"], "users": ["user_key"], "session_products": ["user_key", "session_id", "product"], "product_pages": ["user_key", "session_id", "path"]}
 
 
 def export(name):

@@ -6,7 +6,7 @@ This is an audit of Google's obfuscated GA4 sample from the Google Merchandise S
 In this data `user_pseudo_id` is a browser or device, not a person. "User" below always means that.
 
 **Short answer:** good enough for orders and revenue from 1 November to 25 January, and for cart analysis from
-26 November to 25 January if the basket page is used as a cart signal (problem 9). One automated script must be removed first (problem 10).
+26 November to 25 January if the basket page is used as a cart signal (problem 9). One automated script must be removed first (problem 10), and product views are recorded for only about half of the product page visits (problem 12).
 Channel, device and country values behave as if assigned independently of behaviour, so they cannot be compared (problem 11). Profit, return on ad spend and seasonality cannot be answered.
 
 ## Headline totals
@@ -48,10 +48,11 @@ Channel, device and country values behave as if assigned independently of behavi
 
 ### 4. Some orders are recorded more than once
 - **What:** 324 purchase events repeat an earlier full order ID, 295 of them within one minute. A repeated ID always has the same user, day and revenue.
+- **Similar orders with another ID:** 251 orders up to 25 January (5.2%, $9,860 or 2.9% of revenue, 92 users) have the same user and amount as an order at most 30 minutes earlier. They may be real split orders, so they are kept. Without them there would be 4,617 orders and an average of $71.06.
 - **Affected:** $22,020, or 6.1% of raw revenue.
 - **Treatment:** keep the first record of each full ID.
 - **Could it change a conclusion?** It changes totals, and any small segment that happens to hold several repeats.
-- **Source:** [12](../sql/12_purchase_ids.sql), [17](../sql/17_purchase_repeats_and_blanks.sql).
+- **Source:** [12](../sql/12_purchase_ids.sql), [17](../sql/17_purchase_repeats_and_blanks.sql), [64](../sql/64_similar_orders.sql).
 
 ### 5. The session source is missing or unusable for most sessions
 - **What:** `event_params` holds a source for some sessions. Every session falls into one class:
@@ -66,7 +67,7 @@ Channel, device and country values behave as if assigned independently of behavi
 | Nothing | 56,750 | 15.76% | 1 |
 
 - **Affected:** 26.47% of sessions have no source value, but only 1 of the 4,848 purchase sessions is among them. Conversion rates by session source would therefore probably be too high for the named channels.
-- **Paid search is under-labelled:** 59,680 sessions carry a Google click ID key (`gclid`, value removed), but only 8,011 are labelled `cpc`, and 15,762 of the click ID sessions are labelled google / organic. A click ID normally means a Google ad click. The removed values make this impossible to confirm.
+- **Paid search is under-labelled:** 59,680 sessions carry a Google click ID key (`gclid`, value removed), but only 182 of these are labelled `cpc`, and 15,762 are labelled google / organic. In all, 8,011 sessions are labelled `cpc`, so 7,829 of them have no click ID key. A click ID normally means a Google ad click. The removed values make this impossible to confirm.
 - **Treatment:** no conversion rate or revenue ranking by session source without showing the missing share. Do not present google / organic as free traffic.
 - **Could it change a conclusion?** Yes, any conclusion about channels.
 - **Source:** [15](../sql/15_session_source.sql), [23](../sql/23_session_source_classes.sql). No external `page_referrer` value survives ([15](../sql/15_session_source.sql)).
@@ -112,6 +113,15 @@ Channel, device and country values behave as if assigned independently of behavi
 - **Treatment:** report these breakdowns only to show that they carry no signal.
 - **Could it change a conclusion?** Yes. Equal results for mobile and desktop say nothing about the real store.
 - **Source:** [52](../sql/52_label_checks.sql), [53](../sql/53_language_and_system.sql), [label_checks.py](../src/label_checks.py). Google does not say how it obfuscated these fields, so the cause is not known. The evidence is weakest for device: it rests only on the script. Counts are in [findings.md](findings.md), finding 5.
+
+### 12. Many product page visits have no recorded view
+- **What:** from 26 November to 25 January, 49,976 sessions opened a product page address, but only 27,580 have a `view_item` event for a product page. 22,396 have none.
+- **One page stands out:** 15,776 of the 22,396 are on the Google Dino Game Tee page. 15,583 of these sessions landed on a product page and 15,259 opened nothing else. They average about 1 engagement event, against 14 in sessions with a recorded view. This looks like one link, a campaign or automated visits. The data cannot tell which.
+- **The other 6,620** are spread over many products, mostly apparel. 14.6% of them reach the cart, against 27.5% of sessions with a recorded view and without this page.
+- **Affected:** the first step of the funnel and every product view count.
+- **Treatment:** the main funnel says "recorded product view" and the findings show the other counts next to it. Product comparisons count opened addresses and leave the Dino Game Tee out.
+- **Could it change a conclusion?** It changes the size: 16.8% to 27.0% of these sessions reach the cart. It does not change the conclusion that most never do.
+- **Source:** [46](../sql/46_table_product_pages.sql), [62](../sql/62_product_view_recording.sql), [robustness.py](../src/robustness.py). Why the event is missing is not known.
 
 ## Purchases without ID and revenue
 
@@ -200,7 +210,7 @@ Source: [12](../sql/12_purchase_ids.sql).
 - How new and returning browsers differ within the period.
 
 **Can answer only with a warning**
-- How product page views lead to purchases: only after separating list views from product pages.
+- How product page views lead to purchases: only after separating list views from product pages, and only for recorded views (problem 12).
 
 **Cannot answer**
 - Profit, margin or return on ad spend: there are no costs.

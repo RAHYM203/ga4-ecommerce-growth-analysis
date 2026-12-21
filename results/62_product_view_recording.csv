@@ -1,0 +1,5 @@
+view_recorded,dino_page,sessions,users,landed_on_product_page,opened_nothing_else,new_sessions,with_click_id,average_engagement_events,cart,buying_sessions
+False,False,6620,6156,3092,2455,4836,1983,7.01,965,263
+False,True,15776,15395,15583,15259,15224,4,0.97,107,7
+True,False,25944,21589,10114,6566,16915,1401,14.36,7128,1984
+True,True,1636,1601,1291,1098,1368,18,11.68,218,90

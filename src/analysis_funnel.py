@@ -72,8 +72,9 @@ def standardised_device(s):
 
 
 def time_decomposition(s):
-    """Change in buying-session rate after 24 December, split into rate and traffic-mix parts (Kitagawa)."""
-    strata = s.device + "|" + s.channel + "|" + s.visitor
+    """Change in buying-session rate after 24 December, split into rate and visitor-mix parts (Kitagawa)."""
+    # Only labels that carry information: how often this browser came before, and whether it came from an ad click.
+    strata = pd.cut(s.session_number, [0, 1, 2, 5, np.inf], labels=["1", "2", "3-5", "6+"]).astype(str) + "|" + s.has_gclid.astype(str)
     late = (s.day > "20201224").to_numpy()
     names, columns = sorted(strata.unique()), {}
     for g in names:
@@ -92,7 +93,7 @@ def time_decomposition(s):
         return x[0].sum(axis=0) / n[0].sum(axis=0), x[1].sum(axis=0) / n[1].sum(axis=0), rates + mix, rates, mix
 
     out = [{"part": k, "value": v, "low": interval(d)[0], "high": interval(d)[1]} for k, v, d in
-           zip(("rate 26 Nov to 24 Dec", "rate 25 Dec to 25 Jan", "change", "from rates inside segments", "from traffic mix"), calc(total), calc(draws))]
+           zip(("rate 26 Nov to 24 Dec", "rate 25 Dec to 25 Jan", "change", "from rates inside groups", "from traffic mix"), calc(total), calc(draws))]
     save(pd.DataFrame(out), "time_decomposition")
 
 

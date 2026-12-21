@@ -39,8 +39,8 @@ def finish(fig, name, note):
 
 def funnel():
     r = csv("funnel_rates").query("dimension == 'all'").set_index(["from_step", "to_step"])
-    steps = [("sessions", "view", "Opened a product page"), ("view", "cart", "Reached the cart"), ("cart", "checkout", "Began checkout"), ("checkout", "payment", "Entered payment"), ("payment", "purchase", "Bought")]
-    fig, ax = figure("Three in four product page visits never reach the cart", "Visits that reached each step in order, 26 November 2020 to 25 January 2021")
+    steps = [("sessions", "view", "Product view recorded"), ("view", "cart", "Reached the cart"), ("cart", "checkout", "Began checkout"), ("checkout", "payment", "Entered payment"), ("payment", "purchase", "Bought")]
+    fig, ax = figure("Three in four visits with a product view never reach the cart", "Visits that reached each step in order, 26 November 2020 to 25 January 2021")
     values = [r.loc[(a, b), "to_sessions"] for a, b, _ in steps]
     labels = [label if i == 0 else f"{label}\n{r.loc[(a, b), 'rate']:.1%} of the step before" for i, (a, b, label) in enumerate(steps)]
     bars = ax.barh(labels, values, height=0.5, color=ALL)
@@ -56,7 +56,7 @@ def funnel():
 
 def grouped(name, title, subtitle, groups, note):
     """groups: list of (label, colour, four step rates)"""
-    names = ["Product page\nto cart", "Cart\nto checkout", "Checkout\nto payment", "Payment\nto purchase"]
+    names = ["Product view\nto cart", "Cart\nto checkout", "Checkout\nto payment", "Payment\nto purchase"]
     fig, ax = figure(title, subtitle, legend=True)
     for k, (label, colour, values) in enumerate(groups):
         x = [i + (k - 0.5) * 0.34 for i in range(4)]
@@ -78,7 +78,7 @@ STEP_PAIRS = [("view", "cart"), ("cart", "checkout"), ("checkout", "payment"), (
 def automated():
     e = csv("rule_effect")
     rates = [[e[f"{a}_to_{b}"][i] for a, b in STEP_PAIRS] for i in (0, 1)]
-    grouped("automated_traffic", "Automated visits made payment look like the big problem", "Share of visits that go on to the next step, 26 November 2020 to 25 January 2021",
+    grouped("automated_traffic", "Automated visits exaggerated the payment problem", "Share of visits that go on to the next step, 26 November 2020 to 25 January 2021",
             [("All traffic", RAW, rates[0]), ("Without automated traffic", ALL, rates[1])], "One script opened the same cap page about 53 times a day.")
 
 
@@ -113,7 +113,7 @@ def buying_rate():
 
 def channels():
     c = csv("channels").query("rule == 'channel' and channel != 'Unattributable'").sort_values("users", ascending=False)
-    fig, ax = figure("Channel labels show no usable difference between channels", "Users with an order as a share of all users, with 95% intervals, 1 November 2020 to 25 January 2021", 4.2)
+    fig, ax = figure("Channel labels cannot be trusted, so do not compare channels", "Users with an order as a share of all users, with 95% intervals, 1 November 2020 to 25 January 2021", 4.2)
     ax.errorbar(c.conversion, c.channel, xerr=[c.conversion - c.conversion_low, c.conversion_high - c.conversion], fmt="o", color=ALL, ms=9, lw=2, capsize=0)
     for x, y in zip(c.conversion, range(len(c))):
         ax.annotate(f"{x:.2%}", (x, y), xytext=(0, 11), textcoords="offset points", ha="center")

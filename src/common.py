@@ -45,11 +45,22 @@ def sessions_with_context(window, keep_scripted=False):
     if not keep_scripted:
         s = clean(s)
     s = s.merge(load("users")[["user_key", "channel", "channel_alt"]], on="user_key")
-    o = load("orders").groupby(KEY).agg(orders=("order_id", "size"), revenue=("revenue", "sum")).reset_index()
+    o = load("orders")
+    o = o[o.day <= window[1]].groupby(KEY).agg(orders=("order_id", "size"), revenue=("revenue", "sum")).reset_index()
     s = s.merge(o, on=KEY, how="left").fillna({"orders": 0, "revenue": 0.0})
     s["visitor"] = np.where(s.session_number == 1, "new", "returning")
     s["bought"] = s.steps.str.contains("O")
     return s.astype({"orders": float, "revenue": float})
+
+
+DINO_PATH = "/Google+Dino+Game+Tee"
+
+
+def opened_dino_page(s):
+    """True for sessions that opened the page of the Google Dino Game Tee, where most product views are not recorded (docs/data_quality.md)."""
+    p = load("product_pages")
+    keys = pd.MultiIndex.from_frame(p[p.path.str.endswith(DINO_PATH) & (p.page_views > 0)][KEY])
+    return pd.MultiIndex.from_frame(s[KEY]).isin(keys)
 
 
 def add_funnel(s, letters=MAIN, prefix=""):

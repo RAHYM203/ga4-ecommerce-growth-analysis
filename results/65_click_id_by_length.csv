@@ -1,0 +1,9 @@
+events_in_session,has_gclid,sessions,buying_sessions
+1 to 10,False,147724,0
+1 to 10,True,47930,0
+11 to 30,False,33148,80
+11 to 30,True,2983,2
+31 to 100,False,12225,1738
+31 to 100,True,672,116
+more than 100,False,2670,1353
+more than 100,True,144,70

@@ -27,4 +27,6 @@ Each choice, with the reason. Evidence is in [data_quality.md](data_quality.md).
 | 2026-12-21 | The test is planned per user (browser), not per session | A browser must always see the same version, so it is the unit that is randomised |
 | 2026-12-21 | Test eligibility at the sign-in page means opening it straight from the basket | Most views of this page come from the menu or other pages, not from checkout ([58](../sql/58_signin_context.sql)) |
 | 2026-12-21 | Test traffic: 25 December to 18 January as cautious case, 26 November to 18 January as optimistic case | Next quarter follows the holidays; 18 January leaves 7 days of follow-up before revenue goes missing |
-| 2026-12-21 | Five narrow tables in the `ga4_growth` dataset | Later queries become almost free; sandbox tables expire after 60 days and can be rebuilt from SQL files 40 to 45 |
+| 2026-12-21 | The first funnel step is a recorded product view; opened addresses are shown next to it | Many address visits are landings on one page. The choice changes the rate but not the conclusion ([62](../sql/62_product_view_recording.sql)) |
+| 2026-12-21 | The purchase safety rule is one-sided with a limit of 3.5 points | The first rule stopped a harmless change in 43% of simulated tests ([test_plan.py](../src/test_plan.py)) |
+| 2026-12-21 | Six narrow tables in the `ga4_growth` dataset | Later queries become almost free; sandbox tables expire after 60 days and can be rebuilt from SQL files 40 to 46 |

@@ -13,12 +13,12 @@ Funnel and products: 26 November 2020 to 25 January 2021 (61 days). The reasons 
 | New session | `ga_session_number` = 1 | Session | Same caveat as new user |
 | Order | Distinct full `transaction_id` parameter, first record | Order | 450 purchases without an ID are left out |
 | Buying session | Has a `purchase` event | Session | Includes purchases without ID and revenue |
-| Revenue | Sum of `purchase_revenue_in_usd` over orders | Order | Before refunds, without tax, whole dollars |
+| Revenue | Sum of `purchase_revenue_in_usd` over orders | Order | Before refunds, without tax, whole dollars. Funnel figures date an order by the start of its session |
 | Average order value | Revenue / orders | Order | Large orders move small groups |
 | Session conversion rate | Buying sessions / sessions | Session | Sessions of one user are related, so intervals are clustered by user |
 | User conversion rate | Users with an order / users | User | Users who arrive late have less time to buy |
 | Revenue per user | Revenue / users | User | Very skewed, so intervals are bootstrapped |
-| Product page view | `view_item` event without items | Event | List views are excluded |
+| Product view (recorded) | `view_item` event without items | Event | List views are excluded. About half of the product page visits have no such event ([data_quality.md](data_quality.md), problem 12) |
 | Cart | `add_to_cart` event or basket page view | Session | A basket page view can be an empty basket |
 | Funnel step rate | Sessions reaching this step in order / sessions reaching the previous step | Session | Tied events count as in order |
 | Channel | See below | User | A large part is hidden, and values behave as if assigned independently of ad clicks |
@@ -59,7 +59,7 @@ straight from a list, so they never open a product page. Source: [50](../sql/50_
 
 ## Tables
 
-Built once in the BigQuery sandbox, from SQL files [41](../sql/41_table_sessions.sql) to [44](../sql/44_table_session_products.sql).
+Built once in the BigQuery sandbox, from SQL files [41](../sql/41_table_sessions.sql) to [46](../sql/46_table_product_pages.sql).
 
 | Table | One row per | Rows |
 |---|---|---|
@@ -67,6 +67,7 @@ Built once in the BigQuery sandbox, from SQL files [41](../sql/41_table_sessions
 | orders | Order | 4,918 |
 | users | User | 270,154 |
 | session_products | Session and product | 162,655 |
+| product_pages | Session and product page address | 177,212 |
 
 Table shop_events has one row per page view, product view, cart or purchase event ([45](../sql/45_table_shop_events.sql)). It serves only the test plan.
 

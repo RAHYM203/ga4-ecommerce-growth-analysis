@@ -19,9 +19,16 @@ A user is a browser or device, not a person. Money is for the observed days only
 
 The gain is small in money. A successful test is worth about $206 a week with traffic as after Christmas and $611 with the average of the full period. Choose a version that is cheap to build.
 
+**Order of decisions**
+
+1. **Look at the live site.** The data suggests that people may already be able to continue without an account (see below). If so, test it as the main button, or stop.
+2. **Get a cost estimate.** A successful test is worth $2,684 to $7,938 of revenue in three months (13 weeks), before costs. If building and running it costs more than that, stop.
+3. **Accept or reject the safety limit** of 3.5 points for purchases. If it is too wide, stop.
+4. **Only then run the test.** Stopping at step 1, 2 or 3 is a realistic and useful result.
+
 ## Three candidates
 
-All figures are per user, 26 November to 18 January (54 days). Success and purchases count for 7 days after the first visit to the page.
+"Product page" counts recorded product views only. All figures are per user, 26 November to 18 January (54 days). Success and purchases count for 7 days after the first visit to the page.
 
 | | Sign-in page | Information form | Product page |
 |---|---|---|---|
@@ -55,11 +62,13 @@ If 1 in 10 leavers stay, both are worth the same. This is a close call, not a pr
 
 **What this data cannot show**
 
-- Whether guest checkout already exists. 1,697 sessions reached the form without opening the sign-in page first. They may have been signed in already, or used another way.
+- Whether guest checkout already exists. There are signs that it does:
+  - 567 of the 2,980 first-ever sessions that came to the sign-in page from the basket went straight on to the form. Only 2 of the 567 saw a `registersuccess` page, and 323 bought. A first-ever session has no earlier sign-in in this browser. But it can belong to a person who already had an account.
+  - 1,697 sessions reached the form without opening the sign-in page first.
 - Why people leave: no error messages, no failed sign-ins, no form fields.
 - What the `registersuccess` page means. It follows the sign-in page in 1,972 of the 5,877 sessions. It may be a new account or a normal sign-in.
 
-**First step, before building anything:** open the real checkout and look. If guest checkout already exists, the test becomes "guest checkout as the main button". If it does not, estimate the cost of building it first.
+**First step, before building anything:** open the real checkout and look. If guest checkout already exists, which we think is likely, the test becomes "guest checkout as the main button". That is cheaper, but the effect will probably be smaller too. If it does not exist, estimate the cost of building it first.
 
 ## Hypothesis
 
@@ -199,5 +208,5 @@ Before the start, run both groups with the same page for one week. Group sizes a
 
 ## Sources
 
-[59](../sql/59_test_candidates.sql) users, successes and purchases per candidate; [58](../sql/58_signin_context.sql) pages before and after sign-in;
+[59](../sql/59_test_candidates.sql) users, successes and purchases per candidate; [58](../sql/58_signin_context.sql) pages before and after sign-in; [63](../sql/63_signin_to_form_by_visitor.sql) the direct way to the form;
 [56](../sql/56_checkout_pages.sql) checkout pages; [test_plan.py](../src/test_plan.py) sample sizes, detectable effects and simulation. Results are in `results/test_*.csv`.
