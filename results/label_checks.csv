@@ -4,3 +4,6 @@ country: scripted against other first sessions,127120,12.34064741,12,0.4187241,0
 channel: scripted against other first sessions,127120,1.69175337,4,0.79221509,0.00364806
 "country against browser language, users",265972,119.04712871,99,0.08300427,0.00705213
 "channel against click ID key, first sessions",258860,5.80644625,4,0.2140768,0.00473612
+"channel against first_visit event, users",251231,2968.38717723,4,0.0,0.10869853
+"device against first_visit event, users",251231,0.28349762,2,0.86783922,0.00106228
+"country against first_visit event, users",241167,34.10597768,45,0.88197425,0.01189204

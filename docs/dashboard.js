@@ -138,9 +138,9 @@ function rate(s) {
   const groups = s.who === "all" ? ["all", "new", "returning"] : [s.who];
   const series = groups.map(g => ({ g, w: weeks(s.days.filter(r => g === "all" || r.visitor === g)) })), w = series[0].w;
   const top = Math.max(...series.flatMap(k => k.w.map(r => r.buying_sessions / r.sessions || 0)));
-  const lowest = w.filter(r => r.sessions).reduce((a, b) => b.buying_sessions / b.sessions < a.buying_sessions / a.sessions ? b : a);
-  $("rate-title").textContent = w.length > 1 ? `The share of visits that buy was lowest from ${show(lowest.first)} to ${show(lowest.last)}` : "Visits that buy, by week";
-  $("rate-note").textContent = "Visits with a purchase as a share of all visits. The first and last week can be shorter.";
+  const whole = w.filter(r => r.days === 7 && r.sessions), lowest = (whole.length ? whole : w).reduce((a, b) => b.buying_sessions / b.sessions < a.buying_sessions / a.sessions ? b : a);
+  $("rate-title").textContent = whole.length > 1 ? `The share of visits that buy was lowest from ${show(lowest.first)} to ${show(lowest.last)}` : "Visits that buy, by week";
+  $("rate-note").textContent = "Visits with a purchase as a share of all visits. The first and last week can be shorter; the title compares full weeks only.";
   legend($("rate-legend"), groups.map(g => [NAME[g], COLOUR[g]]));
   const f = frame($("rate"), "Buying rate by week", top, 260, v => pct(v, top < 0.02 ? 1 : 0), w.length);
   for (const { g, w } of series) {
@@ -155,8 +155,8 @@ function rate(s) {
 }
 function revenue(rows, who) {
   const w = weeks(rows), top = Math.max(...w.map(r => r.revenue / r.days));
-  const best = w.reduce((a, b) => b.revenue / b.days > a.revenue / a.days ? b : a);
-  $("revenue-title").textContent = w.length > 1 ? `Revenue per day was highest from ${show(best.first)} to ${show(best.last)}` : "Revenue per day";
+  const whole = w.filter(r => r.days === 7), best = (whole.length ? whole : w).reduce((a, b) => b.revenue / b.days > a.revenue / a.days ? b : a);
+  $("revenue-title").textContent = whole.length > 1 ? `Revenue per day was highest from ${show(best.first)} to ${show(best.last)}` : "Revenue per day";
   const f = frame($("revenue"), "Revenue per day by week", top, 260, v => usd(v), w.length), bar = Math.min(24, f.slot - 4);
   w.forEach((r, i) => {
     const v = r.revenue / r.days, h = f.bottom - f.y(v);
@@ -169,6 +169,10 @@ function revenue(rows, who) {
 function filtered() {
   const s = selection(), t = sum(s.rows);
   $("selection").textContent = `${show(s.from, true)} to ${show(s.to, true)}, ${NAME[s.who].toLowerCase()}, automated traffic ${$("scripted").checked ? "included" : "left out"}.`;
+  $("missing-views").hidden = s.from !== 20201126 || s.to !== 20210125 || s.who !== "all" || $("scripted").checked;
+  const typed = ["from", "to"].map(k => +$(k).value.replace(/-/g, "")), changed = $("period").value === "custom" && (typed[0] !== s.from || typed[1] !== s.to);
+  $("date-note").hidden = !changed;
+  $("date-note").textContent = "Your dates were changed: the data covers 26 November to 25 January, and the earlier date comes first.";
   tiles(t); funnel(t, s.who); rate(s); revenue(s.rows, s.who);
 }
 
@@ -188,7 +192,7 @@ function automated() {
     });
   });
   const cost = data.rule_cost.map(r => r.normal_first_sessions), n = data.scripted_totals[0].users;
-  $("auto-text").textContent = `One script opened the page of the same cap again and again. Every user whose first visit opened that page up to 15 December is left out, ${int(n)} in total. This probably also removes ${int(Math.min(...cost))} to ${int(Math.max(...cost))} normal visitors. ` +
+  $("auto-text").textContent = `One automated program opened the page of the same cap again and again. Every user whose first visit opened that page up to 15 December is left out, ${int(n)} in total. This probably also removes ${int(Math.min(...cost))} to ${int(Math.max(...cost))} normal visitors: three ways to estimate it give different numbers. ` +
     `Revenue in the 61 days is ${usd(raw.revenue_61_days)} with this traffic and ${usd(clean.revenue_61_days)} without it.`;
   table($("auto-table"), ["Step", "All traffic", "Without automated traffic"], pairs.map(([k, l]) => [l, pct(raw[k]), pct(clean[k])]));
 }
@@ -205,7 +209,7 @@ function cohorts() {
   }));
 }
 function channels() {
-  const c = data.channels.filter(r => r.rule === "channel" && r.channel !== "Unattributable").sort((a, b) => b.users - a.users), row = 46;
+  const c = data.channels.filter(r => r.rule === "channel").map(r => ({ ...r, channel: r.channel === "Unattributable" ? "Hidden source" : r.channel })).sort((a, b) => b.users - a.users), row = 46;
   const { width, add } = svg($("channels"), c.length * row + 28, "Conversion by channel label with intervals"), left = 112, room = width - left - 20, x = v => left + room * v / 0.02, end = c.length * row;
   for (const v of [0, 0.005, 0.01, 0.015, 0.02]) { add("line", { x1: x(v), x2: x(v), y1: 0, y2: end, stroke: v ? "var(--grid)" : "var(--axis)" }); add("text", { x: x(v), y: end + 20, "text-anchor": "middle" }, pct(v)); }
   c.forEach((r, i) => {
@@ -223,16 +227,24 @@ function texts() {
   list($("label-evidence"), [
     `Visits that came from a click on a Google ad should be labelled paid search. Only ${pct(paid.share_with_click_id, 2)} are, the same as for visits without an ad click (${pct(paid.share_without_click_id, 2)}).`,
     `Browsers labelled China use Chinese about as often as browsers labelled Germany: ${pct(zh("China"))} against ${pct(zh("Germany"))}.`,
-    "The automated visits have the same mix of channels, countries and devices as everyone else. One script should not."]);
+    "The automated visits have the same mix of channels, countries and devices as everyone else. One program should not."]);
+  const seen = data["66_labels_and_first_visit"].filter(r => r.label === "channel"), k = (v, n) => seen.find(r => r.value === v && r.has_first_visit === n), rate = (v, n) => k(v, n).buyers / k(v, n).users;
+  const before = v => k(v, "False").users / (k(v, "False").users + k(v, "True").users);
+  $("channel-text").textContent = `The named channels are almost equal, but that does not mean that they work equally well: the labels fail the checks described below. The group with a hidden source is higher mainly because it holds more browsers that were seen before (${pct(before("Unattributable"))} against ${pct(before("Organic search"))} for organic search). Among new browsers it is ${pct(rate("Unattributable", "True"), 2)} against ${pct(rate("Organic search", "True"), 2)}.`;
   const [a, b] = data.test_design, s = data["58_signin_context"].filter(r => r.page_before === "basket"), all = s.reduce((t, r) => t + r.sessions, 0), on = s.reduce((t, r) => t + r.info_later, 0);
+  const safe = data.test_safety_rule.find(r => r.case === "cautious" && r.true_effect === "no effect"), full = data.opportunity.find(r => r.leak === "cart to checkout");
+  $("cost-limit").textContent = `Set the limit at three months of extra profit: about ${usd(13 * a.extra_revenue_per_week)} of extra sales times your profit margin. With a margin of 40%, for example, that is ${usd(0.4 * 13 * a.extra_revenue_per_week)}. If it costs more, stop here.`;
+  $("money").textContent = `Small: about ${usd(a.extra_revenue_per_week)} more sales a week with the lower traffic seen after Christmas, ${usd(b.extra_revenue_per_week)} with the average of 26 November to 18 January, when more people came, more of them bought and they spent more. ` +
+    `This assumes that the share of people who reach the name and address form rises by 7%, for example from ${pct(a.baseline)} to ${pct(a.target_rate)}, and that the extra people buy half as often as others.`;
+  $("safety").textContent = `More people on the form does not prove more sales, so purchases are watched too. The test can only rule out a large fall: from ${pct(safe.purchase_rate)} to ${pct(safe.purchase_rate - 0.035)} of the people who reach the sign-in page. ` +
+    `Such a fall would cost about ${usd(safe.revenue_per_week_at_limit)} a week. A smaller fall could go unseen and still cost more than the gain, so 1 in 5 users should keep the old page for another three months.`;
+  $("reason").textContent = `In ${int(all)} visits they came straight from the cart, and in ${int(all - on)} of these they never reached the name and address form. We do not know why.`;
   list($("plan"), [
-    `In ${int(all)} visits people came to the sign-in page straight from the cart. In ${int(all - on)} of them they never reached the next page, where they enter name and address. We do not know why.`,
-    `These are more visits than "Began checkout" in the chart above, because the chart counts only visits with a recorded product view. Without that condition, ${int(data.opportunity.find(r => r.leak === "cart to checkout").sessions_going_on)} visits went from cart to checkout.`,
-    `The money is small: about ${usd(a.extra_revenue_per_week)} (traffic as after Christmas) to ${usd(b.extra_revenue_per_week)} (average of the full period) more sales a week if the test succeeds. In three months that is ${usd(13 * a.extra_revenue_per_week)} to ${usd(13 * b.extra_revenue_per_week)}, before costs.`,
-    `The test compares two groups of ${int(a.per_group)} users. It takes ${a.weeks} weeks with traffic as after Christmas and ${b.weeks_for_planned_sample} weeks with the average of the full period, plus one week to wait for late purchases.`,
-    `It can show a rise from ${pct(a.baseline)} to ${pct(a.target_rate)} of users who reach the next page (users, not visits, with traffic as after Christmas). Smaller changes would stay unclear.`]);
+    `The test compares two groups of ${int(a.per_group)} users. It takes ${a.weeks} weeks with the lower traffic seen after Christmas and ${b.weeks_for_planned_sample} weeks with the average of 26 November to 18 January, plus one week to wait for late purchases.`,
+    `It counts users, not visits. After Christmas ${pct(a.baseline)} of users reached the form. In the full period it is ${pct(on / all, 0)} of visits.`,
+    `The ${int(all)} visits to the sign-in page are more than "Began checkout" in the chart above, because the chart counts only visits with a recorded product view. Without that condition, ${int(full.sessions_going_on)} visits went from cart to checkout.`]);
   const v = data["62_product_view_recording"].filter(r => r.view_recorded === "False"), dino = v.find(r => r.dino_page === "True").sessions, w = data["62_product_view_recording"], count = k => w.reduce((t, r) => t + r[k], 0);
-  $("missing-views").textContent = `All 61 days: another ${int(v.reduce((t, r) => t + r.sessions, 0))} visits opened a product page, but the view was not recorded. ${int(dino)} of them opened the page of one T-shirt, almost always nothing else. Counting all of them, ${pct(count("cart") / count("sessions"))} reach the cart.`;
+  $("missing-views").textContent = `All 61 days: another ${int(v.reduce((t, r) => t + r.sessions, 0))} visits opened a product page, but the view was not recorded. ${int(dino)} of them opened the page of one T-shirt, almost always nothing else. With them, ${pct(count("cart") / count("sessions"))} of product page visits reach the cart instead of 26%.`;
 }
 
 const fixed = () => { automated(); cohorts(); channels(); };

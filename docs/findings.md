@@ -126,7 +126,7 @@ Returning visitors make 25.5% of sessions but 62.5% of buying sessions.
 ## 4. The buying rate halved after 24 December and partly recovered
 
 **Fact.** 1.79% of sessions bought from 26 November to 24 December, and 0.87% from 25 December to 25 January. The change is -0.92 points (-1.02 to -0.83).
--0.71 points come from lower rates within the same kind of visitor and -0.21 points from a different mix of visitors. "Kind" means how often the browser came before and whether it came from an ad click; other labels carry no information (finding 5).
+-0.71 points come from lower rates within the same kind of visitor and -0.21 points from a different mix of visitors. "Kind" means how often the browser came before and whether it came from an ad click; channel, country and device labels are not used here (finding 5).
 The fall did not last at full depth. By week, the rate was 2.0% from 7 December, 0.6% from 4 January and 1.4% from 18 January.
 
 ![Buying rate by week](charts/buying_rate.png)
@@ -139,7 +139,7 @@ The fall did not last at full depth. By week, the rate was 2.0% from 7 December,
 
 **Confidence: high** in the fall, medium in the reading. Source: [60](../sql/60_daily_funnel.sql), [analysis_funnel.py](../src/analysis_funnel.py).
 
-## 5. Channel, device and country cannot guide budget decisions
+## 5. Channel, device and country labels cannot guide budget decisions
 
 **Fact.** Among named channels, no conversion rate, revenue per user or average order value differs clearly from organic search. Mobile and desktop do not differ at any step.
 1 November to 25 January, main channel rule:
@@ -154,7 +154,7 @@ The fall did not last at full depth. By week, the rate was 2.0% from 7 December,
 
 ![Conversion by channel label](charts/channels.png)
 
-The labels themselves fail simple checks. Real labels should pass all of them:
+The labels themselves fail simple checks. Real labels should pass all of them. The channel checks use first sessions:
 
 | Check | What real labels would show | What the data shows | Counts | Test |
 |---|---|---|---|---|
@@ -166,14 +166,28 @@ The labels themselves fail simple checks. Real labels should pass all of them:
 
 V is Cramer's V: 0 means unrelated, 1 means that one field fixes the other. With this many rows even a weak link would show.
 
-**Interpretation.** Channel values behave as if assigned independently of ad clicks, and country values as if assigned independently of browser language.
-All three labels behave as if assigned independently of the automated traffic. Google says the sample is obfuscated but not how, so the cause is not known.
-If labels are independent of behaviour, equal results across groups are expected and say nothing about the real store.
+**What the channel label does carry.** It is not random in every way. It differs by whether the browser was seen before. "Seen before" means no `first_visit` event in the period; for some users the first visit was only not recorded.
+
+| Channel | Users seen before | Conversion, seen before | Conversion, new |
+|---|---|---|---|
+| Organic search | 3.0% | 6.4% | 1.35% |
+| Direct | 4.4% | 6.4% | 1.29% |
+| Referral | 5.3% | 7.3% | 1.26% |
+| Paid search | 1.3% | 7.9% | 1.38% |
+| Unattributable | 8.6% | 7.5% | 1.32% |
+
+The link is clear (chi-square p < 0.001, V = 0.109). Device and country show no such link (p = 0.87 and p = 0.88).
+So the higher conversion of the Unattributable group (1.86% against 1.50%) is mostly a difference in visitor mix: among new browsers it is 1.32% against 1.35%.
+Device type also fits the operating system: 2 users are labelled mobile with Windows, 30,747 desktop with Windows. So device values may be real as a group, but they still show no link to the script.
+
+**Interpretation.** Among first sessions, channel values behave as if assigned independently of ad clicks, and country values as if assigned independently of browser language.
+All three labels behave as if assigned independently of the automated traffic. Across all users, the channel label is linked to earlier visits, so a raw comparison of channels mixes in returning browsers.
+Google says the sample is obfuscated but not how, so the cause is not known. Near-equal results across the named groups say nothing about the real store.
 
 **Recommendation.** Do not move marketing budget or prioritise mobile because of this data.
 
 **Confidence: high** for channel and country, medium for device.
-Source: [43](../sql/43_table_users.sql), [52](../sql/52_label_checks.sql), [53](../sql/53_language_and_system.sql), [analysis_channels.py](../src/analysis_channels.py), [label_checks.py](../src/label_checks.py).
+Source: [43](../sql/43_table_users.sql), [52](../sql/52_label_checks.sql), [53](../sql/53_language_and_system.sql), [66](../sql/66_labels_and_first_visit.sql), [analysis_channels.py](../src/analysis_channels.py), [label_checks.py](../src/label_checks.py).
 
 ## Other results
 
@@ -203,7 +217,7 @@ Source: [robustness.py](../src/robustness.py).
 | Returning visitors convert better | Gap of 5.4 to 10.8 points from product view to purchase | Yes |
 | The buying rate fell after 24 December | -1.05 to -0.76 points | Yes |
 | Many customers stop at payment information | 62.0% continue with scripted users, 76.2% to 83.3% without | **No**, it came from the script |
-| Unattributable users convert best | 1.86% under the main rule, 0.83% under the alternative rule | **No**, it depends on the rule |
+| Unattributable users convert best | 1.86% under the main rule, 0.83% under the alternative rule | **No**, it depends on the rule and on the share of returning browsers |
 | Referral converts better than organic search | Only under the alternative rule | **No** |
 
 The alternative rule favours users with many events, because they have more chances to show a known channel. Buyers have many events.
@@ -215,7 +229,7 @@ They are compared per user, with test length and choice, in [ab_test_plan.md](ab
 
 ## Limits
 
-- Obfuscation: channel, country and device values behave as if assigned independently of behaviour, revenue is rounded, and hours of the day are flat, so nothing is said about time of day.
+- Obfuscation: channel, country and device labels fail simple checks (finding 5), revenue is rounded, and hours of the day are flat, so nothing is said about time of day.
 - A basket page view can be an empty basket.
 - Other scripts may remain. Two unusual traffic patterns were found: the scripted cap page (finding 1) and the landings on the Dino Game Tee page. Only the first is removed.
 - This is observational data. It shows where to test, not what works.

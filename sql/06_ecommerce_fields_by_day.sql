@@ -9,6 +9,7 @@ SELECT event_date, event_name, COUNT(*) AS events,
   ROUND(SUM(IF(event_name = 'purchase', ecommerce.purchase_revenue_in_usd, 0)), 2) AS revenue_usd
 FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
 WHERE _TABLE_SUFFIX BETWEEN '20201101' AND '20210131'
-  AND event_name IN ('view_item', 'select_item', 'add_to_cart', 'begin_checkout', 'add_shipping_info', 'add_payment_info', 'purchase')
+  AND event_name IN ('view_item', 'select_item', 'add_to_cart', 'begin_checkout', 'add_shipping_info', 'add_payment_info',
+    'purchase')
 GROUP BY event_date, event_name
 ORDER BY event_date, event_name;

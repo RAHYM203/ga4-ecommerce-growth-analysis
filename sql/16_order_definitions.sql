@@ -5,7 +5,8 @@ WITH p AS (
     (SELECT SUM(item_revenue_in_usd) FROM UNNEST(items)) AS item_rev,
     NULLIF(NULLIF(ecommerce.transaction_id, ''), '(not set)') AS short_id,
     (SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS sid,
-    (SELECT NULLIF(NULLIF(COALESCE(value.string_value, CAST(value.int_value AS STRING)), ''), '(not set)') FROM UNNEST(event_params) WHERE key = 'transaction_id') AS full_id
+    (SELECT NULLIF(NULLIF(COALESCE(value.string_value, CAST(value.int_value AS STRING)), ''), '(not set)')
+      FROM UNNEST(event_params) WHERE key = 'transaction_id') AS full_id
   FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
   WHERE _TABLE_SUFFIX BETWEEN '20201101' AND '20210131' AND event_name = 'purchase'
 ),

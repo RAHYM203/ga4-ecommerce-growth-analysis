@@ -128,6 +128,21 @@ def claims():
     yield five, [size("channel against click ID key, first sessions"), size("country against browser language, users")] + [size(f"{k}: scripted against other first sessions") for k in ("country", "channel", "device")]
     yield five, [f"{n(csv('scripted_totals').users[0])} against {n(label.rows['device: scripted against other first sessions'] - csv('scripted_totals').users[0])} first sessions"]
 
+    seen = csv("66_").query("label == 'channel'").set_index(["value", "has_first_visit"])
+    for v in ("Organic search", "Direct", "Referral", "Paid search", "Unattributable"):
+        x, y = seen.loc[(v, False)], seen.loc[(v, True)]
+        yield five, [f"| {v} | {pc(x.users / (x.users + y.users))} | {pc(x.buyers / x.users)} | {pc(y.buyers / y.users, 2)} |"]
+    p3 = [label.p[f"{k} against first_visit event, users"] for k in ("channel", "device", "country")]
+    assert p3[0] < 0.001
+    system = csv("53_").query("pair == 'device and system' and b == 'Windows'").set_index("a").users
+    yield five, [f"V = {label.cramers_v['channel against first_visit event, users']:.3f})", f"p = {p3[1]:.2f} and p = {p3[2]:.2f}", f"{system['mobile']} users are labelled mobile", f"{n(system['desktop'])} desktop"]
+    new_rate = lambda v: pc(seen.buyers[v, True] / seen.users[v, True], 2)
+    yield five, [f"it is {new_rate('Unattributable')} against {new_rate('Organic search')}"]
+    before = lambda v: pc(seen.users[v, False] / seen.users[v].sum())
+    yield "11. Channel, country", [f"{before('Unattributable')} of Unattributable", f"against {before('Organic search')} of organic"]
+    p = csv("checkout_page_rates").query("visitor == 'all'").set_index("from_page").rate
+    yield "Smaller problems", [f"{pc(p['payment'])} of payment", f"but {pc(o.set_index('leak').step_rate['payment to purchase'] if 'leak' in o else o.step_rate['payment to purchase'])} buy"]
+
     other, m, f = "Other results", csv("source_missing_by_events").set_index("events_in_session"), csv("paid_search_definitions").set_index("definition")
     yield other, [pc(m.share_missing["3"]), pc(m.share_missing["51+"]), pc(f.rate["labelled cpc"], 2), pc(f.rate["labelled cpc or click ID key"], 2), n(f.sessions["labelled cpc"]), n(f.sessions["labelled cpc or click ID key"])]
     ret, rep, time = csv("retention_pooled").set_index("week").retention, csv("repeat_purchase").iloc[1], csv("time_to_first_purchase").iloc[0]

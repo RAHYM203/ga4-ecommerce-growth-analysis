@@ -3,7 +3,8 @@
 WITH p AS (
   SELECT user_pseudo_id AS u, event_date, event_timestamp AS ts, ecommerce.purchase_revenue_in_usd AS rev,
     (SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS sid,
-    (SELECT NULLIF(NULLIF(COALESCE(value.string_value, CAST(value.int_value AS STRING)), ''), '(not set)') FROM UNNEST(event_params) WHERE key = 'transaction_id') AS full_id,
+    (SELECT NULLIF(NULLIF(COALESCE(value.string_value, CAST(value.int_value AS STRING)), ''), '(not set)')
+      FROM UNNEST(event_params) WHERE key = 'transaction_id') AS full_id,
     (SELECT REGEXP_EXTRACT(value.string_value, r'([^/]*)$') FROM UNNEST(event_params) WHERE key = 'page_location') AS page
   FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
   WHERE _TABLE_SUFFIX BETWEEN '20201101' AND '20210131' AND event_name = 'purchase'

@@ -6,7 +6,8 @@ WITH v AS (
   FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
   WHERE _TABLE_SUFFIX BETWEEN '20201101' AND '20210131' AND event_name = 'view_item'
 )
-SELECT CASE WHEN n = 0 THEN '0 items' WHEN n = 1 THEN '1 item' WHEN n < 12 THEN '2 to 11 items' ELSE '12 or more items' END AS items_in_event,
+SELECT CASE WHEN n = 0 THEN '0 items' WHEN n = 1 THEN '1 item' WHEN n < 12 THEN '2 to 11 items'
+  ELSE '12 or more items' END AS items_in_event,
   COUNT(*) AS events, ROUND(100 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS pct_events, COUNT(DISTINCT u) AS users,
   COUNTIF(title LIKE '%| Google Merchandise Store%') AS on_category_page, COUNTIF(title IS NULL) AS title_missing,
   APPROX_TOP_COUNT(title, 3) AS top_titles

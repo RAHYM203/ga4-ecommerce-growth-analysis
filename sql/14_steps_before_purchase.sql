@@ -7,8 +7,10 @@ WITH e AS (
     AND event_name IN ('view_item', 'add_to_cart', 'begin_checkout', 'add_shipping_info', 'add_payment_info', 'purchase')
 ),
 w AS (
-  SELECT *, MIN(IF(event_name = 'view_item', ts, NULL)) OVER s AS view_ts, MIN(IF(event_name = 'add_to_cart', ts, NULL)) OVER s AS cart_ts,
-    MIN(IF(event_name = 'begin_checkout', ts, NULL)) OVER s AS checkout_ts, MIN(IF(event_name = 'add_shipping_info', ts, NULL)) OVER s AS shipping_ts,
+  SELECT *, MIN(IF(event_name = 'view_item', ts, NULL)) OVER s AS view_ts,
+    MIN(IF(event_name = 'add_to_cart', ts, NULL)) OVER s AS cart_ts,
+    MIN(IF(event_name = 'begin_checkout', ts, NULL)) OVER s AS checkout_ts,
+      MIN(IF(event_name = 'add_shipping_info', ts, NULL)) OVER s AS shipping_ts,
     MIN(IF(event_name = 'add_payment_info', ts, NULL)) OVER s AS payment_ts,
     MIN(IF(event_name = 'view_item', ts, NULL)) OVER (PARTITION BY u) AS user_view_ts,
     MIN(IF(event_name = 'add_to_cart', ts, NULL)) OVER (PARTITION BY u) AS user_cart_ts

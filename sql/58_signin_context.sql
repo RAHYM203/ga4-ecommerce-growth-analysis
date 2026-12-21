@@ -7,12 +7,15 @@ WITH scripted AS (
 e AS (
   SELECT FARM_FINGERPRINT(user_pseudo_id) AS user_key, event_timestamp AS ts, event_name,
     (SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS session_id,
-    (SELECT REGEXP_REPLACE(REGEXP_EXTRACT(value.string_value, r'^https?://[^/]+/?([^?#]*)'), r'/$', '') FROM UNNEST(event_params) WHERE key = 'page_location') AS path
+    (SELECT REGEXP_REPLACE(REGEXP_EXTRACT(value.string_value, r'^https?://[^/]+/?([^?#]*)'), r'/$', '') FROM UNNEST(event_params)
+      WHERE key = 'page_location') AS path
   FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
   WHERE _TABLE_SUFFIX BETWEEN '20201126' AND '20210125' AND event_name IN ('page_view', 'purchase')
 ),
 p AS (
-  SELECT *, CASE WHEN event_name = 'purchase' THEN 'purchase' WHEN path IN ('basket.html', 'signin.html', 'yourinfo.html', 'payment.html', 'registersuccess.html', 'register.html', 'myaccount.html', 'forgot_password.html') THEN REPLACE(path, '.html', '')
+  SELECT *, CASE WHEN event_name = 'purchase' THEN 'purchase'
+    WHEN path IN ('basket.html', 'signin.html', 'yourinfo.html', 'payment.html', 'registersuccess.html', 'register.html',
+    'myaccount.html', 'forgot_password.html') THEN REPLACE(path, '.html', '')
       WHEN path IN ('', 'store.html') THEN 'home' ELSE 'other' END AS page
   FROM e WHERE user_key NOT IN (SELECT user_key FROM scripted)
 ),
@@ -20,7 +23,8 @@ s AS (SELECT user_key, session_id, ARRAY_AGG(page ORDER BY ts, page) AS pages FR
 f AS (SELECT *, (SELECT MIN(i) FROM UNNEST(pages) AS q WITH OFFSET i WHERE q = 'signin') AS pos FROM s),
 g AS (
   SELECT user_key, session_id, IF(pos = 0, '(session starts)', pages[OFFSET(pos - 1)]) AS page_before,
-    IFNULL((SELECT q FROM UNNEST(pages) AS q WITH OFFSET i WHERE i > pos AND q != 'signin' ORDER BY i LIMIT 1), '(session ends)') AS page_after,
+    IFNULL((SELECT q FROM UNNEST(pages) AS q WITH OFFSET i WHERE i > pos AND q != 'signin' ORDER BY i LIMIT 1),
+      '(session ends)') AS page_after,
     EXISTS (SELECT 1 FROM UNNEST(pages) AS q WITH OFFSET i WHERE i > pos AND q = 'yourinfo') AS info_later,
     EXISTS (SELECT 1 FROM UNNEST(pages) AS q WITH OFFSET i WHERE i > pos AND q = 'purchase') AS purchase_later
   FROM f WHERE pos IS NOT NULL

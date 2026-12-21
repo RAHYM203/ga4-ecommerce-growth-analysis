@@ -3,8 +3,10 @@
 WITH e AS (
   SELECT user_pseudo_id AS u, event_date, event_name, event_timestamp AS ts, ecommerce.purchase_revenue_in_usd AS rev,
     CONCAT(traffic_source.source, ' / ', traffic_source.medium) AS user_source,
-    (SELECT AS STRUCT MAX(IF(key = 'ga_session_id', value.int_value, NULL)) AS sid, MAX(IF(key = 'ga_session_number', value.int_value, NULL)) AS snum,
-      CONCAT(MAX(IF(key = 'source', value.string_value, NULL)), ' / ', IFNULL(MAX(IF(key = 'medium', value.string_value, NULL)), 'NULL')) AS src,
+    (SELECT AS STRUCT MAX(IF(key = 'ga_session_id', value.int_value, NULL)) AS sid,
+      MAX(IF(key = 'ga_session_number', value.int_value, NULL)) AS snum,
+      CONCAT(MAX(IF(key = 'source', value.string_value, NULL)), ' / ',
+        IFNULL(MAX(IF(key = 'medium', value.string_value, NULL)), 'NULL')) AS src,
       COUNTIF(key = 'gclid') > 0 AS gclid
     FROM UNNEST(event_params)).*
   FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`

@@ -3,7 +3,8 @@
 1. Scripted sessions against other first sessions of the same period: one script should not share the visitors' mix.
 2. Country against browser language (sql/53): real countries differ in language.
 3. Channel against the Google click ID key: ad clicks should be labelled paid search more often.
-4. Hour of day over all sessions. It is flat, so hours are not real and cannot be used as a test.
+4. All three labels against browsers seen before (no first_visit event, sql/66). Values with at least 500 users.
+5. Hour of day over all sessions. It is flat, so hours are not real and cannot be used as a test.
 Cramer's V is 0 when two fields are unrelated and 1 when one fixes the other.
 """
 import numpy as np
@@ -36,6 +37,10 @@ def main():
     out.append(compare("country against browser language, users", language))
     g = real[(real.label == "channel") & real.new_session].pivot_table(index="value", columns="has_gclid", values="sessions", aggfunc="sum")
     out.append(compare("channel against click ID key, first sessions", g))
+    seen = pd.read_csv(RESULTS / "66_labels_and_first_visit.csv")
+    for label in ("channel", "device", "country"):
+        t = seen[seen.label == label].pivot_table(index="value", columns="has_first_visit", values="users", aggfunc="sum", fill_value=0)
+        out.append(compare(f"{label} against first_visit event, users", t[t.sum(axis=1) >= 500]))
     save(pd.DataFrame(out), "label_checks", 8)
     save(pd.concat(mixes)[["label", "value", "scripted_sessions", "share_scripted", "share_other"]], "label_mixes")
     shares = language.div(language.sum(axis=1), axis=0)

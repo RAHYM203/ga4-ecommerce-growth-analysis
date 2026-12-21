@@ -112,18 +112,18 @@ def buying_rate():
 
 
 def channels():
-    c = csv("channels").query("rule == 'channel' and channel != 'Unattributable'").sort_values("users", ascending=False)
+    c = csv("channels").query("rule == 'channel'").replace("Unattributable", "Hidden source").sort_values("users", ascending=False)
     fig, ax = figure("Channel labels cannot be trusted, so do not compare channels", "Users with an order as a share of all users, with 95% intervals, 1 November 2020 to 25 January 2021", 4.2)
     ax.errorbar(c.conversion, c.channel, xerr=[c.conversion - c.conversion_low, c.conversion_high - c.conversion], fmt="o", color=ALL, ms=9, lw=2, capsize=0)
     for x, y in zip(c.conversion, range(len(c))):
         ax.annotate(f"{x:.2%}", (x, y), xytext=(0, 11), textcoords="offset points", ha="center")
     ax.set_ylim(len(c) - 0.5, -0.6)
-    ax.set_xlim(0, 0.02)
+    ax.set_xlim(0, 0.0205)
     ax.set_xticks([0, 0.005, 0.01, 0.015, 0.02])
     ax.xaxis.set_major_formatter(PercentFormatter(1, 1))
     ax.grid(axis="x", color=GRID)
     ax.set_xlabel("Users with an order")
-    finish(fig, "channels", "Users with a hidden source are not shown.")
+    finish(fig, "channels", "More users with a hidden source had visited before.")
 
 
 def detectable():

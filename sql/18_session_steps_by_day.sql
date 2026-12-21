@@ -9,7 +9,8 @@ WITH s AS (
   WHERE _TABLE_SUFFIX BETWEEN '20201101' AND '20210131'
   GROUP BY u, sid
 )
-SELECT day, COUNT(*) AS sessions, COUNTIF(viewed) AS view_item, COUNTIF(carted) AS add_to_cart, COUNTIF(checkout) AS begin_checkout,
+SELECT day, COUNT(*) AS sessions, COUNTIF(viewed) AS view_item, COUNTIF(carted) AS add_to_cart,
+  COUNTIF(checkout) AS begin_checkout,
   COUNTIF(shipping) AS add_shipping_info, COUNTIF(payment) AS add_payment_info, COUNTIF(bought) AS purchase,
   COUNTIF(bought AND NOT carted) AS purchase_without_cart, COUNTIF(bought AND NOT viewed) AS purchase_without_view
 FROM s GROUP BY day ORDER BY day;

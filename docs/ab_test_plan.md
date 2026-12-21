@@ -17,12 +17,14 @@ A user is a browser or device, not a person. Money is for the observed days only
 | Length with cautious traffic | 12 full weeks, plus 1 week of follow-up |
 | Length with optimistic traffic | 7 full weeks for the same sample, plus 1 week of follow-up |
 
-The gain is small in money. A successful test is worth about $206 a week with traffic as after Christmas and $611 with the average of the full period. Choose a version that is cheap to build.
+The gain is small in money. A successful test is worth about $206 a week with traffic as after Christmas and $611 with the average of 26 November to 18 January, once everyone gets the change. Choose a version that is cheap to build.
 
 **Order of decisions**
 
 1. **Look at the live site.** The data suggests that people may already be able to continue without an account (see below). If so, test it as the main button, or stop.
-2. **Get a cost estimate.** A successful test is worth $2,684 to $7,938 of revenue in three months (13 weeks), before costs. If building and running it costs more than that, stop.
+2. **Get a cost estimate.** A successful test is worth $2,684 to $7,938 of extra sales in three months (13 weeks) if everyone gets the change. With the 20% who stay on the old page (see the decision rule) it is $2,148 to $6,351.
+   This is sales, not profit, and the data has no margins. Use the low figure times the margin as the cost limit. If building costs more, stop.
+   The high figure is three times the low one because before Christmas more people came to the page, more of them bought, and they spent more.
 3. **Accept or reject the safety limit** of 3.5 points for purchases. If it is too wide, stop.
 4. **Only then run the test.** Stopping at step 1, 2 or 3 is a realistic and useful result.
 
@@ -50,7 +52,7 @@ Extra revenue assumes that people who are won back finish half as often as other
 **Why the sign-in page.**
 
 1. *Room.* 1,572 users opened it from the basket and did not reach the form. That is 47% more than the users who stopped at the form itself. In sessions, 36.5% of those who saw both basket and sign-in page never reach the form.
-2. *A visible pattern.* In 5,877 sessions people came straight from the basket, and 1,894 of these never reached the form. Of the 1,894, 524 ended the visit on the sign-in page, 353 went back to the basket and 334 went to the home page.
+2. *A visible pattern.* In 5,877 sessions people came straight from the basket, and 1,894 of these never reached the form. Of the 1,894, 524 ended the visit on the sign-in page, 353 went back to the basket and 334 went to the home page. Another 296 saw the `registersuccess` page and still did not reach the form. If that page means a finished sign-in, this change would not help them.
    So we can see where these visits went next. For the form we see only that they stop. Neither shows why.
 3. *Size of the possible change.* A sign-in demand can be removed. An address form can only be made shorter, because the store needs an address.
 4. *Order.* The page comes first. Whoever leaves here never sees the form.
@@ -187,8 +189,17 @@ How often the purchase rule stops the rollout, from 200,000 simulated tests with
 | Fall of 2 points | 89% | 71% | 90% | 73% |
 | Fall of 3.5 points | 99% | 95% | 99% | 95% |
 
+Both parts of the decision rule together, form rate and purchases, lead to a rollout this often:
+
+| True change in purchase rate, while the form rate rises as planned | Rollout, cautious | Rollout, optimistic |
+|---|---|---|
+| None | 69% | 72% |
+| Rise as expected (about 1 point) | 78% | 88% |
+| Fall of 2 points | 27% | 26% |
+| Fall of 3.5 points | 5% | 5% |
+
 - **It protects against** a fall of 3.5 points or more. Such a change passes in 5% of the tests.
-- **It does not protect against** smaller falls. A true fall of 2 points passes this rule in 29% of the tests (cautious).
+- **It does not protect against** smaller falls. A true fall of 2 points passes the purchase rule in 29% of the tests (cautious) and leads to a rollout in 27%.
 - **The gap is large compared with the gain.** A fall of 3.5 points would cost about $695 a week with cautious traffic; the expected gain is $206. A rule that catches a fall as small as the expected gain would need 131 weeks.
 - **Why not simply test longer?** Keeping the limit at 3 points with the one-sided bound needs 2,869 users per group, 16 cautious weeks. That does not fit in a quarter.
 - **What we do instead:** the 20% who stay on the old page for another quarter. With as many users again, the one-sided margin of error shrinks from 2.3 to 1.8 points.

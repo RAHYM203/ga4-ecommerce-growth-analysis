@@ -21,13 +21,13 @@ Funnel and products: 26 November 2020 to 25 January 2021 (61 days). The reasons 
 | Product view (recorded) | `view_item` event without items | Event | List views are excluded. About half of the product page visits have no such event ([data_quality.md](data_quality.md), problem 12) |
 | Cart | `add_to_cart` event or basket page view | Session | A basket page view can be an empty basket |
 | Funnel step rate | Sessions reaching this step in order / sessions reaching the previous step | Session | Tied events count as in order |
-| Channel | See below | User | A large part is hidden, and values behave as if assigned independently of ad clicks |
+| Channel | See below | User | A large part is hidden, and among first sessions values behave as if assigned independently of ad clicks |
 | Cohort | Users whose `first_visit` falls in the same week, Monday to Sunday | User | Only users with a `first_visit` event |
 | Retention, week n | Cohort users with a session 7n to 7n+6 days after their first visit / cohort users | User | Only weeks fully observed for the whole cohort |
 
 ## Scripted traffic
 
-All Phase 3 results leave out users whose first session opened the page of the YouTube Twill Sandwich Cap Black up to 15 December.
+The funnel, channel, retention and product results leave out users whose first session opened the page of the YouTube Twill Sandwich Cap Black up to 15 December.
 They follow a script ([data_quality.md](data_quality.md), problem 10). The definitions table below still includes them; the final funnel is in [findings.md](findings.md).
 
 ## Channel rule

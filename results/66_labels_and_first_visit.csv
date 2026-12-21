@@ -1,0 +1,232 @@
+label,value,has_first_visit,users,buyers
+channel,Direct,False,2610,168
+channel,Direct,True,57024,734
+channel,Organic search,False,2854,183
+channel,Organic search,True,91720,1234
+channel,Paid search,False,178,14
+channel,Paid search,True,13090,180
+channel,Referral,False,1250,91
+channel,Referral,True,22250,280
+channel,Unattributable,False,5200,392
+channel,Unattributable,True,55055,728
+country,(not set),False,98,7
+country,(not set),True,1926,21
+country,Albania,False,3,0
+country,Albania,True,60,1
+country,Algeria,False,5,1
+country,Algeria,True,147,1
+country,Argentina,False,34,3
+country,Argentina,True,620,5
+country,Armenia,False,3,0
+country,Armenia,True,54,1
+country,Australia,False,122,8
+country,Australia,True,2155,33
+country,Austria,False,36,3
+country,Austria,True,606,13
+country,Azerbaijan,False,5,0
+country,Azerbaijan,True,110,0
+country,Bahamas,False,2,0
+country,Bahamas,True,48,0
+country,Bahrain,False,3,0
+country,Bahrain,True,47,0
+country,Bangladesh,False,29,1
+country,Bangladesh,True,465,7
+country,Belarus,False,3,0
+country,Belarus,True,107,1
+country,Belgium,False,60,3
+country,Belgium,True,973,7
+country,Bolivia,False,3,0
+country,Bolivia,True,61,1
+country,Bosnia & Herzegovina,False,3,0
+country,Bosnia & Herzegovina,True,54,1
+country,Brazil,False,121,12
+country,Brazil,True,2410,34
+country,Bulgaria,False,11,1
+country,Bulgaria,True,282,4
+country,Cambodia,False,7,0
+country,Cambodia,True,90,1
+country,Canada,False,917,72
+country,Canada,True,17945,252
+country,Chile,False,28,2
+country,Chile,True,409,6
+country,China,False,197,14
+country,China,True,4112,48
+country,Colombia,False,45,5
+country,Colombia,True,1151,22
+country,Costa Rica,False,5,1
+country,Costa Rica,True,125,3
+country,Croatia,False,14,0
+country,Croatia,True,292,2
+country,Cyprus,False,3,0
+country,Cyprus,True,85,2
+country,Czechia,False,25,2
+country,Czechia,True,631,11
+country,Denmark,False,28,3
+country,Denmark,True,680,8
+country,Dominican Republic,False,7,0
+country,Dominican Republic,True,139,5
+country,Ecuador,False,10,0
+country,Ecuador,True,217,3
+country,Egypt,False,23,2
+country,Egypt,True,488,7
+country,El Salvador,False,7,0
+country,El Salvador,True,68,1
+country,Estonia,False,2,0
+country,Estonia,True,94,0
+country,Finland,False,23,1
+country,Finland,True,415,6
+country,France,False,244,16
+country,France,True,4766,71
+country,Georgia,False,6,1
+country,Georgia,True,110,1
+country,Germany,False,217,11
+country,Germany,True,4343,57
+country,Ghana,True,62,0
+country,Greece,False,59,3
+country,Greece,True,841,14
+country,Guatemala,False,3,0
+country,Guatemala,True,80,3
+country,Honduras,False,1,0
+country,Honduras,True,46,1
+country,Hong Kong,False,75,6
+country,Hong Kong,True,1440,18
+country,Hungary,False,14,1
+country,Hungary,True,338,3
+country,Iceland,False,2,0
+country,Iceland,True,71,0
+country,India,False,1181,90
+country,India,True,22426,282
+country,Indonesia,False,120,6
+country,Indonesia,True,2131,17
+country,Iraq,False,7,0
+country,Iraq,True,155,3
+country,Ireland,False,74,5
+country,Ireland,True,1409,24
+country,Israel,False,57,3
+country,Israel,True,1120,13
+country,Italy,False,147,8
+country,Italy,True,3327,38
+country,Jamaica,False,2,0
+country,Jamaica,True,83,0
+country,Japan,False,150,10
+country,Japan,True,3135,48
+country,Jordan,False,5,0
+country,Jordan,True,138,1
+country,Kazakhstan,False,5,1
+country,Kazakhstan,True,140,1
+country,Kenya,False,8,0
+country,Kenya,True,148,3
+country,Kosovo,True,46,1
+country,Kuwait,False,9,2
+country,Kuwait,True,137,2
+country,Latvia,False,2,0
+country,Latvia,True,107,1
+country,Lebanon,False,8,1
+country,Lebanon,True,95,1
+country,Lithuania,False,12,0
+country,Lithuania,True,223,2
+country,Luxembourg,False,4,0
+country,Luxembourg,True,46,0
+country,Macao,False,1,0
+country,Macao,True,50,2
+country,Malaysia,False,76,4
+country,Malaysia,True,1260,21
+country,Malta,False,4,1
+country,Malta,True,50,1
+country,Mexico,False,96,12
+country,Mexico,True,2004,23
+country,Mongolia,False,3,1
+country,Mongolia,True,62,1
+country,Morocco,False,14,2
+country,Morocco,True,326,2
+country,Myanmar (Burma),False,5,0
+country,Myanmar (Burma),True,98,0
+country,Nepal,False,4,0
+country,Nepal,True,100,0
+country,Netherlands,False,133,9
+country,Netherlands,True,2696,41
+country,New Zealand,False,19,1
+country,New Zealand,True,316,3
+country,Nigeria,False,16,3
+country,Nigeria,True,346,4
+country,North Macedonia,False,5,0
+country,North Macedonia,True,107,3
+country,Norway,False,21,0
+country,Norway,True,352,1
+country,Oman,False,2,0
+country,Oman,True,62,0
+country,Pakistan,False,60,4
+country,Pakistan,True,1072,14
+country,Palestine,False,3,0
+country,Palestine,True,102,2
+country,Panama,False,2,0
+country,Panama,True,53,1
+country,Paraguay,False,2,0
+country,Paraguay,True,48,1
+country,Peru,False,57,5
+country,Peru,True,1061,12
+country,Philippines,False,50,5
+country,Philippines,True,1196,16
+country,Poland,False,101,8
+country,Poland,True,2105,28
+country,Portugal,False,47,4
+country,Portugal,True,1029,14
+country,Puerto Rico,False,11,0
+country,Puerto Rico,True,152,4
+country,Qatar,False,6,0
+country,Qatar,True,86,1
+country,Romania,False,28,1
+country,Romania,True,646,3
+country,Russia,False,77,8
+country,Russia,True,1559,25
+country,Saudi Arabia,False,24,2
+country,Saudi Arabia,True,514,6
+country,Serbia,False,7,1
+country,Serbia,True,190,2
+country,Singapore,False,163,12
+country,Singapore,True,3190,34
+country,Slovakia,False,14,0
+country,Slovakia,True,324,3
+country,Slovenia,False,6,0
+country,Slovenia,True,201,6
+country,South Africa,False,22,0
+country,South Africa,True,409,2
+country,South Korea,False,154,12
+country,South Korea,True,3027,30
+country,Spain,False,230,20
+country,Spain,True,4447,56
+country,Sri Lanka,False,20,1
+country,Sri Lanka,True,420,5
+country,Sweden,False,67,5
+country,Sweden,True,1315,16
+country,Switzerland,False,62,3
+country,Switzerland,True,1272,11
+country,Taiwan,False,203,10
+country,Taiwan,True,4059,54
+country,Thailand,False,61,7
+country,Thailand,True,1039,14
+country,Trinidad & Tobago,True,54,0
+country,Tunisia,False,10,1
+country,Tunisia,True,119,2
+country,Turkey,False,124,8
+country,Turkey,True,2422,44
+country,Ukraine,False,35,1
+country,Ukraine,True,876,9
+country,United Arab Emirates,False,37,1
+country,United Arab Emirates,True,743,9
+country,United Kingdom,False,372,24
+country,United Kingdom,True,7571,104
+country,United States,False,5287,360
+country,United States,True,104792,1395
+country,Uruguay,False,4,0
+country,Uruguay,True,95,6
+country,Venezuela,False,6,1
+country,Venezuela,True,77,0
+country,Vietnam,False,47,6
+country,Vietnam,True,1016,13
+device,desktop,False,6995,481
+device,desktop,True,138923,1812
+device,mobile,False,4824,348
+device,mobile,True,94852,1276
+device,tablet,False,273,19
+device,tablet,True,5364,68

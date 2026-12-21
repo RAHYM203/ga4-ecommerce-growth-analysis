@@ -18,11 +18,11 @@ Each choice, with the reason. Evidence is in [data_quality.md](data_quality.md).
 | 2026-12-21 | No tables are created in BigQuery during the audit | Sandbox storage is limited |
 | 2026-12-21 | The funnel window starts on 26 November | Daily `add_to_cart` sessions jump from 80 on 25 November to 287 on the 26th and stay near that level; 25 November is a partial day ([51](../sql/51_cart_signal_by_day.sql)) |
 | 2026-12-21 | The cart step is an `add_to_cart` event or a basket page view | `add_to_cart` never fires on product pages ([30](../sql/30_cart_signal_pages.sql)) |
-| 2026-12-21 | Tied events are put in funnel order | A tie then never breaks a funnel; Phase 1 found no tie between payment and purchase |
+| 2026-12-21 | Tied events are put in funnel order | A tie then never breaks a funnel; the audit found no tie between payment and purchase |
 | 2026-12-21 | Main channel rule: first event in the period. Alternative: first known channel | The first event is closest to acquisition; the alternative shows how much hidden values matter |
 | 2026-12-21 | The store's own site as source is Unattributable | It says nothing about where the user came from |
-| 2026-12-21 | Users of one automated script are left out of Phase 3 | They create false checkouts; the rule does not look at the outcome ([54](../sql/54_scripted_sessions.sql)) |
-| 2026-12-21 | No ranking of channels, countries or devices | The labels fail outside checks: they behave as if assigned independently of ad clicks and language ([52](../sql/52_label_checks.sql), [53](../sql/53_language_and_system.sql)) |
+| 2026-12-21 | Users of one automated script are left out of the analysis | They create false checkouts; the rule does not look at the outcome ([54](../sql/54_scripted_sessions.sql)) |
+| 2026-12-21 | No ranking of channels, countries or devices | The labels fail outside checks: ad clicks (first sessions) and browser language ([52](../sql/52_label_checks.sql), [53](../sql/53_language_and_system.sql)) |
 | 2026-12-21 | Opportunity uses relative lifts of 2%, 5% and 10% and a quality discount | There is no experiment to measure them, so they are stated as assumptions |
 | 2026-12-21 | The test is planned per user (browser), not per session | A browser must always see the same version, so it is the unit that is randomised |
 | 2026-12-21 | Test eligibility at the sign-in page means opening it straight from the basket | Most views of this page come from the menu or other pages, not from checkout ([58](../sql/58_signin_context.sql)) |

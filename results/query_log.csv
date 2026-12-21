@@ -114,3 +114,8 @@ run_at_utc,sql_file,bytes
 2026-12-21T22:52:34+00:00,64_similar_orders.sql,167212
 2026-12-21T22:52:36+00:00,65_click_id_by_length.sql,23801455
 2026-12-21T22:58:15+00:00,62_product_view_recording.sql,34735594
+2026-12-21T23:01:15+00:00,review_r2b_q1.sql,20560294
+2026-12-21T23:02:05+00:00,review_r1b_raw_funnel.sql,1203425095
+2026-12-21T23:02:56+00:00,review_r1b_raw_labels.sql,367746591
+2026-12-21T23:03:03+00:00,review_r1b_signin.sql,75112234
+2026-12-21T23:04:50+00:00,66_labels_and_first_visit.sql,36179869

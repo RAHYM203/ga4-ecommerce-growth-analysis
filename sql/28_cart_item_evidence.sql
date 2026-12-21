@@ -6,7 +6,8 @@ WITH c AS (
   FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
   WHERE _TABLE_SUFFIX BETWEEN '20201101' AND '20210131' AND event_name IN ('add_to_cart')
 )
-SELECT IF(n = 1, '1 item', IF(n < 12, '2 to 11 items', '12 or more items')) AS items_in_event, LEAST(with_quantity, 2) AS items_with_quantity,
+SELECT IF(n = 1, '1 item', IF(n < 12, '2 to 11 items', '12 or more items')) AS items_in_event,
+  LEAST(with_quantity, 2) AS items_with_quantity,
   title LIKE '%| Google Merchandise Store%' AS category_title, COUNT(*) AS events, MIN(event_date) AS first_day,
   APPROX_TOP_COUNT(title, 3) AS top_titles, APPROX_TOP_COUNT(names, 3) AS top_items
 FROM c GROUP BY 1, 2, 3 ORDER BY events DESC;
