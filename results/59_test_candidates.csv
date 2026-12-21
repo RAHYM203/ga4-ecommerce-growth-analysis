@@ -1,0 +1,13 @@
+candidate,period,days,visitor,users,successes,successes_1_day,reached_payment,buyers,buyers_with_success,revenue,revenue_squares
+information form,full,54,new,2272,1607,1590,1607,1200,1200,81332.0,12305384.0
+information form,full,54,returning,2258,1853,1830,1853,1496,1496,125047.0,30105083.0
+information form,late,25,new,590,375,371,375,264,264,14965.0,1840981.0
+information form,late,25,returning,517,414,409,414,322,322,22307.0,6335445.0
+product page,full,54,new,14928,3698,3539,1308,1018,1017,73538.0,13503274.0
+product page,full,54,returning,4253,1937,1799,948,794,793,71854.0,18722478.0
+product page,late,25,new,5453,1125,1083,301,222,221,14319.0,3662165.0
+product page,late,25,returning,1385,523,483,210,172,172,11236.0,2032612.0
+sign-in page,full,54,new,2733,1672,1661,1138,821,821,52536.0,7919688.0
+sign-in page,full,54,returning,2075,1564,1540,1240,984,984,82055.0,21023077.0
+sign-in page,late,25,new,780,423,419,258,171,171,8625.0,1052561.0
+sign-in page,late,25,returning,530,361,352,285,218,218,12446.0,2005578.0

@@ -1,6 +1,6 @@
-value,share_without_click_id,share_with_click_id
-Direct,0.237946,0.238376
-Organic search,0.380459,0.385032
-Paid search,0.054295,0.054087
-Referral,0.093353,0.092534
-Unattributable,0.233948,0.229972
+value,share_without_click_id,share_with_click_id,sessions_without_click_id,sessions_with_click_id
+Direct,0.237946,0.238376,48146,13473
+Organic search,0.380459,0.385032,76982,21762
+Paid search,0.054295,0.054087,10986,3057
+Referral,0.093353,0.092534,18889,5230
+Unattributable,0.233948,0.229972,47337,12998

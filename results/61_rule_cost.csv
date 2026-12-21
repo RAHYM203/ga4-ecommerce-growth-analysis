@@ -1,0 +1,3 @@
+period,days,cap_first_sessions,with_checkout,with_payment,paths_over_80_steps,checkout_without_payment,without_checkout,orders,revenue,all_first_sessions,all_first_sessions_with_product_view
+to 15 December,45,2378,2103,24,1058,2079,275,21,2126.0,127120,15989
+after 15 December,41,169,18,6,0,12,151,4,288.0,117728,11537

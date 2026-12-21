@@ -38,10 +38,13 @@ def main():
     out.append(compare("channel against click ID key, first sessions", g))
     save(pd.DataFrame(out), "label_checks", 8)
     save(pd.concat(mixes)[["label", "value", "scripted_sessions", "share_scripted", "share_other"]], "label_mixes")
-    save(language.div(language.sum(axis=1), axis=0).reset_index().rename(columns={"a": "country"}), "label_country_language")
+    shares = language.div(language.sum(axis=1), axis=0)
+    shares.insert(0, "users", language.sum(axis=1))
+    save(shares.reset_index().rename(columns={"a": "country"}), "label_country_language")
     hours = c.sum() / c.to_numpy().sum()
     save(pd.DataFrame([{"sessions": int(c.to_numpy().sum()), "lowest_hour_share": hours.min(), "highest_hour_share": hours.max()}]), "label_hours")
-    save((g / g.sum()).reset_index().rename(columns={False: "share_without_click_id", True: "share_with_click_id"}), "label_channel_click_id")
+    shares = (g / g.sum()).rename(columns={False: "share_without_click_id", True: "share_with_click_id"})
+    save(shares.join(g.rename(columns={False: "sessions_without_click_id", True: "sessions_with_click_id"})).reset_index(), "label_channel_click_id")
 
 
 if __name__ == "__main__":

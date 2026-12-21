@@ -1,0 +1,7 @@
+case,truth,per_group,rule,found
+cautious,no real effect,2105,one look at the end,0.04958
+cautious,planned effect,2105,one look at the end,0.8013
+cautious,no real effect,2105,stop at the first significant of 12 looks,0.20648
+optimistic,no real effect,1491,one look at the end,0.04993
+optimistic,planned effect,1491,one look at the end,0.798795
+optimistic,no real effect,1491,stop at the first significant of 12 looks,0.2056

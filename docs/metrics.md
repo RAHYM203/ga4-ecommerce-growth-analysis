@@ -21,7 +21,7 @@ Funnel and products: 26 November 2020 to 25 January 2021 (61 days). The reasons 
 | Product page view | `view_item` event without items | Event | List views are excluded |
 | Cart | `add_to_cart` event or basket page view | Session | A basket page view can be an empty basket |
 | Funnel step rate | Sessions reaching this step in order / sessions reaching the previous step | Session | Tied events count as in order |
-| Channel | See below | User | A large part is hidden, and the labels are probably shuffled |
+| Channel | See below | User | A large part is hidden, and values behave as if assigned independently of ad clicks |
 | Cohort | Users whose `first_visit` falls in the same week, Monday to Sunday | User | Only users with a `first_visit` event |
 | Retention, week n | Cohort users with a session 7n to 7n+6 days after their first visit / cohort users | User | Only weeks fully observed for the whole cohort |
 
@@ -67,5 +67,7 @@ Built once in the BigQuery sandbox, from SQL files [41](../sql/41_table_sessions
 | orders | Order | 4,918 |
 | users | User | 270,154 |
 | session_products | Session and product | 162,655 |
+
+Table shop_events has one row per page view, product view, cart or purchase event ([45](../sql/45_table_shop_events.sql)). It serves only the test plan.
 
 Tests: [test_tables.py](../tests/test_tables.py) checks keys, dates, joins, totals against the audit, segment sums and funnel order.

@@ -1,0 +1,4 @@
+scenario,cart_step_lift,extra_checkouts,signin_sessions,signin_rate,points_needed_at_signin,lift_needed_at_signin
+low,0.02,119.6,5877,0.677727,0.020351,0.030028
+base,0.05,299.0,5877,0.677727,0.050876,0.075069
+high,0.1,598.0,5877,0.677727,0.101753,0.150138

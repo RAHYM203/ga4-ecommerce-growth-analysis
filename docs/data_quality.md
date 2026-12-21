@@ -7,7 +7,7 @@ In this data `user_pseudo_id` is a browser or device, not a person. "User" below
 
 **Short answer:** good enough for orders and revenue from 1 November to 25 January, and for cart analysis from
 26 November to 25 January if the basket page is used as a cart signal (problem 9). One automated script must be removed first (problem 10).
-Channel, device and country labels are probably shuffled (problem 11). Profit, return on ad spend and seasonality cannot be answered.
+Channel, device and country values behave as if assigned independently of behaviour, so they cannot be compared (problem 11). Profit, return on ad spend and seasonality cannot be answered.
 
 ## Headline totals
 
@@ -106,12 +106,12 @@ Channel, device and country labels are probably shuffled (problem 11). Profit, r
 - **Could it change a conclusion?** Yes. With them, 62.0% of main-funnel checkouts reach payment; without them, 78.4%.
 - **Source:** [54](../sql/54_scripted_sessions.sql), [55](../sql/55_funnel_without_scripts.sql), [analysis_funnel.py](../src/analysis_funnel.py).
 
-### 11. Channel, country and device labels are probably shuffled between users
-- **What:** the labels do not behave like real ones. Users with a Google ad click ID are labelled paid search as often as others (5.41% against 5.43%). Browser language does not follow country (p = 0.08). The script from problem 10 has the same device, country and channel mix as normal visitors (p = 0.73, 0.42 and 0.79).
+### 11. Channel, country and device values behave as if assigned independently
+- **What:** the labels do not behave like real ones. First sessions with a Google ad click ID are labelled paid search as often as others (5.41% against 5.43%). Browser language does not follow country (p = 0.08). The script from problem 10 has the same device, country and channel mix as normal visitors (p = 0.73, 0.42 and 0.79).
 - **Affected:** every breakdown by `traffic_source`, `geo` or `device`. Hour of day is also flat, between 4.07% and 4.24% of sessions in every hour.
 - **Treatment:** report these breakdowns only to show that they carry no signal.
 - **Could it change a conclusion?** Yes. Equal results for mobile and desktop say nothing about the real store.
-- **Source:** [52](../sql/52_label_checks.sql), [53](../sql/53_language_and_system.sql), [label_checks.py](../src/label_checks.py). Google does not say which fields it shuffled, so this is inferred. It is weakest for device.
+- **Source:** [52](../sql/52_label_checks.sql), [53](../sql/53_language_and_system.sql), [label_checks.py](../src/label_checks.py). Google does not say how it obfuscated these fields, so the cause is not known. The evidence is weakest for device: it rests only on the script. Counts are in [findings.md](findings.md), finding 5.
 
 ## Purchases without ID and revenue
 
@@ -206,7 +206,7 @@ Source: [12](../sql/12_purchase_ids.sql).
 - Profit, margin or return on ad spend: there are no costs.
 - Net sales after returns: refunds are not recorded.
 - Whether a trend is seasonal: there are three months, all around the holidays, and no earlier year.
-- Which channel, country or device performs better: the labels are probably shuffled.
+- Which channel, country or device performs better: the labels behave as if assigned independently (problem 11).
 - Reliable conversion rates by session source, or the true size of paid search.
 - Customer lifetime value or behaviour of real people across devices.
 - Why something happened. This data can suggest what to test, not prove a cause.

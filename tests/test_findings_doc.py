@@ -58,10 +58,21 @@ def claims():
     yield head, [f"{pc(k.rate)} ({pc(k.low)} to {pc(k.high)})", n(u["view"]), n(u["purchase"]), pc(u["purchase"] / u["view"])]
     yield "1. An automated", script_claims()
 
+    e = csv("rule_effect")
+    w, x = e.iloc[0], e.iloc[1]
+    yield "1. An automated", [f"| {label} | {n(w[k])} | {n(x[k])} |" for label, k in (("Sessions", "sessions"), ("Opened a product page", "view"), ("Buying sessions, any path", "buying_sessions"), ("Orders, 1 November to 25 January", "orders_86_days"))]
+    yield "1. An automated", [f"| Revenue, 1 November to 25 January | {usd(w.revenue_86_days)} | {usd(x.revenue_86_days)} |", pc(1 - x.revenue_86_days / w.revenue_86_days)]
+    yield "1. An automated", [f"| {label} | {n(w[b])} ({pc(w[f'{a}_to_{b}'])}) | {n(x[b])} ({pc(x[f'{a}_to_{b}'])}) |" for label, a, b in (("Reached the cart", "view", "cart"), ("Began checkout", "cart", "checkout"), ("Entered payment", "checkout", "payment"), ("Bought", "payment", "purchase"))]
+    cost = csv("rule_cost")
+    normal = [n(v) for v in cost.normal_first_sessions]
+    yield "1. An automated", [f"{normal[0]}, {normal[1]} and {normal[2]} of the 2,378", f"{pc(cost.share_of_removed.min(), 0)} to {pc(cost.share_of_removed.max(), 0)}"]
+
     two, o, p = "2. The largest", csv("opportunity").set_index("leak"), csv("checkout_page_rates")
     yield two, [pc(1 - a("view", "cart").rate), pc(1 - a("cart", "checkout").rate)]
     sign = {g: one(p, visitor=g, from_page="sign-in page", to_page="your information") for g in ("all", "new", "returning")}
     yield two, [n(sign["all"].from_sessions)] + [pc(1 - s.rate) for s in sign.values()]
+    signin, pages = csv("58_").query("page_before == 'basket'"), csv("56_")
+    yield two, [f"In {n(signin.sessions.sum())} sessions", pc(1 - signin.info_later.sum() / signin.sessions.sum()), n(pages[pages.basket_then_info & ~pages.basket_then_signin].sessions.sum()) + " sessions"]
     for leak, k in o.iterrows():
         yield two, [f"| {leak[0].upper() + leak[1:]} | {usd(k.low_revenue)} | {usd(k.base_revenue)} | {usd(k.high_revenue)} | {usd(k.base_low)} to {usd(k.base_high)} |"]
         for name, lift, quality in (("low", 0.02, 0.25), ("base", 0.05, 0.5), ("high", 0.1, 0.75)):
@@ -95,7 +106,14 @@ def claims():
     label, click, lang = csv("label_checks").set_index("check"), csv("label_channel_click_id").set_index("value"), csv("label_country_language").set_index("country")
     paid = f"{pc(click.share_with_click_id['Paid search'], 2)} against {pc(click.share_without_click_id['Paid search'], 2)}"
     language_p = f"p = {label.p['country against browser language, users']:.2f}"
-    yield five, [paid, f"{pc(lang.zh['China'])} against {pc(lang.zh['Germany'])}", language_p]
+    raw = csv("53_").query("pair == 'country and language'")
+    zh = lambda c: f"{n(raw[(raw.a == c) & (raw.b == 'zh')].users.sum())} of {n(lang.users[c])}"
+    size = lambda k: f"p = {label.p[k]:.2f}, V = {label.cramers_v[k]:.3f}"
+    with_id, without_id = click.sessions_with_click_id, click.sessions_without_click_id
+    yield five, [f"{pc(click.share_with_click_id['Paid search'], 2)} are labelled paid search, against {pc(click.share_without_click_id['Paid search'], 2)}", f"{n(with_id['Paid search'])} of {n(with_id.sum())} against {n(without_id['Paid search'])} of {n(without_id.sum())}"]
+    yield five, [f"{pc(lang.zh['China'])} for China, {pc(lang.zh['Germany'])} for Germany, {pc(lang.zh['United States'])} for the United States", f"{zh('China')}, {zh('Germany')} and {zh('United States')}"]
+    yield five, [size("channel against click ID key, first sessions"), size("country against browser language, users")] + [size(f"{k}: scripted against other first sessions") for k in ("country", "channel", "device")]
+    yield five, [f"{n(csv('scripted_totals').users[0])} against {n(label.rows['device: scripted against other first sessions'] - csv('scripted_totals').users[0])} first sessions"]
 
     other, m, f = "Other results", csv("source_missing_by_events").set_index("events_in_session"), csv("paid_search_definitions").set_index("definition")
     yield other, [pc(m.share_missing["3"]), pc(m.share_missing["51+"]), pc(f.rate["labelled cpc"], 2), pc(f.rate["labelled cpc or click ID key"], 2), n(f.sessions["labelled cpc"]), n(f.sessions["labelled cpc or click ID key"])]
@@ -122,9 +140,6 @@ def claims():
     yield robust, [pc(unknown["channel"], 2), pc(unknown["channel_alt"], 2)]
     referral = cd[(cd.channel == "Referral") & (cd.metric == "conversion")].set_index("rule").p_holm
     assert referral["channel_alt"] < 0.05 < referral["channel"]
-
-    w = o.weeks_needed_two_groups
-    yield "A/B test", [n(o.sessions_per_group_for_5pct_lift["checkout to payment"]) + " sessions", pc(1 - sign["all"].rate)] + [f"about {w[k]:.0f} weeks" for k in ("checkout to payment", "cart to checkout", "product page to cart")]
 
     hours, totals = csv("label_hours").iloc[0], csv("scripted_totals").iloc[0]
     yield "10. One automated", script_claims() + [n(totals.sessions)]

@@ -22,6 +22,9 @@ Each choice, with the reason. Evidence is in [data_quality.md](data_quality.md).
 | 2026-12-21 | Main channel rule: first event in the period. Alternative: first known channel | The first event is closest to acquisition; the alternative shows how much hidden values matter |
 | 2026-12-21 | The store's own site as source is Unattributable | It says nothing about where the user came from |
 | 2026-12-21 | Users of one automated script are left out of Phase 3 | They create false checkouts; the rule does not look at the outcome ([54](../sql/54_scripted_sessions.sql)) |
-| 2026-12-21 | No ranking of channels, countries or devices | The labels fail independent checks and are probably shuffled ([52](../sql/52_label_checks.sql), [53](../sql/53_language_and_system.sql)) |
+| 2026-12-21 | No ranking of channels, countries or devices | The labels fail outside checks: they behave as if assigned independently of ad clicks and language ([52](../sql/52_label_checks.sql), [53](../sql/53_language_and_system.sql)) |
 | 2026-12-21 | Opportunity uses relative lifts of 2%, 5% and 10% and a quality discount | There is no experiment to measure them, so they are stated as assumptions |
-| 2026-12-21 | Four narrow tables in the `ga4_growth` dataset, about 60 MB | Later queries become almost free; sandbox tables expire after 60 days and can be rebuilt from SQL files 40 to 44 |
+| 2026-12-21 | The test is planned per user (browser), not per session | A browser must always see the same version, so it is the unit that is randomised |
+| 2026-12-21 | Test eligibility at the sign-in page means opening it straight from the basket | Most views of this page come from the menu or other pages, not from checkout ([58](../sql/58_signin_context.sql)) |
+| 2026-12-21 | Test traffic: 25 December to 18 January as cautious case, 26 November to 18 January as optimistic case | Next quarter follows the holidays; 18 January leaves 7 days of follow-up before revenue goes missing |
+| 2026-12-21 | Five narrow tables in the `ga4_growth` dataset | Later queries become almost free; sandbox tables expire after 60 days and can be rebuilt from SQL files 40 to 45 |

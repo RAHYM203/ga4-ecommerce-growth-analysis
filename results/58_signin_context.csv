@@ -1,0 +1,45 @@
+page_before,page_after,sessions,info_later,purchase_later
+home,home,2051,433,289
+basket,registersuccess,1972,1676,671
+basket,yourinfo,1682,1682,1013
+other,home,1425,373,260
+home,(session ends),1252,0,0
+home,registersuccess,1050,113,47
+(session starts),(session ends),921,0,0
+(session starts),myaccount,824,22,13
+other,registersuccess,778,147,60
+basket,home,707,373,274
+basket,(session ends),524,0,0
+basket,basket,480,127,60
+other,other,441,26,18
+(session starts),home,354,75,48
+basket,other,309,46,16
+other,(session ends),279,0,0
+home,other,262,20,11
+(session starts),registersuccess,182,23,10
+(session starts),other,165,12,7
+basket,register,120,35,9
+basket,forgot_password,83,44,30
+(session starts),basket,63,14,3
+other,basket,53,8,4
+home,basket,52,10,3
+home,forgot_password,47,3,3
+other,register,46,3,2
+home,register,39,3,1
+(session starts),forgot_password,35,3,1
+other,forgot_password,25,2,0
+other,myaccount,21,3,2
+(session starts),register,13,0,0
+other,yourinfo,11,11,4
+myaccount,myaccount,9,1,1
+home,myaccount,8,1,0
+home,yourinfo,4,4,0
+register,register,3,0,0
+register,other,2,0,0
+myaccount,registersuccess,2,0,0
+(session starts),yourinfo,2,2,1
+myaccount,home,1,0,0
+register,home,1,0,0
+myaccount,(session ends),1,0,0
+forgot_password,basket,1,0,0
+register,basket,1,0,0

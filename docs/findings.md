@@ -36,14 +36,36 @@ With them, 62.0% of main-funnel checkouts reach payment. Without them, 78.4% do.
 
 **Recommendation.** Filter this traffic before measuring checkout. Do not start a payment redesign because of the raw funnel.
 
-**Confidence: high** that the pattern is not normal shopping; medium on what it is. The rule looks only at the product page, not at the outcome,
-so it also removes roughly 4 normal sessions a day.
-Source: [54](../sql/54_scripted_sessions.sql), [50](../sql/50_funnel_definitions.sql), [55](../sql/55_funnel_without_scripts.sql).
+**What the rule changes:**
+
+| Measure | All traffic | Without the automated traffic |
+|---|---|---|
+| Sessions | 248,669 | 247,496 |
+| Opened a product page | 28,683 | 27,580 |
+| Reached the cart | 8,246 (28.7%) | 7,231 (26.2%) |
+| Began checkout | 4,383 (53.2%) | 3,442 (47.6%) |
+| Entered payment | 2,719 (62.0%) | 2,697 (78.4%) |
+| Bought | 2,064 (75.9%) | 2,051 (76.0%) |
+| Buying sessions, any path | 3,373 | 3,359 |
+| Orders, 1 November to 25 January | 4,868 | 4,847 |
+| Revenue, 1 November to 25 January | $337,952 | $335,826 |
+
+Revenue hardly changes (0.6%). The step rates in the middle of the funnel change a lot.
+
+**What the rule costs.** It looks only at the product page, not at the outcome, so it also removes some normal visitors.
+Three estimates from the same page after the pattern stopped give 185, 234 and 308 of the 2,378 removed first sessions (8% to 13%):
+the same number a day as afterwards, the same share of product page visits, and the same share without checkout.
+Most of the 21 removed orders probably belong to these visitors.
+
+**Confidence: high** that the pattern is not normal shopping; medium on what it is.
+Source: [54](../sql/54_scripted_sessions.sql), [60](../sql/60_daily_funnel.sql), [61](../sql/61_rule_cost.sql), [rule_effect.py](../src/rule_effect.py).
 
 ## 2. The largest losses come before checkout
 
 **Fact.** 73.8% of product page sessions never reach the cart, and 52.4% of cart sessions never begin checkout. After that, about three in four continue at each step.
 Of the 6,712 sessions that went from the basket to the sign-in page, 36.5% did not reach the information form: 43.4% for new visitors and 29.7% for returning visitors.
+That count includes people who opened the sign-in page later, for example from the menu. In 5,877 sessions the first view of this page came straight from the basket; 32.2% of these did not reach the form.
+Another 1,697 sessions reached the form without opening the sign-in page first.
 
 **Money.** Extra revenue in the 61 days if one step rate improved:
 
@@ -67,7 +89,7 @@ Of the 6,712 sessions that went from the basket to the sign-in page, 36.5% did n
 **Recommendation.** Test the sign-in step and the product page before the payment page.
 
 **Confidence: high** in the order of the losses, **low** in the money.
-Source: [55](../sql/55_funnel_without_scripts.sql), [56](../sql/56_checkout_pages.sql), [analysis_funnel.py](../src/analysis_funnel.py).
+Source: [55](../sql/55_funnel_without_scripts.sql), [56](../sql/56_checkout_pages.sql), [58](../sql/58_signin_context.sql), [analysis_funnel.py](../src/analysis_funnel.py).
 
 ## 3. New visitors finish far less often than returning visitors
 
@@ -109,13 +131,21 @@ Returning visitors make 25.5% of sessions but 62.5% of buying sessions.
 | Paid search | 13,268 | 1.46% (1.27% to 1.66%) | $1.25 ($0.95 to $1.59) | $74.39 | 4.9% |
 | Unattributable | 60,255 | 1.86% (1.76% to 1.97%) | $1.60 ($1.46 to $1.75) | $70.37 | 28.7% |
 
-The labels themselves fail simple checks:
+The labels themselves fail simple checks. Real labels should pass all of them:
 
-- Users with a Google ad click ID are labelled paid search as often as users without one (5.41% against 5.43%).
-- Users labelled China use a Chinese browser language about as often as users labelled Germany (4.0% against 3.1%). Country and language are unrelated (p = 0.08).
-- The script from finding 1 shows the same mix of devices, countries and channels as normal visitors.
+| Check | What real labels would show | What the data shows | Counts | Test |
+|---|---|---|---|---|
+| Channel and ad click | First sessions with a Google ad click ID are mostly paid search | 5.41% are labelled paid search, against 5.43% without a click ID | 3,057 of 56,520 against 10,986 of 202,340 | p = 0.21, V = 0.005 |
+| Country and language | Browsers labelled China use Chinese far more often | 4.0% for China, 3.1% for Germany, 3.7% for the United States | 181 of 4,539, 150 of 4,803 and 4,283 of 116,685 | p = 0.08, V = 0.007 |
+| Automated traffic and country | One robot has one or a few countries | The same country mix as normal visitors | 2,378 against 124,742 first sessions | p = 0.42, V = 0.010 |
+| Automated traffic and channel | One robot has one channel | The same channel mix | the same sessions | p = 0.79, V = 0.004 |
+| Automated traffic and device | One robot has one device type | The same device mix | the same sessions | p = 0.73, V = 0.002 |
 
-**Interpretation.** Google probably shuffled these fields between users to protect privacy. Equal results across groups are then expected and say nothing about the real store.
+V is Cramer's V: 0 means unrelated, 1 means that one field fixes the other. With this many rows even a weak link would show.
+
+**Interpretation.** Channel values behave as if assigned independently of ad clicks, and country values as if assigned independently of browser language.
+All three labels behave as if assigned independently of the automated traffic. Google says the sample is obfuscated but not how, so the cause is not known.
+If labels are independent of behaviour, equal results across groups are expected and say nothing about the real store.
 
 **Recommendation.** Do not move marketing budget or prioritise mobile because of this data.
 
@@ -155,15 +185,12 @@ The alternative rule favours users with many events, because they have more chan
 
 ## A/B test candidates
 
-Test length assumes two equal groups, 80% power, a 5% relative lift in the step rate and traffic of 4 to 24 January. Sessions of one user are related, so real tests need somewhat longer.
-
-1. **Shorter information form** (checkout to payment), reported separately for new visitors. Shortest test: 1,829 sessions per group, about 7 weeks for all visitors together. New visitors alone need longer.
-2. **Buying without signing in, or a clearer sign-in page** (cart to checkout). It targets the 36.5% who stop at sign-in. For the whole cart step the test needs about 16 weeks, so measure it on sessions that reach the sign-in page.
-3. **A more visible add-to-cart area on product pages** (product page to cart). Largest group of leavers, about 12 weeks. `add_to_cart` tracking on product pages must be fixed first.
+Three pages are worth testing: the sign-in page, the information form and the product page.
+They are compared per user, with test length and choice, in [ab_test_plan.md](ab_test_plan.md).
 
 ## Limits
 
-- Obfuscation: labels are probably shuffled, revenue is rounded, and hours of the day are flat, so nothing is said about time of day.
+- Obfuscation: channel, country and device values behave as if assigned independently of behaviour, revenue is rounded, and hours of the day are flat, so nothing is said about time of day.
 - A basket page view can be an empty basket.
 - Other scripts may remain. Only one clear pattern was found.
 - This is observational data. It shows where to test, not what works.
