@@ -17,7 +17,7 @@ Even a success is small: $206 more sales a week with the traffic after Christmas
 **Risks**
 
 - More people on the form does not prove more sales: the test can rule out only a fall in buyers from 29.7% to 26.2% (3.5 points, our safety limit). A loss of almost $695 a week could go unseen, so 1 in 5 users should keep the old page for another quarter.
-- With this lower traffic the test needs 12 weeks, plus one for late purchases.
+- The test needs 12 weeks, plus one for late purchases.
 - The data cannot show which channel, country or device works best.
 
 **Decision needed**

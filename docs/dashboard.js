@@ -242,7 +242,7 @@ function texts() {
   $("reason").textContent = `In ${int(all)} visits they came straight from the cart, and in ${int(all - on)} of these they did not reach the name and address form. We do not know why. Some may only have wanted to sign in.`;
   const user = k => data.test_candidates.find(r => r.candidate === k && r.period === "full").purchase_rate, first = data["63_signin_to_form_by_visitor"].find(r => r.visitor === "new");
   $("closer").textContent = `People at the sign-in page are closer to buying: ${pct(user("sign-in page"))} buy within 7 days, against ${pct(user("product page"))} of people on a product page.`;
-  $("guest-signs").textContent = `The data suggests that they may: in ${int(first.straight_to_form)} of ${int(first.sessions)} first visits, people went straight from the sign-in page to the name and address form.`;
+  $("guest-signs").textContent = `The data suggests that they may: of ${int(first.sessions)} first visits that came from the cart to the sign-in page, ${int(first.straight_to_form)} went straight on to the name and address form.`;
   $("end-rule").textContent = `after ${a.weeks} weeks and one week of waiting, keep the new page only if clearly more people reach the form, purchases stay above the safety limit, and neither sales nor visits to the payment page clearly fell. Otherwise go back to the old page.`;
   list($("plan"), [
     `The test compares two groups of ${int(a.per_group)} users. It takes ${a.weeks} weeks with the lower traffic seen after Christmas and ${b.weeks_for_planned_sample} weeks with the average of 26 November to 18 January, plus one week to wait for late purchases.`,
