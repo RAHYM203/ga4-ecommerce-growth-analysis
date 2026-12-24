@@ -59,7 +59,7 @@ straight from a list, so they never open a product page. Source: [50](../sql/50_
 
 ## Tables
 
-Built once in the BigQuery sandbox, from SQL files [41](../sql/41_table_sessions.sql) to [47](../sql/47_table_scripted_users.sql).
+Built once in the BigQuery sandbox, from SQL files [41](../sql/41_table_sessions.sql) to [47](../sql/47_table_scripted_users.sql). The view funnel_sessions ([48](../sql/48_view_funnel_sessions.sql)) adds the funnel rules to the sessions table.
 
 | Table | One row per | Rows |
 |---|---|---|

@@ -32,3 +32,4 @@ Each choice, with the reason. Evidence is in [data_quality.md](data_quality.md).
 | 2026-12-21 | Seven narrow tables in the `ga4_growth` dataset | Later queries become almost free; sandbox tables expire after 60 days and can be rebuilt from SQL files 40 to 47 |
 | 2026-12-22 | Check the live site and the tracking first; the test is a conditional second step | Guest checkout may already exist, the checkout click is not recorded, and the test can miss a loss larger than its gain ([plan](ab_test_plan.md)) |
 | 2026-12-22 | The business sets the purchase limit from a weekly loss it can accept | 3.5 points is only the smallest limit that 12 weeks can check |
+| 2026-12-24 | The funnel rules live in one view, [48](../sql/48_view_funnel_sessions.sql) | Several queries repeated the same patterns, so a change could have missed one. The rerun queries gave the saved results |

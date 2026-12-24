@@ -55,6 +55,7 @@ Claude, an AI assistant, wrote the SQL, code, charts and text and ran the review
 | Query | What it does |
 |---|---|
 | [41_table_sessions.sql](sql/41_table_sessions.sql) | Turns events into one row per visit, with the shopping steps in time order |
+| [48_view_funnel_sessions.sql](sql/48_view_funnel_sessions.sql) | Defines the funnel rules once, for the queries that count the main funnel |
 | [55_funnel_without_scripts.sql](sql/55_funnel_without_scripts.sql) | Counts the main funnel for new and returning visitors |
 | [59_test_candidates.sql](sql/59_test_candidates.sql) | Follows users for 7 days after each page that could be tested |
 
@@ -104,7 +105,7 @@ The full run reads about 54 GB. Every query is dry-run and logged in `results/qu
 
 | Folder | Content |
 |---|---|
-| `sql/` | Queries: 00 to 31 audit, 40 to 47 tables, 50 to 68 analysis |
+| `sql/` | Queries: 00 to 31 audit, 40 to 48 tables and one view, 50 to 69 analysis |
 | `src/` | Query runner, statistics, charts, memo, dashboard data |
 | `results/` | Saved query results and statistics |
 | `docs/` | Findings, [metrics](docs/metrics.md), [decisions](docs/decisions.md), memo, dashboard |

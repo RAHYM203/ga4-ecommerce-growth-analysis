@@ -1,4 +1,4 @@
-"""Copy the CSV files and the two SQL files that the dashboard shows into docs/dashboard_data.js, text unchanged. A script file also works without a web server."""
+"""Copy the CSV files and the three SQL files that the dashboard shows into docs/dashboard_data.js, text unchanged. A script file also works without a web server."""
 
 import json
 
@@ -28,6 +28,7 @@ FILES = [
 ]
 SQL = {
     "SQL: the table with one row for each visit": "41_table_sessions",
+    "SQL: the funnel rules": "48_view_funnel_sessions",
     "SQL: the funnel": "55_funnel_without_scripts",
 }
 

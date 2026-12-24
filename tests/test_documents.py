@@ -326,7 +326,7 @@ def test_readme():
         f"about {log:.0f} GB",
         f"{n(clean.sessions)} visits",
     ]
-    check("README.md", read("README.md"), figures, "2 4 5 7 12 13 2,000 3.12 00 31 40 41 47 50 55 59 68")
+    check("README.md", read("README.md"), figures, "2 4 5 7 12 13 2,000 3.12 00 31 40 41 48 50 55 59 69")
 
 
 def find_browser():

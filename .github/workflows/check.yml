@@ -1,4 +1,4 @@
-# Rebuilds charts, memo and dashboard data from results/ and runs the document tests. Needs no Google account.
+# Rebuilds charts, memo and dashboard data from results/ and runs the document tests. Also checks the SQL layout. Needs no Google account.
 name: Offline build and tests
 on:
   push:
@@ -17,4 +17,6 @@ jobs:
           python-version: "3.14"
           cache: pip
       - run: python -m pip install -r requirements.txt
+      - run: python -m pip install sqlfluff==4.6.1
+      - run: sqlfluff lint sql
       - run: python build.py --offline

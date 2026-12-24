@@ -56,6 +56,8 @@ def script_claims():
 
 def claims():
     r, diff, sql = csv("funnel_rates"), csv("funnel_differences"), csv("55_").set_index("visitor")
+    ties = csv("69_").set_index("visitor")
+    assert (ties.cart_strictly_later == sql.cart).all() and (ties.product_view == sql.product_view).all()
     a = lambda x, y, g="all", d="all": one(r, dimension=d, group=g, from_step=x, to_step=y)
     steps = [("sessions", "view"), ("view", "cart"), ("cart", "checkout"), ("checkout", "payment"), ("payment", "purchase")]
     for (x, y), column in zip(steps, ("product_view", "cart", "checkout", "payment", "purchase")):

@@ -7,7 +7,7 @@ Money is for the observed window only and is never annualised. Definitions are i
 
 ## Main funnel
 
-Sessions that did each step in time order. Tied events count as in order. "Product view" means a recorded `view_item` event for a product page.
+Sessions that did each step in time order. Tied events count as in order; counting only cart signals strictly later than the product view gives the same cart sessions ([69](../sql/69_tie_order_check.sql)). "Product view" means a recorded `view_item` event for a product page.
 
 | Step | Sessions | Share of previous step | 95% interval |
 |---|---|---|---|
