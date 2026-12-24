@@ -25,9 +25,11 @@ const sum = rows => Object.fromEntries(COLUMNS.map(c => [c, rows.reduce((t, r) =
 const NS = "http://www.w3.org/2000/svg";
 function svg(box, height, label) {
   box.replaceChildren();
-  const width = Math.max(box.clientWidth, 260), el = document.createElementNS(NS, "svg");
+  // Charts are drawn in units that grow with the text size of the browser.
+  const space = Math.max(box.clientWidth, 260), scale = Math.max(1, Math.min(parseFloat(getComputedStyle(document.documentElement).fontSize) / 16, space / 260));
+  const width = space / scale, el = document.createElementNS(NS, "svg");
   el.setAttribute("viewBox", `0 0 ${width} ${height}`);
-  el.setAttribute("height", height);
+  el.setAttribute("height", height * scale);
   el.setAttribute("role", "group");
   el.setAttribute("aria-label", `${label}. Use the arrow keys to move between values.`);
   el.addEventListener("keydown", moveFocus);
@@ -174,9 +176,12 @@ function funnel(t, who) {
     if (narrow) add("text", { x: 0, y: y + 13 }, share ? `${label}: ${share}` : label);
     else { add("text", { x: left - 12, y: y + (share ? 16 : 24), "text-anchor": "end", class: "value" }, label); if (share) add("text", { x: left - 12, y: y + 33, "text-anchor": "end" }, share); }
     const top = narrow ? y + 20 : y + 8;
-    if (i === worst && before > t[key]) add("path", { d: barRight(left, top, room * before / max, 22), fill: "var(--note)" });
+    const lost = i === worst && before > t[key] ? room * before / max - w - 2 : 0, inside = lost > 0 && w >= 56;
     add("path", { d: barRight(left, top, w, 22), fill: COLOUR[who] });
-    add("text", { x: left + w + 8, y: top + 16, class: "value" }, int(t[key]));
+    if (lost > 0) add("path", { d: barRight(left + w + 2, top, lost, 22), fill: "var(--loss)" });
+    if (lost >= 170) add("text", { x: left + w + 10, y: top + 16, class: "on" }, `${int(before - t[key])} did not go on`);
+    if (inside) add("text", { x: left + w - 8, y: top + 16, "text-anchor": "end", class: "on" }, int(t[key]));
+    else add("text", { x: left + w + Math.max(lost, 0) + 8, y: top + 16, class: "value" }, int(t[key]) + (lost > 0 ? " did" : ""));
     tip(add("rect", { x: 0, y, width, height: row - 4, class: "hit" }), `${label}\n${int(t[key])} visits` + (share ? `\n${share}` : ""));
   });
   table($("funnel-table"), "Visits at each step of the funnel", ["Step", "Visits", "Of the step before"], STEPS.map(([k, l], i) => [l, int(t[k]), i ? pct(t[k] / t[STEPS[i - 1][0]]) : ""]));
@@ -248,10 +253,14 @@ function changed(e) {
 // ---- fixed parts ----
 function path() {
   const t = sum(data["60_daily_funnel"].filter(r => r.day >= 20201126 && r.day <= 20210125 && r.scripted === "False")), all = t.product_view;
-  const parts = [["Did not go on to the cart", all - t.cart, "var(--accent)"], ["Cart, but no checkout", t.cart - t.checkout, "var(--raw)"], ["Checkout, but no payment", t.checkout - t.payment, "var(--raw)"], ["Payment, but no purchase", t.payment - t.purchase, "var(--raw)"], ["Bought", t.purchase, "var(--returning)"]];
+  const parts = [["Did not go on to the cart", all - t.cart, "var(--loss)"], ["Cart, but no checkout", t.cart - t.checkout, "var(--raw)"], ["Checkout, but no payment", t.checkout - t.payment, "var(--raw)"], ["Payment, but no purchase", t.payment - t.purchase, "var(--raw)"], ["Bought", t.purchase, "var(--all)"]];
   $("path-title").textContent = `How far ${int(all)} visits with a recorded product view went`;
   const block = colour => { const i = document.createElement("i"); i.style.background = colour; return i; };
   $("path-bar").replaceChildren(...parts.map(([, n, colour]) => { const i = block(colour); i.style.flex = `${n} 1 0`; return i; }));
+  // The first part carries its own label, so the list shows it only to screen readers.
+  const big = document.createElement("b");
+  big.textContent = `${int(all - t.cart)} `;
+  $("path-bar").firstChild.append(big, `did not go on to the cart, ${pct(1 - t.cart / all)}`);
   $("path-list").replaceChildren(...parts.map(([name, n, colour]) => {
     const li = document.createElement("li"), value = document.createElement("strong"), label = document.createElement("span");
     value.textContent = int(n); label.append(block(colour), `${name}, ${pct(n / all)}`); li.append(value, label); return li;
@@ -293,6 +302,11 @@ function cohorts() {
     const c = rows.find(r => r.cohort_week_start === starts[i] && r.week === w + 1);
     if (c) td.style.background = `rgba(var(--heat),${(0.4 * c.retention / max).toFixed(3)})`;
   }));
+  // On a phone the number of new users moves under the week, so that all columns fit.
+  for (const tr of $("cohorts").querySelectorAll("tbody tr")) {
+    const n = document.createElement("small");
+    n.textContent = `${tr.cells[1].textContent} new`; tr.cells[0].append(n);
+  }
   const box = $("cohorts"), wide = box.scrollWidth > box.clientWidth + 1; // only a table that scrolls needs a tab stop
   for (const [k, v] of [["tabindex", "0"], ["role", "region"], ["aria-label", "Returning users by week of first visit"]]) wide ? box.setAttribute(k, v) : box.removeAttribute(k);
 }
@@ -353,10 +367,17 @@ function texts() {
   $("missing-views").textContent = `The 95% interval of the ${pct(main.rate)} that go on to the cart is ${pct(main.low)} to ${pct(main.high)}. Another ${int(v.reduce((t, r) => t + r.sessions, 0))} visits opened a product page, but the view was not recorded. ${int(dino)} of them opened the page of one T-shirt, almost always nothing else. With them, ${pct(count("cart") / count("sessions"))} of product page visits go on to the cart instead of 26%. Use the 26% to compare steps; the true share may be lower.`;
 }
 
+// Marks the section on screen in the navigation.
+function place() {
+  const links = [...document.querySelectorAll("nav a")], atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  const current = atEnd ? links.at(-1) : links.filter(a => document.querySelector(a.hash).getBoundingClientRect().top <= innerHeight / 3).at(-1) || links[0];
+  for (const a of links) a === current ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
+}
 const fixed = () => { automated(); cohorts(); channels(); };
 function start() {
   document.documentElement.classList.add("ready"); // shows the parts that need the data, so that the charts can measure their width
-  readAddress(); texts(); path(); sql(); fixed(); filtered();
+  readAddress(); texts(); path(); sql(); fixed(); filtered(); place();
+  addEventListener("scroll", place, { passive: true });
   $("filters").addEventListener("input", changed);
   $("filters").addEventListener("submit", e => e.preventDefault());
   $("reset-filters").addEventListener("click", () => { $("filters").reset(); filtered(); $("period").focus(); });
