@@ -15,9 +15,18 @@ const show = (d, year) => toDate(d).toLocaleDateString("en-GB", { day: "numeric"
 const range = (a, b, year) => a === b ? show(a, year) : `${show(a, year)} to ${show(b, year)}`;
 const COLUMNS = ["sessions", "product_view", "cart", "checkout", "payment", "purchase", "buying_sessions", "orders", "revenue"];
 const STEPS = [["product_view", "Product view recorded"], ["cart", "Reached the cart"], ["checkout", "Began checkout"], ["payment", "Entered payment"], ["purchase", "Bought"]];
-const COLOUR = { all: "var(--all)", new: "var(--new)", returning: "var(--returning)" };
-const SHAPE = { all: "circle", new: "square", returning: "triangle" };
 const NAME = { all: "All visitors", new: "New visitors", returning: "Returning visitors" };
+// The numbers above the chart. Numbers that grow with the length of a week are drawn as an average per day.
+const daily = key => r => r[key] / r.days;
+const METRICS = {
+  rate: { name: "Buying rate", verb: "was", total: t => pct(t.buying_sessions / t.sessions, 2), week: r => r.buying_sessions / r.sessions, format: v => pct(v, 2), axis: v => pct(v, v && v < 0.01 ? 1 : 0), low: true, note: "Visits with a purchase as a share of all visits, by week." },
+  visits: { name: "Visits", verb: "were", total: t => int(t.sessions), week: daily("sessions"), format: int, axis: int, note: "Average visits a day, by week." },
+  buying: { name: "Visits that buy", verb: "were", total: t => int(t.buying_sessions), week: daily("buying_sessions"), format: v => v.toFixed(1), axis: v => String(+v.toFixed(1)), note: "Average number a day, by week." },
+  orders: { name: "Orders", verb: "were", total: t => int(t.orders), week: daily("orders"), format: v => v.toFixed(1), axis: v => String(+v.toFixed(1)), note: "Average orders a day, by week." },
+  revenue: { name: "Revenue", verb: "was", total: t => usd(t.revenue), week: daily("revenue"), format: v => usd(v), axis: v => usd(v), note: "Average US dollars a day, by week, before refunds and without tax." },
+  value: { name: "Average order", verb: "was", total: t => usd(t.revenue / t.orders, 2), week: r => r.revenue / r.orders, format: v => usd(v, 2), axis: v => usd(v), note: "Revenue divided by orders, by week, before refunds and without tax." },
+};
+const make = (tag, className, ...content) => { const n = document.createElement(tag); if (className) n.className = className; n.append(...content); return n; };
 
 const sum = rows => Object.fromEntries(COLUMNS.map(c => [c, rows.reduce((t, r) => t + r[c], 0)]));
 
@@ -55,33 +64,27 @@ function moveFocus(e) {
   hits[to].focus();
 }
 let owner = null; // the focused value whose tooltip is open
-const hideTip = () => { $("tip").hidden = true; owner = null; };
+const hideTip = () => { $("tip").hidden = true; owner = null; document.querySelectorAll(".cross").forEach(n => n.setAttribute("visibility", "hidden")); };
 function placeTip(node, text, e = {}) {
   const t = $("tip"), r = node.getBoundingClientRect(), x = e.clientX ?? r.left + r.width / 2, y = e.clientY ?? r.top;
   t.textContent = text; t.hidden = false;
   t.style.left = Math.max(8, Math.min(x + 12, innerWidth - t.offsetWidth - 8)) + "px";
   t.style.top = Math.max(8, y - t.offsetHeight - 12) + "px";
 }
-function tip(node, text) {
-  const move = e => { owner = null; placeTip(node, text, e); };
+function tip(node, text, show = () => {}) {
+  const move = e => { owner = null; placeTip(node, text, e); show(); };
   node.setAttribute("role", "img");
   node.setAttribute("tabindex", node.parentNode.querySelector(".hit") === node ? "0" : "-1");
   node.setAttribute("aria-label", text.replace(/\n/g, ", "));
   node.addEventListener("pointermove", move);
   node.addEventListener("pointerdown", move);
-  node.addEventListener("focus", () => { if (node.matches(":focus-visible")) { owner = [node, text]; placeTip(node, text); } });
+  node.addEventListener("focus", () => { if (node.matches(":focus-visible")) { owner = [node, text]; placeTip(node, text); show(); } });
   for (const e of ["pointerleave", "blur"]) node.addEventListener(e, hideTip);
 }
 // Escape closes the tooltip. Scrolling closes it too, unless it belongs to the focused value: then it moves along.
 addEventListener("keydown", e => { if (e.key === "Escape") hideTip(); });
 addEventListener("scroll", () => { if (owner) placeTip(...owner); else hideTip(); }, { capture: true, passive: true });
-function marker(shape, x, y, r = 5) {
-  if (shape === "square") return `M${x - r},${y - r}h${2 * r}v${2 * r}h${-2 * r}z`;
-  if (shape === "triangle") return `M${x},${y - r - 1}l${r + 1},${2 * r + 1}h${-2 * r - 2}z`;
-  return `M${x - r},${y}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0z`;
-}
 const barRight = (x, y, w, h) => { const r = Math.min(4, w); return `M${x},${y}h${w - r}q${r},0 ${r},${r}v${h - 2 * r}q0,${r} ${-r},${r}h${r - w}z`; };
-const barUp = (x, y, w, h) => { const r = Math.min(4, h); return `M${x},${y + h}v${r - h}q0,${-r} ${r},${-r}h${w - 2 * r}q${r},0 ${r},${r}v${h - r}z`; };
 function table(box, title, head, rows) {
   const make = (tag, text, scope) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (scope) n.scope = scope; return n; };
   const t = make("table"), h = make("thead"), b = make("tbody"), first = make("tr");
@@ -91,23 +94,76 @@ function table(box, title, head, rows) {
   t.append(make("caption", title), h, b);
   box.replaceChildren(t);
 }
-function legend(box, items) {
-  box.replaceChildren(...items.map(([name, colour, shape = "square"]) => {
-    const s = document.createElement("span"), icon = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path");
-    for (const [k, v] of Object.entries({ width: 14, height: 14, "aria-hidden": "true" })) icon.setAttribute(k, v);
-    p.setAttribute("d", marker(shape, 7, 7)); p.setAttribute("fill", colour);
-    icon.append(p); s.append(icon, name); return s;
-  }));
-}
 const list = (box, items) => box.replaceChildren(...items.map(t => { const li = document.createElement("li"); li.textContent = t; return li; }));
 function ticks(max, count = 4) {
   const raw = max / count, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw);
   return Array.from({ length: Math.ceil(max / step - 1e-9) + 1 }, (_, i) => i * step);
 }
 
+// ---- the stream: its thickness is the number of visits ----
+// Shapes are described by the distance along the stream and across it. On a narrow page the two swap, so the stream runs down.
+function stream(forced) {
+  $("stream").classList.toggle("play", !$("stream").firstElementChild); // only the first drawing moves
+  const t = sum(data["60_daily_funnel"].filter(r => r.day >= 20201126 && r.day <= 20210125 && r.scripted === "False")), all = t.product_view;
+  const steps = [[all, "viewed a product"], [t.cart, "reached the cart"], [t.checkout, "began checkout"], [t.payment, "entered payment"], [t.purchase, "bought"]];
+  const ends = ["stopped before the cart", "stopped at the cart", "stopped at checkout", "stopped at payment"];
+  $("path-title").textContent = `How far ${int(all)} visits with a recorded product view went`;
+  list($("path-list"), [...steps.map(([n, name]) => `${int(n)} ${name}`), ...ends.map((name, i) => `${int(steps[i][0] - steps[i + 1][0])} ${name}, ${pct((steps[i][0] - steps[i + 1][0]) / all)}`)]);
+
+  const box = $("stream");
+  box.replaceChildren();
+  const space = forced || box.clientWidth, k = forced ? 1 : Math.max(1, Math.min(parseFloat(getComputedStyle(document.documentElement).fontSize) / 16, space / 340));
+  const W = space / k, flat = W >= 1160, text = Math.min(W, 1280), edge = flat ? (W - text) / 2 + 40 : W < 600 ? 20 : 40;
+  const size = 300, h = steps.map(([n]) => size * n / all), lost = h.slice(1).map((v, i) => h[i] - v), r = flat ? 20 : 14;
+  const top = flat ? 78 : 66, base = flat ? 0 : edge, out = flat ? top + size + 92 : W; // where the lost visits leave the drawing
+  // Where each group of lost visits starts to turn away, and where each step has its label.
+  const turn = [], label = [flat ? edge : 0];
+  if (flat) {
+    turn.push(edge + 250);
+    const first = turn[0] + r + lost[0] + 48, last = edge + text - 80 - 128, gap = (last - first) / 3;
+    for (let i = 1; i < 5; i++) label.push(first + gap * (i - 1));
+    for (let i = 1; i < 4; i++) turn.push(label[i] + 34);
+  } else {
+    turn.push(top + 54);
+    for (let i = 1; i < 5; i++) { label.push(turn[i - 1] + r + lost[i - 1] + (i > 1 ? 70 : 26)); if (i < 4) turn.push(label[i] + 40); }
+  }
+  const H = flat ? out : label[4] + 64, L = flat ? W : H;
+  const el = document.createElementNS(NS, "svg");
+  for (const [a, v] of Object.entries({ viewBox: `0 0 ${W} ${H}`, height: H * k, preserveAspectRatio: "xMinYMin", class: flat ? "flat" : "down" })) el.setAttribute(a, v);
+  const add = (tag, attrs, words) => { const n = document.createElementNS(NS, tag); for (const [a, v] of Object.entries(attrs)) n.setAttribute(a, v); if (words) n.textContent = words; el.append(n); return n; };
+  const at = (along, across) => flat ? `${along},${top + across}` : `${base + across},${along}`;
+  const arc = (radius, turnRight, to) => `A${radius},${radius} 0 0 ${+(turnRight === flat)} ${to}`;
+  const start = flat ? 0 : top;
+  const flow = add("g", { class: "flow" });
+  h.forEach((v, i) => { // visits that are still there
+    const from = i ? turn[i - 1] - 1 : start, to = i < 4 ? turn[i] : L;
+    flow.append(add("path", { d: `M${at(from, 0)}L${at(to, 0)}L${at(to, v)}L${at(from, v)}Z`, fill: "var(--keep)", "data-kept": v }));
+  });
+  lost.forEach((T, i) => { // visits that leave before the next step
+    const d = turn[i], from = i ? d : flat ? edge - 24 : top + 14, u = h[i + 1], R = r + T, end = out - (flat ? top : base);
+    flow.append(add("path", { d: `M${at(from, u)}L${at(d, u)}${arc(R, true, at(d + R, u + R))}L${at(d + R, end)}L${at(d + r, end)}L${at(d + r, u + R)}${arc(r, false, at(d, u + T))}L${at(from, u + T)}Z`, fill: "var(--lost)", "data-lost": T }));
+    flow.append(add("path", { d: `M${at(from, u + T)}L${at(from, u)}L${at(d + 1, u)}`, fill: "none", stroke: "var(--page)", "stroke-width": 2 })); // a thin gap between the two colours
+  });
+  const words = (x, y, number, name, cls = "") => { add("text", { x, y, class: "number " + cls }, number); add("text", { x, y: y + 22, class: "name " + cls }, name); };
+  steps.forEach(([n, name], i) => {
+    if (flat) words(label[i], 34, int(n), name);
+    else words(i ? base + h[1] + 18 : base, i ? label[i] + 4 : 24, int(n), name);
+  });
+  lost.forEach((T, i) => {
+    const n = int(steps[i][0] - steps[i + 1][0]), share = pct((steps[i][0] - steps[i + 1][0]) / all);
+    if (!i) {
+      const x = flat ? edge : base + h[1] + 18, y = flat ? top + h[1] + 104 : top + 74;
+      add("text", { x, y, class: "big on" }, n); add("text", { x, y: y + 28, class: "name on" }, ends[0]); add("text", { x, y: y + 50, class: "name on" }, `${share} of these visits`);
+    } else if (flat) words(turn[i] + r + T + 12, out - 34, n, `${ends[i].replace("stopped ", "")}, ${share}`);
+    else if (T > 30) add("text", { x: base + h[1] + 18, y: turn[i] + r + T / 2 + 5, class: "name on strong" }, `${n} ${W < 350 ? ends[i].replace("stopped ", "") : ends[i]}, ${share}`);
+    else add("text", { x: base + h[1] + 18, y: turn[i] + r + T + 20, class: "name" }, `${n} ${ends[i]}, ${share}`);
+  });
+  box.append(el);
+}
+
 // ---- parts that follow the filters ----
 const FIRST = "2020-11-26", LAST = "2021-01-25", iso = d => String(d).replace(/(\d{4})(\d\d)(\d\d)/, "$1-$2-$3");
-const visitor = () => document.querySelector("[name=visitor]:checked").value;
+const chosen = name => document.querySelector(`[name=${name}]:checked`).value, visitor = () => chosen("visitor");
 let dates = null; // the last valid dates: they stay in use while the fields hold an error
 function readDates() {
   const own = $("period").value === "custom", [a, b] = own ? [$("from").value, $("to").value] : $("period").value.split("-").map(iso);
@@ -134,6 +190,7 @@ function saveToAddress(s) {
   if (s.who !== "all") q.set("visitors", s.who);
   if ($("scripted").checked) q.set("automated", "1");
   $("reset-filters").disabled = !String(q) && $("period").value !== "custom";
+  if (chosen("metric") !== "rate") q.set("metric", chosen("metric")); // a choice of view, so the reset leaves it alone
   try { history.replaceState(null, "", (String(q) ? "?" + q : location.pathname) + location.hash); } catch { /* some browsers forbid this for local files */ }
 }
 function readAddress() {
@@ -146,6 +203,7 @@ function readAddress() {
   }
   if (who === "new" || who === "returning") document.querySelector(`[name=visitor][value=${who}]`).checked = true;
   $("scripted").checked = q.get("automated") === "1";
+  if (Object.hasOwn(METRICS, q.get("metric") || "")) document.querySelector(`[name=metric][value=${q.get("metric")}]`).checked = true;
 }
 function weeks(rows) {
   const out = new Map();
@@ -156,92 +214,82 @@ function weeks(rows) {
   }
   return [...out].sort((a, b) => a[0] - b[0]).map(([key, r]) => ({ first: Math.min(...r.map(x => x.day)), last: Math.max(...r.map(x => x.day)), days: new Set(r.map(x => x.day)).size, ...sum(r) }));
 }
-function tiles(t) {
-  const items = [["Visits", int(t.sessions)], ["Visits that buy", int(t.buying_sessions)], ["Buying rate", pct(t.buying_sessions / t.sessions, 2)], ["Orders", int(t.orders)], ["Revenue", usd(t.revenue)], ["Average order", usd(t.revenue / t.orders, 2)]];
-  $("tiles").replaceChildren(...items.map(([k, v]) => {
-    const d = document.createElement("div"), a = document.createElement("dt"), b = document.createElement("dd");
-    a.textContent = k; b.textContent = v; d.append(a, b); return d;
+const span = k => `${range(k.first, k.last)} (${k.days} ${k.days === 1 ? "day" : "days"})`;
+function metricButtons() {
+  $("metrics").append(...Object.entries(METRICS).map(([key, m], i) => {
+    const input = make("input"), line = document.createElementNS(NS, "svg");
+    Object.assign(input, { type: "radio", name: "metric", value: key, defaultChecked: !i });
+    for (const [a, v] of Object.entries({ viewBox: "0 0 96 28", "aria-hidden": "true" })) line.setAttribute(a, v);
+    line.append(document.createElementNS(NS, "path"));
+    return make("label", "", input, make("span", "metric", make("span", "", m.name), make("strong"), line));
   }));
 }
-function funnel(t, who) {
-  $("funnel-title").textContent = `${pct(t.cart / t.product_view, 0)} of visits with a product view go on to the cart, ${pct(t.purchase / t.product_view, 0)} end with a purchase`;
-  $("funnel-note").textContent = `In total ${int(t.buying_sessions)} visits ended with a purchase; ${int(t.purchase)} of them followed this exact path. The others added products from a list or have no recorded product view.`;
-  const losses = STEPS.slice(1).map(([key], i) => t[STEPS[i][0]] - t[key]), worst = losses.indexOf(Math.max(...losses)) + 1;
-  $("funnel-loss").textContent = losses[worst - 1] ? `Largest loss: ${int(losses[worst - 1])} visits stopped after "${STEPS[worst - 1][1]}".` : "";
-  const row = 52, { width, add } = svg($("funnel"), STEPS.length * row + 4, "Funnel from product view to purchase"), narrow = width < 560;
-  const left = narrow ? 0 : 190, room = width - left - 64, max = t.product_view || 1;
-  STEPS.forEach(([key, label], i) => {
-    const y = i * row + 4, w = Math.max(room * t[key] / max, 1), before = i ? t[STEPS[i - 1][0]] : null;
-    const share = i ? `${pct(t[key] / before)} of the step before` : "";
-    if (narrow) add("text", { x: 0, y: y + 13 }, share ? `${label}: ${share}` : label);
-    else { add("text", { x: left - 12, y: y + (share ? 16 : 24), "text-anchor": "end", class: "value" }, label); if (share) add("text", { x: left - 12, y: y + 33, "text-anchor": "end" }, share); }
-    const top = narrow ? y + 20 : y + 8;
-    const lost = i === worst && before > t[key] ? room * before / max - w - 2 : 0, inside = lost > 0 && w >= 56;
-    add("path", { d: barRight(left, top, w, 22), fill: COLOUR[who] });
-    if (lost > 0) add("path", { d: barRight(left + w + 2, top, lost, 22), fill: "var(--loss)" });
-    if (lost >= 170) add("text", { x: left + w + 10, y: top + 16, class: "on" }, `${int(before - t[key])} did not go on`);
-    if (inside) add("text", { x: left + w - 8, y: top + 16, "text-anchor": "end", class: "on" }, int(t[key]));
-    else add("text", { x: left + w + Math.max(lost, 0) + 8, y: top + 16, class: "value" }, int(t[key]) + (lost > 0 ? " did" : ""));
-    tip(add("rect", { x: 0, y, width, height: row - 4, class: "hit" }), `${label}\n${int(t[key])} visits` + (share ? `\n${share}` : ""));
-  });
-  table($("funnel-table"), "Visits at each step of the funnel", ["Step", "Visits", "Of the step before"], STEPS.map(([k, l], i) => [l, int(t[k]), i ? pct(t[k] / t[STEPS[i - 1][0]]) : ""]));
-}
-function frame(box, label, top, height, format, count, right = 14) {
-  const { width, add } = svg(box, height, label), left = 58, bottom = height - 28, up = 22;
-  const marks = ticks(top || 1), max = marks.at(-1), y = v => bottom - (bottom - up) * v / max, slot = (width - left - right) / count;
-  for (const m of marks) {
-    add("line", { x1: left, x2: width - right, y1: y(m), y2: y(m), stroke: m ? "var(--line)" : "var(--control)" });
-    add("text", { x: left - 8, y: y(m) + 4, "text-anchor": "end" }, format(m));
+function metrics(t, rows) {
+  const w = weeks(rows);
+  for (const label of $("metrics").querySelectorAll("label")) {
+    const m = METRICS[label.firstChild.value], v = w.map(r => m.week(r) || 0), low = Math.min(...v), high = Math.max(...v);
+    label.querySelector("strong").textContent = m.total(t);
+    label.querySelector("path").setAttribute("d", v.length > 1 ? "M" + v.map((k, i) => `${(2 + 92 * i / (v.length - 1)).toFixed(1)},${(25 - 22 * (k - low) / (high - low || 1)).toFixed(1)}`).join("L") : "");
   }
-  return { add, y, slot, end: width - right, bottom, up, x: i => left + slot * (i + 0.5) };
 }
-function xLabels(f, w) {
-  const every = Math.ceil(52 / f.slot);
-  w.forEach((k, i) => { if (i % every === 0) f.add("text", { x: f.x(i), y: f.bottom + 20, "text-anchor": "middle" }, show(k.first)); });
-}
-const span = k => `${range(k.first, k.last)} (${k.days} ${k.days === 1 ? "day" : "days"})`;
-function rate(s) {
-  const groups = s.who === "all" ? ["all", "new", "returning"] : [s.who];
-  const series = groups.map(g => ({ g, w: weeks(s.days.filter(r => g === "all" || r.visitor === g)) })), w = series[0].w;
-  const top = Math.max(...series.flatMap(k => k.w.map(r => r.buying_sessions / r.sessions || 0)));
-  const whole = w.filter(r => r.days === 7 && r.sessions), lowest = (whole.length ? whole : w).reduce((a, b) => b.buying_sessions / b.sessions < a.buying_sessions / a.sessions ? b : a);
-  const low = r => r.buying_sessions / r.sessions, part = w.some(r => r.sessions && low(r) < low(lowest)) ? ", among full weeks" : "";
-  $("rate-title").textContent = whole.length > 1 ? `The share of visits that buy was lowest from ${range(lowest.first, lowest.last)}${part}` : "Visits that buy, by week";
-  legend($("rate-legend"), groups.map(g => [NAME[g], COLOUR[g], SHAPE[g]]));
-  const f = frame($("rate"), "Buying rate by week", top, 260, v => pct(v, top < 0.02 ? 1 : 0), w.length, 76), named = [];
-  for (const { g, w } of series) {
-    const p = w.map((r, i) => [f.x(i), f.y(r.buying_sessions / r.sessions || 0)]), end = p.at(-1);
-    f.add("path", { d: "M" + p.map(q => q.join(",")).join("L"), fill: "none", stroke: COLOUR[g], "stroke-width": 2, "stroke-linejoin": "round" });
-    p.forEach(([x, y], i) => f.add("path", { d: marker(SHAPE[g], x, y), fill: w[i].days < 7 ? "var(--surface)" : COLOUR[g], stroke: w[i].days < 7 ? COLOUR[g] : "var(--surface)", "stroke-width": 2 }));
-    if (named.every(y => Math.abs(y - end[1]) >= 16)) { f.add("text", { x: end[0] + 12, y: end[1] + 5, class: "value" }, NAME[g].split(" ")[0]); named.push(end[1]); } // the legend names a line whose label does not fit
+function trend(s) {
+  const m = METRICS[chosen("metric")], groups = s.who === "all" ? ["all", "returning", "new"] : [s.who];
+  const series = groups.map(g => ({ g, w: weeks(s.days.filter(r => g === "all" || r.visitor === g)) })), w = series[0].w, value = r => { const v = m.week(r); return isFinite(v) ? v : 0; };
+  const usable = w.filter(r => isFinite(m.week(r))), whole = usable.filter(r => r.days === 7), pool = whole.length ? whole : usable.length ? usable : w;
+  const best = pool.reduce((a, b) => (m.low ? value(b) < value(a) : value(b) > value(a)) ? b : a), part = usable.some(r => m.low ? value(r) < value(best) : value(r) > value(best)) ? ", among full weeks" : "";
+  $("metric-title").textContent = whole.length > 1 ? `${m.name} ${m.verb} ${m.low ? "lowest" : "highest"} from ${range(best.first, best.last)}${part}` : `${m.name} by week`;
+  $("metric-note").textContent = m.note + (w.some(r => r.days < 7) ? " Hollow points are weeks with fewer than seven days." : "");
+  const height = 380, { width, add } = svg($("trend"), height, `${m.name} by week`), left = 60, right = series.length > 1 ? 88 : 20, bottom = height - 34, up = 16;
+  const marks = ticks(Math.max(...series.flatMap(k => k.w.map(value))) || 1), max = marks.at(-1), y = v => bottom - (bottom - up) * v / max, slot = (width - left - right) / w.length, x = i => left + slot * (i + 0.5);
+  for (const v of marks) {
+    add("line", { x1: left, x2: width - right, y1: y(v), y2: y(v), stroke: v ? "var(--line)" : "var(--control)" });
+    add("text", { x: left - 12, y: y(v) + 5, "text-anchor": "end" }, m.axis(v));
   }
-  const at = (k, i) => pct(k.w[i].buying_sessions / k.w[i].sessions, 2);
-  w.forEach((r, i) => tip(f.add("rect", { x: f.x(i) - f.slot / 2, y: f.up, width: f.slot, height: f.bottom - f.up, class: "hit" }), `${span(r)}\n` + series.map(k => `${at(k, i)} ${NAME[k.g].toLowerCase()}`).join("\n")));
-  xLabels(f, w);
-  table($("rate-table"), "Share of visits that buy, by week", ["Days", ...groups.map(g => NAME[g])], w.map((r, i) => [`${range(r.first, r.last)}`, ...series.map(k => at(k, i))]));
-}
-function revenue(rows, who) {
-  const w = weeks(rows), top = Math.max(...w.map(r => r.revenue / r.days));
-  const whole = w.filter(r => r.days === 7), best = (whole.length ? whole : w).reduce((a, b) => b.revenue / b.days > a.revenue / a.days ? b : a);
-  const part = w.some(r => r.revenue / r.days > best.revenue / best.days) ? ", among full weeks" : "";
-  $("revenue-title").textContent = whole.length > 1 ? `Revenue per day was highest from ${range(best.first, best.last)}${part}` : "Revenue per day";
-  const f = frame($("revenue"), "Revenue per day by week", top, 260, v => usd(v), w.length), bar = Math.min(24, f.slot - 4);
-  w.forEach((r, i) => {
-    const v = r.revenue / r.days, h = f.bottom - f.y(v);
-    if (h > 3) f.add("path", r.days < 7 ? { d: barUp(f.x(i) - bar / 2 + 1, f.y(v) + 1, bar - 2, h - 2), fill: "var(--surface)", stroke: COLOUR[who], "stroke-width": 2 } : { d: barUp(f.x(i) - bar / 2, f.y(v), bar, h), fill: COLOUR[who] });
-    else if (h > 0.5) f.add("rect", { x: f.x(i) - bar / 2, y: f.y(v), width: bar, height: h, fill: COLOUR[who] });
-    tip(f.add("rect", { x: f.x(i) - f.slot / 2, y: f.up, width: f.slot, height: f.bottom - f.up, class: "hit" }), `${span(r)}\n${usd(v)} a day\n${usd(r.revenue)} in total`);
+  const every = Math.ceil(56 / slot);
+  w.forEach((r, i) => { if (i % every === 0) add("text", { x: x(i), y: bottom + 24, "text-anchor": "middle" }, show(r.first)); });
+  const cross = add("line", { y1: up, y2: bottom, stroke: "var(--ink)", class: "cross", visibility: "hidden" });
+  const line = k => k.w.map((r, i) => `${x(i)},${y(value(r))}`).join("L"), names = [];
+  add("path", { d: `M${x(0)},${bottom}L${line(series[0])}L${x(w.length - 1)},${bottom}Z`, fill: "var(--keep)", "fill-opacity": 0.1 });
+  [...series].reverse().forEach(k => {
+    const main = k === series[0], end = k.w.at(-1);
+    add("path", { d: "M" + line(k), fill: "none", stroke: main ? "var(--keep)" : "var(--muted)", "stroke-width": main ? 3 : 2, "stroke-linejoin": "round", "stroke-linecap": "round", ...(k.g === "new" && !main && { "stroke-dasharray": "2 6" }) });
+    if (main) k.w.forEach((r, i) => add("circle", { cx: x(i), cy: y(value(r)), r: 5, fill: r.days < 7 ? "var(--surface)" : "var(--keep)", stroke: r.days < 7 ? "var(--keep)" : "var(--surface)", "stroke-width": 2 }));
+    names.push({ text: NAME[k.g].split(" ")[0], y: y(value(end)), main });
   });
-  xLabels(f, w);
-  table($("revenue-table"), "Revenue by week", ["Days", "Per day", "Total"], w.map(r => [`${range(r.first, r.last)}`, usd(r.revenue / r.days), usd(r.revenue)]));
+  // Each line has its name at the end; names that would touch move apart.
+  if (series.length > 1) {
+    names.sort((a, b) => a.y - b.y).forEach((n, i) => { if (i) n.y = Math.max(n.y, names[i - 1].y + 18); });
+    names.reverse().forEach((n, i) => { n.y = Math.min(n.y, i ? names[i - 1].y - 18 : bottom - 2); });
+    for (const n of names) add("text", { x: x(w.length - 1) + 14, y: n.y + 5, class: n.main ? "value strong" : "value" }, n.text);
+  }
+  const words = (k, i) => isFinite(m.week(k.w[i])) ? m.format(m.week(k.w[i])) : "no data";
+  w.forEach((r, i) => tip(add("rect", { x: x(i) - slot / 2, y: up, width: slot, height: bottom - up, class: "hit" }), `${span(r)}\n` + series.map(k => `${words(k, i)} ${NAME[k.g].toLowerCase()}`).join("\n"),
+    () => { cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible"); }));
+  table($("trend-table"), `${m.name} by week`, ["Days", ...groups.map(g => NAME[g])], w.map((r, i) => [range(r.first, r.last), ...series.map(k => words(k, i))]));
+}
+const MOVES = ["Product view to cart", "Cart to checkout", "Checkout to payment", "Payment to purchase"];
+function funnel(t) {
+  $("steps-title").textContent = `${pct(t.purchase / t.product_view, 0)} of visits with a product view go through every step`;
+  const losses = MOVES.map((_, i) => t[STEPS[i][0]] - t[STEPS[i + 1][0]]), worst = losses.indexOf(Math.max(...losses));
+  if (!$("steps").children.length) $("steps").append(...MOVES.map(name => make("li", "", make("h4", "", name), make("strong"), make("div", "bar", make("i")), make("p", "soft"), make("p", "worst"))));
+  [...$("steps").children].forEach((li, i) => {
+    const before = t[STEPS[i][0]], after = t[STEPS[i + 1][0]], bad = i === worst && losses[i] > 0;
+    li.classList.toggle("largest", bad);
+    li.querySelector("strong").textContent = pct(after / before);
+    li.querySelector("i").style.width = before ? `${100 * after / before}%` : "0";
+    li.querySelector(".soft").textContent = `${int(after)} of ${int(before)} visits`;
+    li.querySelector(".worst").textContent = bad ? `Largest loss: ${int(losses[i])} visits` : "";
+  });
+  $("funnel-note").textContent = `Each visit must do the steps in this order, starting with a recorded product view. In total ${int(t.buying_sessions)} visits ended with a purchase, and ${int(t.purchase)} of them followed this exact path. The others added products from a list or have no recorded product view.`;
+  table($("funnel-table"), "Visits at each step", ["Step", "Visits", "Of the step before"], STEPS.map(([k, l], i) => [l, int(t[k]), i ? pct(t[k] / t[STEPS[i - 1][0]]) : ""]));
 }
 function filtered() {
   const s = selection(), t = sum(s.rows);
   $("selection").textContent = `${s.valid ? "Showing" : "Still showing"} ${range(s.from, s.to, true)}, ${NAME[s.who].toLowerCase()}, traffic that looks automated ${$("scripted").checked ? "included" : "left out"}.`;
   $("missing-views").hidden = s.from !== 20201126 || s.to !== 20210125 || s.who !== "all" || $("scripted").checked;
   $("small").hidden = t.buying_sessions >= 100;
-  $("small").textContent = t.buying_sessions >= 100 ? "" : `Only ${int(t.buying_sessions)} ${t.buying_sessions === 1 ? "visit" : "visits"} in this selection ended with a purchase. The rates can change a lot by chance.`;
-  tiles(t); funnel(t, s.who); rate(s); revenue(s.rows, s.who);
+  $("small").textContent = t.buying_sessions >= 100 ? "" : `Only ${int(t.buying_sessions)} ${t.buying_sessions === 1 ? "visit" : "visits"} in this selection ended with a purchase, so the rates can change a lot by chance.`;
+  metrics(t, s.rows); trend(s); funnel(t);
   saveToAddress(s);
 }
 function changed(e) {
@@ -251,45 +299,43 @@ function changed(e) {
 }
 
 // ---- fixed parts ----
-function path() {
-  const t = sum(data["60_daily_funnel"].filter(r => r.day >= 20201126 && r.day <= 20210125 && r.scripted === "False")), all = t.product_view;
-  const parts = [["Did not go on to the cart", all - t.cart, "var(--loss)"], ["Cart, but no checkout", t.cart - t.checkout, "var(--raw)"], ["Checkout, but no payment", t.checkout - t.payment, "var(--raw)"], ["Payment, but no purchase", t.payment - t.purchase, "var(--raw)"], ["Bought", t.purchase, "var(--all)"]];
-  $("path-title").textContent = `How far ${int(all)} visits with a recorded product view went`;
-  const block = colour => { const i = document.createElement("i"); i.style.background = colour; return i; };
-  $("path-bar").replaceChildren(...parts.map(([, n, colour]) => { const i = block(colour); i.style.flex = `${n} 1 0`; return i; }));
-  // The first part carries its own label, so the list shows it only to screen readers.
-  const big = document.createElement("b");
-  big.textContent = `${int(all - t.cart)} `;
-  $("path-bar").firstChild.append(big, `did not go on to the cart, ${pct(1 - t.cart / all)}`);
-  $("path-list").replaceChildren(...parts.map(([name, n, colour]) => {
-    const li = document.createElement("li"), value = document.createElement("strong"), label = document.createElement("span");
-    value.textContent = int(n); label.append(block(colour), `${name}, ${pct(n / all)}`); li.append(value, label); return li;
-  }));
-}
 function sql() {
   $("sql").replaceChildren(...Object.entries(window.SQL || {}).map(([title, text]) => {
     const d = document.createElement("details"), s = document.createElement("summary"), p = document.createElement("pre");
     s.textContent = title; p.textContent = text.trim(); p.tabIndex = 0; p.setAttribute("aria-label", title); d.append(s, p); return d;
   }));
 }
+function risk() {
+  const [a, b] = data.test_design, safe = data.test_safety_rule.find(r => r.case === "cautious" && r.true_effect === "no effect").revenue_per_week_at_limit;
+  const { width, add } = svg($("risk"), 236, "Possible gain and unseen loss of the test, in dollars a week"), x = v => width * v / safe, wide = 56;
+  const row = (y, title, note, bars) => {
+    add("text", { x: 0, y: y + 20, class: "number" }, title); add("text", { x: 0, y: y + 42, class: "name" }, note);
+    for (const [from, to, fill, opacity] of bars) add("rect", { x: x(from), y: y + 54, width: x(to) - x(from), height: wide - 16, fill, "fill-opacity": opacity, "data-usd": to - from });
+  };
+  row(0, `${usd(a.extra_revenue_per_week)} to ${usd(b.extra_revenue_per_week)}`, "more sales a week if the test succeeds", [[0, a.extra_revenue_per_week, "var(--keep)", 1], [a.extra_revenue_per_week, b.extra_revenue_per_week, "var(--keep)", 0.45]]);
+  row(130, usd(safe), "loss a week that the test could miss", [[0, safe, "var(--lost)", 1]]);
+  tip(add("rect", { x: 0, y: 0, width, height: 104, class: "hit" }), `Gain if the test succeeds\n${usd(a.extra_revenue_per_week)} a week with the traffic after Christmas\n${usd(b.extra_revenue_per_week)} a week with the average traffic`);
+  tip(add("rect", { x: 0, y: 130, width, height: 104, class: "hit" }), `Loss that the test could miss\n${usd(safe)} a week`);
+}
 function automated() {
-  const [raw, clean] = data.rule_effect, pairs = [["view_to_cart", "Product view to cart"], ["cart_to_checkout", "Cart to checkout"], ["checkout_to_payment", "Checkout to payment"], ["payment_to_purchase", "Payment to purchase"]];
-  legend($("auto-legend"), [["All traffic", "var(--raw)"], ["Without traffic that looks automated", "var(--all)"]]);
-  const row = 66, { width, add } = svg($("auto"), pairs.length * row, "Step rates with and without traffic that looks automated"), narrow = width < 560, left = narrow ? 0 : 170, room = width - left - 60;
-  pairs.forEach(([key, label], i) => {
-    const y = i * row;
-    add("text", narrow ? { x: 0, y: y + 14 } : { x: left - 12, y: y + 34, "text-anchor": "end", class: "value" }, label);
-    [[raw, "var(--raw)", "all traffic"], [clean, "var(--all)", "without traffic that looks automated"]].forEach(([r, colour, name], k) => {
-      const top = y + (narrow ? 20 : 10) + k * 20, w = room * r[key];
-      add("path", { d: barRight(left, top, w, 18), fill: colour });
-      add("text", { x: left + w + 8, y: top + 14, class: "value" }, pct(r[key]));
-      tip(add("rect", { x: left, y: top - 1, width: width - left, height: 20, class: "hit" }), `${label}\n${pct(r[key])} ${name}`);
-    });
+  const [raw, clean] = data.rule_effect, keys = ["view_to_cart", "cart_to_checkout", "checkout_to_payment", "payment_to_purchase"];
+  const row = 72, { width, add } = svg($("auto"), keys.length * row + 8, "Share of visits that go on to the next step, with and without traffic that looks automated"), narrow = width < 560, left = narrow ? 0 : 180, room = width - left - 60, x = v => left + room * v;
+  keys.forEach((key, i) => {
+    const y = i * row + (narrow ? 46 : 32), [p, q] = [raw[key], clean[key]], first = p < q;
+    add("text", narrow ? { x: 0, y: y - 22, class: "value strong" } : { x: 0, y: y + 5, class: "value strong" }, MOVES[i]);
+    add("line", { x1: x(0), x2: x(1), y1: y, y2: y, stroke: "var(--line)" });
+    add("line", { x1: x(p), x2: x(q), y1: y, y2: y, stroke: "var(--keep)", "stroke-width": 4, "stroke-opacity": 0.35 });
+    add("circle", { cx: x(p), cy: y, r: 7, fill: "var(--page)", stroke: "var(--muted)", "stroke-width": 3, "data-v": p });
+    add("circle", { cx: x(q), cy: y, r: 8, fill: "var(--keep)", "data-v": q });
+    add("text", { class: "over", x: x(p) + (first ? -14 : 14), y: y + 5, "text-anchor": first ? "end" : "start" }, pct(p));
+    add("text", { x: x(q) + (first ? 14 : -14), y: y + 5, "text-anchor": first ? "start" : "end", class: "value strong over" }, pct(q));
+    tip(add("rect", { x: 0, y: i * row, width, height: row, class: "hit" }), `${MOVES[i]}\n${pct(p)} all traffic\n${pct(q)} without traffic that looks automated`);
   });
   const cost = data.rule_cost.map(r => r.normal_first_sessions), n = data.scripted_totals[0].users;
-  $("auto-text").textContent = `Many first visits opened the page of the same cap and repeated the same long paths. This looks automated, but the data cannot prove it, and it may be more than one program. Every user whose first visit opened that page up to 15 December is left out, ${int(n)} in total. This probably also removes ${int(Math.min(...cost))} to ${int(Math.max(...cost))} normal visitors: three ways to estimate it give different numbers. ` +
-    `Revenue in the 61 days is ${usd(raw.revenue_61_days)} with this traffic and ${usd(clean.revenue_61_days)} without it.`;
-  table($("auto-table"), "Share of visits that go on to the next step", ["Step", "All traffic", "Without traffic that looks automated"], pairs.map(([k, l]) => [l, pct(raw[k]), pct(clean[k])]));
+  $("auto-text").textContent = "Many first visits opened the page of the same cap and then repeated the same long paths. This page leaves them out.";
+  $("auto-rule").textContent = `Every user whose first visit opened that page up to 15 December is left out, ${int(n)} in total. The visits look automated, but the data cannot prove it, and more than one program may be behind them. The rule probably also removes ${int(Math.min(...cost))} to ${int(Math.max(...cost))} normal visitors, depending on which of three estimates you use. ` +
+    `It hardly changes revenue in the 61 days: ${usd(raw.revenue_61_days)} with this traffic and ${usd(clean.revenue_61_days)} without it.`;
+  table($("auto-table"), "Share of visits that go on to the next step", ["Step", "All traffic", "Without traffic that looks automated"], keys.map((k, i) => [MOVES[i], pct(raw[k]), pct(clean[k])]));
 }
 function cohorts() {
   const rows = data.retention_weekly.filter(r => r.cohort_week_start >= "2020-11-02" && r.week <= 6), max = Math.max(...rows.map(r => r.retention)), starts = [...new Set(rows.map(r => r.cohort_week_start))];
@@ -317,8 +363,8 @@ function channels() {
   c.forEach((r, i) => {
     const y = i * row + 28;
     add("text", { x: left - 12, y: y + 4, "text-anchor": "end", class: "value" }, r.channel);
-    add("line", { x1: x(r.conversion_low), x2: x(r.conversion_high), y1: y, y2: y, stroke: "var(--all)", "stroke-width": 2 });
-    add("circle", { cx: x(r.conversion), cy: y, r: 4, fill: "var(--all)" });
+    add("line", { x1: x(r.conversion_low), x2: x(r.conversion_high), y1: y, y2: y, stroke: "var(--keep)", "stroke-width": 2 });
+    add("circle", { cx: x(r.conversion), cy: y, r: 4, fill: "var(--keep)" });
     add("text", { x: x(r.conversion), y: y - 11, "text-anchor": "middle", class: "value" }, pct(r.conversion, 2));
     tip(add("rect", { x: left, y: i * row, width: room, height: row, class: "hit" }), `${r.channel}\n${pct(r.conversion, 2)} of ${int(r.users)} users\nInterval ${pct(r.conversion_low, 2)} to ${pct(r.conversion_high, 2)}`);
   });
@@ -326,34 +372,32 @@ function channels() {
 }
 function texts() {
   const paid = data.label_channel_click_id.find(r => r.value === "Paid search"), zh = c => data.label_country_language.find(r => r.country === c).zh;
-  list($("label-evidence"), [
-    `Visits that came from a click on a Google ad should be labelled paid search. Only ${pct(paid.share_with_click_id, 2)} are, the same as for visits without an ad click (${pct(paid.share_without_click_id, 2)}).`,
-    `Browsers labelled China use Chinese about as often as browsers labelled Germany: ${pct(zh("China"))} against ${pct(zh("Germany"))}.`,
-    "The visits that look automated have the same mix of channels, countries and devices as everyone else. That would be a surprise if they came from one source."]);
+  const pair = (title, note, ...values) => make("div", "", make("h4", "", title), make("dl", "", ...values.map(([name, v]) => make("div", "", make("dt", "", name), make("dd", "", v)))), make("p", "", note));
+  $("label-evidence").replaceChildren(
+    pair("Labelled as paid search", "Visits from a Google ad should carry this label. Few do, and other visits carry it just as often.", ["with an ad click", pct(paid.share_with_click_id, 2)], ["without an ad click", pct(paid.share_without_click_id, 2)]),
+    pair("Browser set to Chinese", "If the country labels were right, China would be far ahead.", ["labelled China", pct(zh("China"))], ["labelled Germany", pct(zh("Germany"))]));
   const seen = data["66_labels_and_first_visit"].filter(r => r.label === "channel"), k = (v, n) => seen.find(r => r.value === v && r.has_first_visit === n), rate = (v, n) => k(v, n).buyers / k(v, n).users;
   const before = v => k(v, "False").users / (k(v, "False").users + k(v, "True").users);
-  $("channel-text").textContent = `The named channels are almost equal, but that does not mean that they work equally well: the labels fail the checks above. The group with a hidden source is higher mainly because it holds more browsers that were seen before (${pct(before("Unattributable"))} against ${pct(before("Organic search"))} for organic search). Among new browsers it is ${pct(rate("Unattributable", "True"), 2)} against ${pct(rate("Organic search", "True"), 2)}.`;
+  $("channel-text").textContent = `The named channels are almost equal. Because the labels fail the checks above, that does not show that the channels work equally well. The group with a hidden source is higher mainly because it holds more browsers that were seen before (${pct(before("Unattributable"))} against ${pct(before("Organic search"))} for organic search). Among new browsers it is ${pct(rate("Unattributable", "True"), 2)} against ${pct(rate("Organic search", "True"), 2)}.`;
   const [a, b] = data.test_design, s = data["58_signin_context"].filter(r => r.page_before === "basket"), all = s.reduce((t, r) => t + r.sessions, 0), on = s.reduce((t, r) => t + r.info_later, 0);
   const safe = data.test_safety_rule.find(r => r.case === "cautious" && r.true_effect === "no effect"), full = data.opportunity.find(r => r.leak === "cart to checkout"), value = data.test_expected_value.find(r => r.case === "cautious");
   const first = data["63_signin_to_form_by_visitor"].find(r => r.visitor === "new"), user = k => data.test_candidates.find(r => r.candidate === k && r.period === "full").purchase_rate;
   const same = k => data.test_first_choice.find(r => r.candidate === k && r.case === "cautious" && r.assumption === "7% lift"), limits = data.test_limits.filter(r => r.candidate === "sign-in page" && r.case === "cautious");
-  $("fig-gain").textContent = `${usd(a.extra_revenue_per_week)} to ${usd(b.extra_revenue_per_week)}`;
   $("fig-cost").textContent = usd(value.three_months_80_percent);
-  $("fig-loss").textContent = usd(safe.revenue_per_week_at_limit);
   $("fig-time").textContent = `${a.weeks + 2} weeks`;
-  $("guest-signs").textContent = `The data suggests that they may: of ${int(first.sessions)} first visits that came from the cart to the sign-in page, ${int(first.straight_to_form)} went straight on to the name and address form.`;
+  $("guest-signs").textContent = `The data hints that it is: of ${int(first.sessions)} first visits that came from the cart to the sign-in page, ${int(first.straight_to_form)} went straight on to the name and address form.`;
   $("money").textContent = `If the test succeeds, about ${usd(a.extra_revenue_per_week)} more sales a week with the lower traffic seen after Christmas, or ${usd(b.extra_revenue_per_week)} with the average of 26 November to 18 January. ` +
-    `This assumes that 7% more people reach the name and address form (after Christmas ${pct(a.target_rate)} of users instead of ${pct(a.baseline)}) and that the extra people buy half as often as others. 7% is not a forecast. It is the smallest rise that this test can reliably show.`;
+    `This assumes that 7% more people reach the name and address form (after Christmas ${pct(a.target_rate)} of users instead of ${pct(a.baseline)}) and that the extra people buy half as often as others. The 7% is the smallest rise that this test can reliably show, not a forecast.`;
   $("cost-limit").textContent = `Spend at most ${usd(value.three_months_80_percent)} times your profit margin. With a margin of 40%, for example, that is ${usd(0.4 * value.three_months_80_percent)}. ${usd(value.three_months_80_percent)} is three months of extra sales after a success, with 1 in 5 users kept on the old page. ` +
     `Even if the 7% is real, only ${pct(value.chance_of_rollout, 0)} of such tests end with the new page in use, so the expected value is about ${usd(value.expected_value)}.`;
-  $("safety-short").textContent = `You hope to gain ${usd(a.extra_revenue_per_week)} a week, but a loss of almost ${usd(safe.revenue_per_week_at_limit)} a week could go unseen.`;
+  $("safety-short").textContent = `With the traffic after Christmas you hope to gain ${usd(a.extra_revenue_per_week)} a week, while a loss of almost ${usd(safe.revenue_per_week_at_limit)} a week could go unseen.`;
   $("length").textContent = `The test takes ${a.weeks + 2} weeks: one week in which both groups see the old page, ${a.weeks} weeks of test and one week of waiting for late purchases. It does not fit in next quarter.`;
   $("safety-people").textContent = `Of 100 people who come from the cart to the sign-in page, about ${Math.round(100 * safe.purchase_rate)} buy within 7 days today. The test only notices a fall to about ${Math.round(100 * (safe.purchase_rate - 0.035))}. That is why 1 in 5 users would stay on the old page for another three months, to compare their purchases.`;
   table($("limits-table"), "Weeks of test for each safety limit", ["Loss a week you accept", "Fall in buyers per 100 people", "Weeks of test"], limits.filter(r => r.limit_points >= 0.02 && r.limit_points <= 0.035).map(r => [usd(r.loss_per_week_at_limit), String(+(100 * r.limit_points).toFixed(1)), int(r.weeks)]));
   const weeks = k => data.test_limits.find(r => r.candidate === k && r.case === "cautious" && r.limit_points === 0.035).weeks;
   const sign = same("sign-in page"), form = same("information form");
   list($("choice"), [
-    `It is a close choice. In ${int(all)} visits people came to the sign-in page straight from the cart, and in ${int(all - on)} of these they did not reach the name and address form. We do not know why. Some may only have wanted to sign in.`,
+    `The choice is close. In ${int(all)} visits people came to the sign-in page straight from the cart, and in ${int(all - on)} of these they did not reach the name and address form. We do not know why; some may only have wanted to sign in.`,
     `For the form: with the same 7% it brings more money, ${usd(form.gain_per_week)} a week instead of ${usd(sign.gain_per_week)}, and shows it sooner, after ${form.weeks} weeks instead of ${sign.weeks}. More of its visitors buy within 7 days: ${pct(user("information form"))} against ${pct(user("sign-in page"))}.`,
     `For the sign-in page: this step can be removed, but an address form can only be shortened. The form would have to keep ${pct(form.share_of_leavers, 0)} of the people who leave there, the sign-in page ${pct(sign.share_of_leavers, 0)}. With the same safety limit of 3.5 buyers per 100 people, the form also needs longer in total: ${weeks("information form")} weeks instead of ${weeks("sign-in page")}.`,
     "If checkout without an account already exists, a shorter form is the next idea to test."]);
@@ -361,29 +405,31 @@ function texts() {
     `The test compares two groups of ${int(a.per_group)} users. With the average traffic of 26 November to 18 January it would take ${b.weeks_for_planned_sample} weeks instead of ${a.weeks}, plus the same two extra weeks.`,
     "At the end, keep the new page only if clearly more people reach the form, purchases stay above your safety limit, and neither sales nor visits to the payment page clearly fell. Otherwise go back to the old page.",
     `It counts users, not visits. After Christmas ${pct(a.baseline)} of users reached the form. In the full period it is ${pct(on / all, 0)} of visits.`,
-    `The ${int(all)} visits to the sign-in page are more than "Began checkout" in the funnel below, because the funnel counts only visits with a recorded product view. Without that condition, ${int(full.sessions_going_on)} visits went from cart to checkout.`]);
+    `The ${int(all)} visits to the sign-in page are more than "Began checkout" in the steps below, because those count only visits with a recorded product view. Without that condition, ${int(full.sessions_going_on)} visits went from cart to checkout.`]);
   const v = data["62_product_view_recording"].filter(r => r.view_recorded === "False"), dino = v.find(r => r.dino_page === "True").sessions, w = data["62_product_view_recording"], count = k => w.reduce((t, r) => t + r[k], 0);
   const main = data.funnel_rates.find(r => r.dimension === "all" && r.from_step === "view" && r.to_step === "cart");
-  $("missing-views").textContent = `The 95% interval of the ${pct(main.rate)} that go on to the cart is ${pct(main.low)} to ${pct(main.high)}. Another ${int(v.reduce((t, r) => t + r.sessions, 0))} visits opened a product page, but the view was not recorded. ${int(dino)} of them opened the page of one T-shirt, almost always nothing else. With them, ${pct(count("cart") / count("sessions"))} of product page visits go on to the cart instead of 26%. Use the 26% to compare steps; the true share may be lower.`;
+  $("missing-views").textContent = `The 95% interval of the ${pct(main.rate)} that go on to the cart is ${pct(main.low)} to ${pct(main.high)}. Another ${int(v.reduce((t, r) => t + r.sessions, 0))} visits opened a product page, but the view was not recorded. ${int(dino)} of them opened the page of one T-shirt, almost always nothing else. With them, ${pct(count("cart") / count("sessions"))} of product page visits go on to the cart instead of 26%. The 26% is good for comparing steps, but the true share may be lower.`;
 }
 
-// Marks the section on screen in the navigation.
 function place() {
   const links = [...document.querySelectorAll("nav a")], atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
   const current = atEnd ? links.at(-1) : links.filter(a => document.querySelector(a.hash).getBoundingClientRect().top <= innerHeight / 3).at(-1) || links[0];
   for (const a of links) a === current ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
 }
-const fixed = () => { automated(); cohorts(); channels(); };
+const fixed = () => { stream(); risk(); automated(); cohorts(); channels(); };
 function start() {
   document.documentElement.classList.add("ready"); // shows the parts that need the data, so that the charts can measure their width
-  readAddress(); texts(); path(); sql(); fixed(); filtered(); place();
+  metricButtons(); readAddress(); texts(); sql(); fixed(); filtered(); place();
   addEventListener("scroll", place, { passive: true });
   $("filters").addEventListener("input", changed);
   $("filters").addEventListener("submit", e => e.preventDefault());
+  $("metrics").addEventListener("input", filtered);
   $("reset-filters").addEventListener("click", () => { $("filters").reset(); filtered(); $("period").focus(); });
   $("channel-details").addEventListener("toggle", channels);
   let last = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== last) { last = innerWidth; fixed(); filtered(); } });
+  addEventListener("beforeprint", () => stream(700)); // on paper the stream runs down the page
+  addEventListener("afterprint", () => stream());
 }
 try {
   start();
