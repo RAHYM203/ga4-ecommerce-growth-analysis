@@ -9,7 +9,7 @@ WITH e AS (
     (SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS sid,
     IF(event_name = 'view_item' AND ARRAY_LENGTH(items) = 0,
       (SELECT REPLACE(value.string_value, 'The Google Merchandise Store/', '') FROM UNNEST(event_params) WHERE key = 'page_title'),
-        NULL) AS title,
+      NULL) AS title,
     IF(event_name = 'purchase', (SELECT NULLIF(NULLIF(COALESCE(value.string_value, CAST(value.int_value AS STRING)), ''), '(not set)') FROM UNNEST(event_params) WHERE key = 'transaction_id'),
       NULL) AS order_id
   FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
@@ -32,7 +32,7 @@ labelled AS (
     LOGICAL_OR(REGEXP_CONTAINS(cat, r'Bags|Backpacks|Totes')) OVER p AS c_bags,
     LOGICAL_OR(REGEXP_CONTAINS(cat, r'Stationery|Office|Notebooks|Writing|Stickers')) OVER p AS c_stationery,
     LOGICAL_OR(REGEXP_CONTAINS(cat, r'Apparel|T-Shirts|Hats|Socks|Outerwear')) OVER p AS c_apparel,
-      LOGICAL_OR(cat IS NOT NULL) OVER p AS c_any
+    LOGICAL_OR(cat IS NOT NULL) OVER p AS c_any
   FROM rows_by_product WINDOW p AS (PARTITION BY product)
 )
 SELECT FARM_FINGERPRINT(u) AS user_key, sid AS session_id, MIN(event_date) AS day, product,
@@ -41,7 +41,7 @@ SELECT FARM_FINGERPRINT(u) AS user_key, sid AS session_id, MIN(event_date) AS da
     WHEN c_any THEN 'Other' ELSE 'Unknown' END) AS category,
   LOGICAL_OR(event_name = 'view_item' AND cat IS NULL AND quantity IS NULL AND item_revenue IS NULL) AS viewed,
   LOGICAL_OR(event_name = 'add_to_cart' AND quantity > 0) AS quick_added,
-    LOGICAL_OR(event_name = 'begin_checkout') AS in_checkout,
+  LOGICAL_OR(event_name = 'begin_checkout') AS in_checkout,
   LOGICAL_OR(event_name = 'purchase' AND is_order) AS bought, SUM(IF(is_order, item_revenue, 0)) AS revenue
 FROM labelled
 GROUP BY u, sid, product

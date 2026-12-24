@@ -1,4 +1,4 @@
--- How alike are the first sessions behind the scripted-traffic rule? A path is the full order of shopping steps in a session (letters in sql/41).
+-- How alike are the first sessions behind the rule for traffic that looks automated? A path is the full order of shopping steps in a session (letters in sql/41).
 -- Compared with the other first sessions of 1 Nov to 15 Dec 2020 that began checkout. shared: the same path appears in at least one other session of the group.
 WITH s AS (
   SELECT IF(user_key IN (SELECT user_key FROM ga4_growth.scripted_users), 'rule', 'other first sessions with checkout') AS kind,

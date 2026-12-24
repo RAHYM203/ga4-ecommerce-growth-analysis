@@ -1,4 +1,4 @@
-"""Part F: do the main results hold under other reasonable choices? One row per variant."""
+"""Do the main results hold under other reasonable choices? One row per variant."""
 
 import numpy as np
 import pandas as pd

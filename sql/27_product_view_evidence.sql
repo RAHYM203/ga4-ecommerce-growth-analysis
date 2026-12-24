@@ -13,5 +13,5 @@ SELECT no_items, title LIKE '%| Google Merchandise Store%' AS category_title, ti
   ARRAY_LENGTH(SPLIT(path, '/')) AS path_parts, REGEXP_EXTRACT(path, r'^([^/]*)') AS first_part,
     ENDS_WITH(path, '.html') OR path LIKE '%.axd' AS system_page,
   COUNT(*) AS events, COUNT(DISTINCT u) AS users, COUNT(DISTINCT path) AS paths, APPROX_TOP_COUNT(path, 4) AS top_paths,
-    APPROX_TOP_COUNT(title, 3) AS top_titles
+  APPROX_TOP_COUNT(title, 3) AS top_titles
 FROM x GROUP BY 1, 2, 3, 4, 5, 6 HAVING events >= 300 ORDER BY events DESC;

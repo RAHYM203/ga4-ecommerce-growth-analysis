@@ -34,7 +34,7 @@ def test_tables_join_completely():
     assert set(T["sessions"].user_key) == set(T["users"].user_key)
 
 
-def test_totals_match_phase_1():
+def test_totals_match_audit():
     audit, sessions = result("12_")[0], result("10_")[0]
     order = next(r for r in result("16_") if r["period"].startswith("A") and r["definition"].startswith("3"))
     assert len(T["users"]) == int(sessions["users"])

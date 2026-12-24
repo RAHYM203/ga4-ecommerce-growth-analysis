@@ -357,7 +357,7 @@ function texts() {
   list($("choice"), [
     `The choice is close. In ${int(all)} visits people came to the sign-in page straight from the cart, and in ${int(all - on)} of these they did not reach the name and address form. We do not know why; some may only have wanted to sign in.`,
     `For the form: with the same 7% it brings more money, ${usd(form.gain_per_week)} a week instead of ${usd(sign.gain_per_week)}, and shows it sooner, after ${form.weeks} weeks instead of ${sign.weeks}. More of its visitors buy within 7 days: ${pct(user("information form"))} against ${pct(user("sign-in page"))}.`,
-    `For the sign-in page: this step can be removed, but an address form can only be shortened. The form would have to keep ${pct(form.share_of_leavers, 0)} of the people who leave there, the sign-in page ${pct(sign.share_of_leavers, 0)}. With the same safety limit of 3.5 buyers per 100 people, the form also needs longer in total: ${weeks("information form")} weeks instead of ${weeks("sign-in page")}.`,
+    `For the sign-in page: this step can be removed, but a name and address form can only be shortened. The form would have to keep ${pct(form.share_of_leavers, 0)} of the people who leave there, the sign-in page ${pct(sign.share_of_leavers, 0)}. With the same safety limit of 3.5 buyers per 100 people, the form also needs longer in total: ${weeks("information form")} weeks instead of ${weeks("sign-in page")}.`,
     "If checkout without an account already exists, a shorter form is the next idea to test."]);
   list($("plan"), [
     `The test compares two groups of ${int(a.per_group)} users. With the average traffic of 26 November to 18 January it would take ${b.weeks_for_planned_sample} weeks instead of ${a.weeks}, plus the same two extra weeks.`,

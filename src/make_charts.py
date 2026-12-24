@@ -186,7 +186,7 @@ def detectable():
     m, design = csv("test_detectable_effect"), csv("test_design").set_index("case")
     fig, ax = figure(
         "With traffic as after Christmas, 12 weeks can show a rise of about 4 points",
-        "Smallest rise in the share of users who reach the information form that the test can detect",
+        "Smallest rise in the share of users who reach the name and address form that the test can detect",
         legend=True,
     )
     target = design.target_points["cautious"] * 100

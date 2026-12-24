@@ -1,5 +1,5 @@
 -- Where people come from when they open the sign-in page, where they go next, and whether they reach the information form and buy later in the session.
--- One row per session (first sign-in page view of the session). Repeated views of the sign-in page are skipped. 26 Nov 2020 to 25 Jan 2021, without scripted users.
+-- One row per session (first sign-in page view of the session). Repeated views of the sign-in page are skipped. 26 Nov 2020 to 25 Jan 2021, without the traffic that looks automated.
 WITH e AS (
   SELECT FARM_FINGERPRINT(user_pseudo_id) AS user_key, event_timestamp AS ts, event_name,
     (SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS session_id,

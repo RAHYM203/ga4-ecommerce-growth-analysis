@@ -16,11 +16,11 @@ s AS (
 )
 SELECT SUM(events) AS events, SUM(tied) AS events_tied_with_another, SUM(repeated) AS events_with_same_name_and_time,
   COUNTIF(p IS NOT NULL) AS purchase_sessions, COUNTIF(p IS NOT NULL AND c < v) AS cart_before_view,
-    COUNTIF(p IS NOT NULL AND b < c) AS checkout_before_cart,
+  COUNTIF(p IS NOT NULL AND b < c) AS checkout_before_cart,
   COUNTIF(p IS NOT NULL AND h < b) AS shipping_before_checkout, COUNTIF(p IS NOT NULL AND h = b) AS shipping_tied_with_checkout,
   COUNTIF(p IS NOT NULL AND a < h) AS payment_before_shipping, COUNTIF(p IS NOT NULL AND a = h) AS payment_tied_with_shipping,
   COUNTIF(p < a) AS purchase_before_payment, COUNTIF(p = a) AS purchase_tied_with_payment,
   COUNTIF(b IS NOT NULL) AS checkout_sessions, COUNTIF(h IS NOT NULL) AS shipping_sessions,
   COUNTIF(b IS NOT NULL AND h IS NULL) AS checkout_without_shipping,
-    COUNTIF(h IS NOT NULL AND b IS NULL) AS shipping_without_checkout
+  COUNTIF(h IS NOT NULL AND b IS NULL) AS shipping_without_checkout
 FROM s;

@@ -1,4 +1,4 @@
-"""Part D: weekly retention by first-visit week, repeat purchase and time to first purchase."""
+"""Weekly retention by first-visit week, repeat purchase and time to first purchase."""
 
 import numpy as np
 import pandas as pd

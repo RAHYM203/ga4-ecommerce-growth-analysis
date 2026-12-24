@@ -23,6 +23,6 @@ s AS (
 SELECT user_key, session_id, path, MIN(event_date) AS day, COUNTIF(event_name = 'page_view') AS page_views,
   COUNTIF(event_name = 'view_item') AS recorded_views,
   ANY_VALUE(first_path) = path AS landing, ANY_VALUE(addresses) = 1 AS only_address,
-    ANY_VALUE(engagement_events) AS engagement_events
+  ANY_VALUE(engagement_events) AS engagement_events
 FROM s WHERE product_address AND event_name IN ('page_view', 'view_item')
 GROUP BY user_key, session_id, path;

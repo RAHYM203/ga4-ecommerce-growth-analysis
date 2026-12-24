@@ -1,6 +1,6 @@
 # Metrics
 
-Data: Google's obfuscated GA4 sample from the Google Merchandise Store. Dates are UTC.
+Data: Google's obfuscated GA4 sample from the Google Merchandise Store. Dates are UTC. The README, memo and dashboard say "visit" for a session.
 
 **Windows.** Orders, revenue and channels: 1 November 2020 to 25 January 2021 (86 days).
 Funnel and products: 26 November 2020 to 25 January 2021 (61 days). The reasons are in [decisions.md](decisions.md).
@@ -54,7 +54,7 @@ Same window, 26 November to 25 January, 248,669 sessions, 3,373 of them buying s
 | Product page address opened, then `add_to_cart` or basket page | 51,081 | 9,433 | 4,850 | 3,095 | 2,339 |
 | Any product or list view, then `add_to_cart` or basket page | 69,403 | 17,138 | 6,750 | 4,446 | 3,266 |
 
-The choice matters: the main funnel holds 61.2% of buying sessions and the literal one 35.8%. Many customers add products
+The main funnel holds 61.2% of buying sessions and the literal one 35.8%. Many customers add products
 straight from a list, so they never open a product page. Source: [50](../sql/50_funnel_definitions.sql).
 
 ## Tables

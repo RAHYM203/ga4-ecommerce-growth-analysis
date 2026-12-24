@@ -3,7 +3,7 @@
 Data: Google's obfuscated GA4 sample from the Google Merchandise Store. The figures describe the sample, not the true performance of the store. "User" means a browser or device, not a person.
 Unless stated otherwise, the window is 26 November 2020 to 25 January 2021 (61 days) and traffic that looks automated is left out (finding 1).
 Intervals are 95% and come from 2,000 bootstrap samples of users with a fixed seed. Comparisons are Holm-corrected.
-Money is for the observed window only and is never annualised. Definitions are in [metrics.md](metrics.md).
+Money is for the observed window only and is never annualised. Definitions are in [metrics.md](metrics.md). The README, memo and dashboard say "visit" for a session.
 
 ## Main funnel
 
@@ -56,7 +56,7 @@ Their first sessions are unusually alike, but not all the same:
 
 A path is the full order of shopping steps in a session. One path of more than 80 steps appears 73 times.
 
-**Interpretation.** This looks like automated traffic, and we call it that below. None of the 98 other long sessions shares its path with another one. But 580 different paths do not fit one fixed script. It may be one program with changing steps, or several sources. The data cannot show which.
+**Interpretation.** This looks like automated traffic, and the text below calls it that. None of the 98 other long sessions shares its path with another one. But 580 different paths do not fit one fixed script. It may be one program with changing steps, or several sources. The data cannot show which.
 It exaggerates the payment leak: 1,664 checkouts stop before payment with it and 745 without it, so 55% of them come from this traffic. The remaining leak is real: 21.6% of checkouts.
 
 ![Step rates with and without the automated traffic](charts/automated_traffic.png)
@@ -94,7 +94,7 @@ Source: [47](../sql/47_table_scripted_users.sql), [54](../sql/54_scripted_sessio
 **Fact.** 73.8% of sessions with a recorded product view did not go on to the cart. If a cart before the first view counts too, 1,376 more sessions reached it: 31.2% instead of 26.2%, so 68.8% did not.
 Of the 7,231 that went on, 52.4% did not begin checkout. After that, about three in four continue at each step.
 Of all 20,573 sessions with a cart, with or without a recorded product view before it, 70.9% did not begin checkout.
-Of the 6,712 sessions that went from the basket to the sign-in page, 36.5% did not reach the information form: 43.4% for new visitors and 29.7% for returning visitors.
+Of the 6,712 sessions that went from the basket to the sign-in page, 36.5% did not reach the name and address form: 43.4% for new visitors and 29.7% for returning visitors.
 That count includes people who opened the sign-in page later, for example from the menu. In 5,877 sessions the first view of this page came straight from the basket; 32.2% of these did not reach the form.
 Another 1,697 sessions reached the form without opening the sign-in page first.
 
@@ -241,7 +241,7 @@ The alternative rule favours users with many events, because they have more chan
 
 ## A/B test candidates
 
-Three pages were compared: the sign-in page, the information form and the product page.
+Three pages were compared: the sign-in page, the name and address form and the product page.
 A test is the second step, after a check of the live site and the tracking. The pages are compared per user, with test length and choice, in [ab_test_plan.md](ab_test_plan.md).
 
 ## Limits

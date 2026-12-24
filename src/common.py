@@ -1,4 +1,4 @@
-"""Shared pieces for the Phase 3 analysis: windows, funnel steps and the user-level bootstrap."""
+"""Shared pieces of the analysis: windows, funnel steps and the user-level bootstrap."""
 
 from pathlib import Path
 

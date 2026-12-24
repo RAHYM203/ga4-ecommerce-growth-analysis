@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Where visits to an online store end before a purchase</title>
 <meta name="description" content="Three in four visits that view a product stop before the cart. A funnel analysis of Google's obfuscated GA4 sample from the Google Merchandise Store, with SQL, data checks and a plan.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Where visits to an online store end before a purchase">
+<meta property="og:description" content="Three in four visits that view a product stop before the cart. A funnel analysis of Google's obfuscated GA4 sample with SQL, data checks and a plan.">
+<meta property="og:url" content="https://rahym203.github.io/ga4-ecommerce-growth-analysis/">
+<meta property="og:image" content="https://rahym203.github.io/ga4-ecommerce-growth-analysis/charts/dashboard.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#eef0f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#171923" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2308090f'/%3E%3Cpath fill='%233f5bff' d='M3 3h4v10H3zM9 10h4v3H9z'/%3E%3Cpath fill='%23fff' d='M9 3h4v7H9z'/%3E%3C/svg%3E">
@@ -32,7 +38,8 @@
       <p class="lead">Of 27,580 visits with a recorded product view, 20,349 did not go on to the cart. No later step loses as many. The data shows where people leave, but not why.</p>
       <div class="actions">
         <a class="button" href="#next">See what to do</a>
-        <a class="button quiet" href="executive_memo.pdf">Read the one-page memo (PDF)</a>
+        <a class="button quiet" href="executive_memo.pdf">Memo (PDF)</a>
+        <a class="button quiet" href="https://github.com/RAHYM203/ga4-ecommerce-growth-analysis">View code</a>
       </div>
       </div>
       </div>
@@ -45,7 +52,8 @@
       </figure>
     </div>
     <div class="wrap source">
-      <p class="soft">Only visits that took these steps in this order are counted. Other visits bought too. Source: Google's GA4 sample from the Google Merchandise Store, 26 November 2020 to 25 January 2021. Google obfuscated the data, so it does not show how the store really performed.</p>
+      <p class="soft">Only visits that took these steps in this order are counted. Other visits bought too. Another 22,396 visits opened a product page, but no product view was recorded. Counting them too, 16.8% went on to the cart instead of 26.2%.</p>
+      <p class="soft">Source: Google's GA4 sample from the Google Merchandise Store, 26 November 2020 to 25 January 2021. Google obfuscated the data, so it does not show how the store really performed.</p>
       <details><summary>About this data</summary>
         <p>GA4 is a tool that records website visits. "Obfuscated" means that Google hid or changed some values. A user is a browser or device, so one person can count more than once.</p>
         <p>The period covers a single holiday season, which is too short to tell what is seasonal.</p>
@@ -59,7 +67,7 @@
     <div class="wrap">
       <div class="head">
         <h2>What to do next quarter</h2>
-        <p class="lead">Three jobs that don't need an experiment.</p>
+        <p class="lead">The data ends on 31 January 2021. These three jobs come first and don't need an experiment.</p>
       </div>
       <ol class="jobs">
         <li><h3>Try to check out without an account</h3>
@@ -92,7 +100,7 @@
           <p>Decide first how much loss a week you could accept. A smaller limit needs a longer test, with the traffic seen after Christmas:</p>
           <div id="limits-table"></div>
         </details>
-        <details><summary>Why test the sign-in page and not the address form</summary><ul id="choice"></ul></details>
+        <details><summary>Why test the sign-in page and not the name and address form</summary><ul id="choice"></ul></details>
         <details><summary>Size of the test and how to decide at the end</summary><ul id="plan"></ul></details>
       </div>
     </div>
@@ -192,7 +200,7 @@
       <section class="part side stage blue" id="method">
         <div>
           <h3>How this was made</h3>
-          <p>Claude, an AI assistant, wrote the SQL, the code, the charts and the text, and ran the reviews. Rahym wrote the brief and its quality rules, set up BigQuery access and approved the fixes made after the final review.</p>
+          <p>Claude, an AI assistant, wrote the SQL, code, charts and text and ran the reviews. Rahym wrote the brief and the quality rules, set up BigQuery and approved the fixes after the final review.</p>
           <p>A data audit came first and found 12 problems. SQL in BigQuery counted visits, orders and funnels from 4,295,584 recorded events, and Python calculated the intervals from 2,000 resamples of users. Automatic tests compare the figures on this page and in the documents with the saved results.</p>
         </div>
         <div>

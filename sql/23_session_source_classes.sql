@@ -23,6 +23,6 @@ SELECT month,
   COUNT(*) AS sessions, ROUND(100 * COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY month), 2) AS pct_sessions,
   COUNTIF(bought) AS purchase_sessions, ROUND(SUM(revenue), 2) AS revenue_usd_all_events,
   COUNTIF(gclid) AS with_gclid_key, COUNTIF(cpc) AS with_cpc_medium, COUNTIF(gclid AND cpc) AS gclid_and_cpc,
-    COUNTIF(gclid AND organic) AS gclid_and_google_organic
+  COUNTIF(gclid AND organic) AS gclid_and_google_organic
 FROM (SELECT s.* EXCEPT (month), m AS month FROM s, UNNEST([month, 'all']) AS m)
 GROUP BY month, class ORDER BY month, class;

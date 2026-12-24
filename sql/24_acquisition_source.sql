@@ -19,5 +19,5 @@ SELECT CASE WHEN source LIKE '%googlemerchandisestore%' THEN '3 own site'
     WHEN source IN ('<Other>', '(data deleted)') THEN '2 only medium known' ELSE '1 source and medium known' END AS class,
   COUNT(*) AS users, ROUND(100 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS pct_users, COUNTIF(new_user) AS new_users,
   SUM(orders) AS orders, ROUND(SUM(revenue), 2) AS revenue_usd,
-    ROUND(100 * SUM(revenue) / SUM(SUM(revenue)) OVER (), 2) AS pct_revenue
+  ROUND(100 * SUM(revenue) / SUM(SUM(revenue)) OVER (), 2) AS pct_revenue
 FROM users GROUP BY class ORDER BY class;

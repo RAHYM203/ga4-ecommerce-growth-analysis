@@ -9,7 +9,7 @@ WITH users AS (
     COUNT(DISTINCT IF(traffic_source.medium IN ('<Other>', '(data deleted)'), NULL, traffic_source.medium)) AS real_mediums,
     COUNT(DISTINCT device.category) AS devices, COUNT(DISTINCT geo.country) AS countries,
     COUNTIF(event_name = 'purchase') > 0 AS bought,
-      SUM(IF(event_name = 'purchase', ecommerce.purchase_revenue_in_usd, 0)) AS revenue
+    SUM(IF(event_name = 'purchase', ecommerce.purchase_revenue_in_usd, 0)) AS revenue
   FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
   WHERE _TABLE_SUFFIX BETWEEN '20201101' AND '20210131' GROUP BY u
 )
@@ -18,8 +18,8 @@ SELECT x.name AS user_group, COUNTIF(x.ok) AS users, ROUND(100 * COUNTIF(x.ok) /
   ROUND(SUM(IF(x.ok, revenue, 0)), 2) AS revenue_usd, ROUND(100 * SUM(IF(x.ok, revenue, 0)) / SUM(revenue), 2) AS pct_revenue
 FROM users, UNNEST([STRUCT('0 all users' AS name, TRUE AS ok), ('1 several source and medium pairs', pairs > 1),
   ('2 no fully real pair', real_pairs = 0), ('3 exactly one real pair', real_pairs = 1),
-    ('4 two or more real pairs', real_pairs > 1),
+  ('4 two or more real pairs', real_pairs > 1),
   ('5 no real medium', real_mediums = 0), ('6 exactly one real medium', real_mediums = 1),
-    ('7 two or more real mediums', real_mediums > 1),
+  ('7 two or more real mediums', real_mediums > 1),
   ('8 several device categories', devices > 1), ('9 several countries', countries > 1)]) AS x
 GROUP BY user_group ORDER BY user_group;

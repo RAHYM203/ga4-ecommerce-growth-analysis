@@ -1,5 +1,5 @@
 -- How often does an ordinary page view lead directly to the sign-in page? Used to estimate how many sign-in views after the basket are not checkout attempts.
--- Page views up to the first sign-in page view of the session (all page views if there is none). 26 Nov 2020 to 25 Jan 2021, without scripted users.
+-- Page views up to the first sign-in page view of the session (all page views if there is none). 26 Nov 2020 to 25 Jan 2021, without the traffic that looks automated.
 WITH e AS (
   SELECT FARM_FINGERPRINT(user_pseudo_id) AS user_key, event_timestamp AS ts,
     (SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS session_id,

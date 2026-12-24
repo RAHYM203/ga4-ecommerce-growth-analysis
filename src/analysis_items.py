@@ -1,4 +1,4 @@
-"""Part E: products with many page visitors but few checkouts, and many checkouts but few orders.
+"""Products with many page visitors but few checkouts, and many checkouts but few orders.
 
 One row per user and product, so repeated sessions of a user count once. Rates are shrunk towards the
 category average with a beta prior fitted by the method of moments, and p-values use Benjamini-Hochberg.

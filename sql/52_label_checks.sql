@@ -1,5 +1,5 @@
 -- Do device, country and channel labels behave like real ones? Raw counts for src/label_checks.py.
--- hour: UTC hour of the session start. scripted: first sessions to 15 December that opened the page of one cap (see docs/data_quality.md).
+-- hour: UTC hour of the session start. scripted: traffic that looks automated, which means first sessions to 15 December that opened the page of one cap (see docs/data_quality.md).
 WITH cap AS (
   SELECT DISTINCT user_key, session_id FROM ga4_growth.session_products WHERE product = 'YouTube Twill Sandwich Cap Black'
     AND viewed

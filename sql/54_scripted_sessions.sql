@@ -1,4 +1,4 @@
--- Scripted traffic by day: first sessions that opened the page of the YouTube Twill Sandwich Cap Black.
+-- Traffic that looks automated, by day: first sessions that opened the page of the YouTube Twill Sandwich Cap Black.
 -- The rule uses only what happened before the cart, so it does not select on the outcome. It applies up to 15 December, when the pattern stops.
 SELECT s.day, COUNT(*) AS cap_first_sessions, COUNTIF(REGEXP_CONTAINS(steps, 'K')) AS with_checkout,
   COUNTIF(REGEXP_CONTAINS(steps, 'P')) AS with_payment, COUNTIF(REGEXP_CONTAINS(steps, 'O')) AS with_purchase,

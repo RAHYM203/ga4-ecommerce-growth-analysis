@@ -284,15 +284,8 @@ def test_memo():
 
 def test_readme():
     r, a, b, raw, clean, signin, lost, o, v = shared()
-    carts, who = (
-        o.set_index("leak").loc["cart to checkout"],
-        csv("test_candidates").query("period == 'full'").set_index("candidate").purchase_rate,
-    )
-    pick = csv("test_first_choice").query("case == 'cautious' and assumption == '7% lift'").set_index("candidate")
-    form, sign, value = pick.loc["information form"], pick.loc["sign-in page"], csv("test_expected_value").set_index("case").loc["cautious"]
-    limit = csv("test_limits").set_index(["candidate", "case", "limit_points"]).loc[("sign-in page", "cautious", 0.025)]
+    gain, value = o.set_index("leak").base_revenue, csv("test_expected_value").set_index("case").loc["cautious"]
     anytime = csv("robustness").set_index("variant").view_to_cart["cart at any time in the session"]
-    who_late = csv("test_safety_rule").purchase_rate[0]
     sql, t, click, cost = (
         csv("55_").set_index("visitor"),
         csv("time_decomposition").value,
@@ -317,42 +310,23 @@ def test_readme():
         f"({usd(raw.revenue_86_days)} against {usd(clean.revenue_86_days)}",
         f"{pc(1 - clean.view_to_cart)} of visits with a recorded",
         f"visits that went on, {pc(1 - clean.cart_to_checkout)} did not",
-        f"Of all {n(carts.sessions_at_step)} cart visits",
-        f"{pc(1 - carts.step_rate)} did not",
-        f"({pc(who['information form'])} against {pc(who['sign-in page'])})",
-        f"({usd(form.gain_per_week)} against {usd(sign.gain_per_week)} a week)",
-        f"keep {pc(form.share_of_leavers)} of the people who leave there, against {pc(sign.share_of_leavers)}",
         f"it is {pc(1 - anytime)}",
         f"less than {usd(value.three_months_80_percent)} times",
-        f"bring {usd(value.three_months_80_percent)} of sales",
-        f"rollout in {pc(value.chance_of_rollout, 0)} of cases",
-        f"about {usd(value.expected_value)}",
-        f"{limit.weeks:.0f} weeks for {usd(limit.loss_per_week_at_limit)}",
-        f"({form.weeks:.0f} weeks against {sign.weeks:.0f})",
-        f"about {100 * who_late:.0f} buy today",
-        f"fall to about {100 * who_late - 3.5:.0f}",
-        "{:.0f} weeks against {:.0f}".format(
-            *csv("test_limits")
-            .query("case == 'cautious' and limit_points == 0.035")
-            .set_index("candidate")
-            .weeks[["information form", "sign-in page"]]
-        ),
+        f"{usd(gain['product page to cart'])} of extra revenue for product page to cart and {usd(gain['cart to checkout'])} for cart",
         f"up to {usd(csv('test_safety_rule').revenue_per_week_at_limit[0])} a week",
         f"{pc(sql.all_purchase_sessions['returning'] / sql.all_purchase_sessions.sum())} of the visits that buy",
         f"{pc(t[0], 2)} of visits",
         f"{pc(t[1], 2)} afterwards",
         f"({pc(click.share_with_click_id, 2)} against {pc(click.share_without_click_id, 2)})",
-        f"from {pc(a.baseline)} to {pc(a.target_rate)}",
         f"{n(a.per_group)} users per group",
         f"{a.weeks + 2:.0f} weeks with",
-        f"{a.weeks:.0f} weeks of test",
         f"{n(cost.min())} to {n(cost.max())} normal visitors out of {n(csv('scripted_totals').users[0])}",
         f"{n(events.events)} events",
         f"{n(events.users)} users",
         f"about {log:.0f} GB",
         f"{n(clean.sessions)} visits",
     ]
-    check("README.md", read("README.md"), figures, "4 7 7% 1 5 12 13 100 2,000 3.12 3.14 00 31 40 47 50 68")
+    check("README.md", read("README.md"), figures, "2 4 5 7 12 13 2,000 3.12 00 31 40 41 47 50 55 59 68")
 
 
 def find_browser():
@@ -370,11 +344,13 @@ def test_dashboard():
     for name, text in saved.items():
         assert text == (ROOT / "results" / f"{name}.csv").read_text(encoding="utf-8"), f"dashboard_data.js is not up to date: {name}"
     static = re.sub(r"<head>.*?</head>|<option.*?</option>|<[^>]+>", " ", read("docs/index.html"), flags=re.S)
-    path, events = shared()[4], csv("10_session_ids").iloc[0].events
+    path, events, views = shared()[4], csv("10_session_ids").iloc[0].events, csv("62_")
     assert 0.7 < 1 - path.view_to_cart < 0.8, "the headline says three in four"
     figures = [
         f"Of {n(path['view'])} visits with a recorded product view, {n(path['view'] - path.cart)} did not go on to the cart",
         f"{n(events)} recorded events",
+        f"Another {n(views.query('not view_recorded').sessions.sum())} visits opened a product page",
+        f"{pc(views.cart.sum() / views.sessions.sum())} went on to the cart instead of {pc(path.view_to_cart)}",
     ]
     check("index.html, fixed text", re.sub(r"\s+", " ", static), figures, "4 61 1 95 2 5 8 12 2,000")
     browser = find_browser()

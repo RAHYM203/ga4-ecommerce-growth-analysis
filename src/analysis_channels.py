@@ -1,4 +1,4 @@
-"""Part C: channels by user, under both channel rules, and why the session source is missing."""
+"""Channels by user, under both channel rules, and why the session source is missing."""
 
 import numpy as np
 import pandas as pd

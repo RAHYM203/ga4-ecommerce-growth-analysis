@@ -1,5 +1,5 @@
 -- What people see right after the sign-in page: the next page view of the same session, 26 Nov 2020 to 25 Jan 2021.
--- Also the page titles of the sign-in page, to learn what the page offers. Scripted users are left out.
+-- Also the page titles of the sign-in page, to learn what the page offers. The traffic that looks automated is left out.
 WITH e AS (
   SELECT FARM_FINGERPRINT(user_pseudo_id) AS user_key, event_timestamp AS ts,
     (SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS session_id,

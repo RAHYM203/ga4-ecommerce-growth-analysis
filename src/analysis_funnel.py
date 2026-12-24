@@ -1,4 +1,4 @@
-"""Part A: session and user funnels, segments, standardised differences and rate/mix split. Part B: revenue opportunity."""
+"""Session and user funnels, segments, standardised differences and rate/mix split. Also the revenue opportunity."""
 
 import numpy as np
 import pandas as pd

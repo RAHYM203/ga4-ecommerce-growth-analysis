@@ -1,5 +1,5 @@
 -- Users and buyers per label, for browsers with and without a first_visit event in the period (without one = seen before, or first visit not recorded).
--- 1 Nov 2020 to 25 Jan 2021, without scripted users.
+-- 1 Nov 2020 to 25 Jan 2021, without the traffic that looks automated.
 WITH buyers AS (SELECT DISTINCT user_key FROM ga4_growth.orders WHERE day <= '20210125'),
 u AS (
   SELECT channel, device, country, first_visit_day IS NOT NULL AS has_first_visit, buyers.user_key IS NOT NULL AS bought
