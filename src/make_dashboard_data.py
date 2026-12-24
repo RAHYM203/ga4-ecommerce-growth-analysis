@@ -1,4 +1,4 @@
-"""Copy the CSV files that the dashboard needs into docs/dashboard_data.js, text unchanged. A script file also works without a web server."""
+"""Copy the CSV files and the two SQL files that the dashboard shows into docs/dashboard_data.js, text unchanged. A script file also works without a web server."""
 
 import json
 
@@ -24,13 +24,20 @@ FILES = [
     "test_limits",
     "test_first_choice",
     "test_expected_value",
+    "funnel_rates",
 ]
+SQL = {
+    "SQL: the table with one row for each visit": "41_table_sessions",
+    "SQL: the funnel": "55_funnel_without_scripts",
+}
 
 if __name__ == "__main__":
     text = {name: (RESULTS / f"{name}.csv").read_text(encoding="utf-8") for name in FILES}
+    sql = {title: (ROOT / "sql" / f"{name}.sql").read_text(encoding="utf-8") for title, name in SQL.items()}
     out = ROOT / "docs" / "dashboard_data.js"
     out.write_text(
-        "// Made by src/make_dashboard_data.py from results/. Do not edit.\nwindow.CSV = " + json.dumps(text, indent=0) + ";\n",
+        "// Made by src/make_dashboard_data.py from results/ and sql/. Do not edit.\n"
+        + f"window.CSV = {json.dumps(text, indent=0)};\nwindow.SQL = {json.dumps(sql, indent=0)};\n",
         encoding="utf-8",
         newline="\n",
     )

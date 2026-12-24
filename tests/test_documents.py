@@ -366,11 +366,17 @@ def find_browser():
 
 def test_dashboard():
     script = read("docs/dashboard_data.js")
-    saved = json.loads(script[script.index("{") : script.rindex(";")])
+    saved = json.loads(script[script.index("{") : script.index(";\nwindow.SQL")])
     for name, text in saved.items():
         assert text == (ROOT / "results" / f"{name}.csv").read_text(encoding="utf-8"), f"dashboard_data.js is not up to date: {name}"
     static = re.sub(r"<head>.*?</head>|<option.*?</option>|<[^>]+>", " ", read("docs/index.html"), flags=re.S)
-    check("index.html, fixed text", static, [], "4 61 1 95 2 5 8")
+    path, events = shared()[4], csv("10_session_ids").iloc[0].events
+    assert 0.7 < 1 - path.view_to_cart < 0.8, "the headline says three in four"
+    figures = [
+        f"Of {n(path['view'])} visits with a recorded product view, {n(path['view'] - path.cart)} did not go on to the cart",
+        f"{n(events)} recorded events",
+    ]
+    check("index.html, fixed text", re.sub(r"\s+", " ", static), figures, "4 61 1 95 2 5 8 12 2,000")
     browser = find_browser()
     if not browser:
         print("skip index.html, numbers in the page: no Chrome or Edge found")
