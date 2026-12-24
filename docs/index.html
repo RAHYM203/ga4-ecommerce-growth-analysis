@@ -30,14 +30,16 @@
         <a class="button" href="#next">See what to do</a>
         <a class="button quiet" href="executive_memo.pdf">Read the one-page memo (PDF)</a>
       </div>
+      <figure class="live">
+        <figcaption>
+          <strong>Visits that reached each step</strong>
+          <span class="legend"><span class="dot kept-dot">Reached the step</span><span class="dot lost-dot">Lost since the step before</span><span class="dot gone-dot">Lost earlier</span></span>
+        </figcaption>
+        <ol id="path"></ol>
+      </figure>
     </div>
-    <figure class="live" aria-labelledby="path-title">
-      <figcaption id="path-title" class="unseen"></figcaption>
-      <div id="stream" aria-hidden="true"></div>
-      <ol id="path-list" class="unseen"></ol>
-    </figure>
     <div class="wrap source">
-      <p class="soft">The thickness of the stream is the number of visits. Source: Google's GA4 sample from the Google Merchandise Store, 26 November 2020 to 25 January 2021. Google obfuscated the data, so it does not show how the store really performed.</p>
+      <p class="soft">Only visits that took these steps in this order are counted. Other visits bought too. Source: Google's GA4 sample from the Google Merchandise Store, 26 November 2020 to 25 January 2021. Google obfuscated the data, so it does not show how the store really performed.</p>
       <details><summary>About this data</summary>
         <p>GA4 is a tool that records website visits. "Obfuscated" means that Google hid or changed some values. A user is a browser or device, so one person can count more than once.</p>
         <p>The period covers a single holiday season, which is too short to tell what is seasonal. Use the numbers to decide where to look. They can't tell you what will work.</p>

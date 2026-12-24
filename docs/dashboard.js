@@ -100,65 +100,20 @@ function ticks(max, count = 4) {
   return Array.from({ length: Math.ceil(max / step - 1e-9) + 1 }, (_, i) => i * step);
 }
 
-// ---- the stream: its thickness is the number of visits ----
-// Shapes are described by the distance along the stream and across it. On a narrow page the two swap, so the stream runs down.
-function stream(forced) {
-  $("stream").classList.toggle("play", !$("stream").firstElementChild); // only the first drawing moves
+// ---- the funnel of the finding ----
+// Left-aligned bars in a frame, so the lengths share one baseline and the loss stays visible.
+// The form follows the "framed funnel chart" of Brent Dykes. Each bar is split into visits that got here, visits lost since the step before, and visits lost earlier.
+function funnelBars() {
   const t = sum(data["60_daily_funnel"].filter(r => r.day >= 20201126 && r.day <= 20210125 && r.scripted === "False")), all = t.product_view;
-  const steps = [[all, "viewed a product"], [t.cart, "reached the cart"], [t.checkout, "began checkout"], [t.payment, "entered payment"], [t.purchase, "bought"]];
-  const ends = ["stopped before the cart", "stopped at the cart", "stopped at checkout", "stopped at payment"];
-  $("path-title").textContent = `How far ${int(all)} visits with a recorded product view went`;
-  list($("path-list"), [...steps.map(([n, name]) => `${int(n)} ${name}`), ...ends.map((name, i) => `${int(steps[i][0] - steps[i + 1][0])} ${name}, ${pct((steps[i][0] - steps[i + 1][0]) / all)}`)]);
-
-  const box = $("stream");
-  box.replaceChildren();
-  const space = forced || box.clientWidth, k = forced ? 1 : Math.max(1, Math.min(parseFloat(getComputedStyle(document.documentElement).fontSize) / 16, space / 340));
-  const W = space / k, flat = W >= 1160, text = Math.min(W, 1280), edge = flat ? (W - text) / 2 + 40 : W < 600 ? 20 : 40;
-  const size = 300, h = steps.map(([n]) => size * n / all), lost = h.slice(1).map((v, i) => h[i] - v), r = flat ? 20 : 14;
-  const top = flat ? 78 : 66, base = flat ? 0 : edge, out = flat ? top + size + 92 : W; // where the lost visits leave the drawing
-  // Where each group of lost visits starts to turn away, and where each step has its label.
-  const turn = [], label = [flat ? edge : 0];
-  if (flat) {
-    turn.push(edge + 250);
-    const first = turn[0] + r + lost[0] + 48, last = edge + text - 80 - 128, gap = (last - first) / 3;
-    for (let i = 1; i < 5; i++) label.push(first + gap * (i - 1));
-    for (let i = 1; i < 4; i++) turn.push(label[i] + 34);
-  } else {
-    turn.push(top + 54);
-    for (let i = 1; i < 5; i++) { label.push(turn[i - 1] + r + lost[i - 1] + (i > 1 ? 70 : 26)); if (i < 4) turn.push(label[i] + 40); }
-  }
-  const H = flat ? out : label[4] + 64, L = flat ? W : H;
-  const el = document.createElementNS(NS, "svg");
-  for (const [a, v] of Object.entries({ viewBox: `0 0 ${W} ${H}`, height: H * k, preserveAspectRatio: "xMinYMin", class: flat ? "flat" : "down" })) el.setAttribute(a, v);
-  const add = (tag, attrs, words) => { const n = document.createElementNS(NS, tag); for (const [a, v] of Object.entries(attrs)) n.setAttribute(a, v); if (words) n.textContent = words; el.append(n); return n; };
-  const at = (along, across) => flat ? `${along},${top + across}` : `${base + across},${along}`;
-  const arc = (radius, turnRight, to) => `A${radius},${radius} 0 0 ${+(turnRight === flat)} ${to}`;
-  const start = flat ? 0 : top;
-  const flow = add("g", { class: "flow" });
-  h.forEach((v, i) => { // visits that are still there
-    const from = i ? turn[i - 1] - 1 : start, to = i < 4 ? turn[i] : L;
-    flow.append(add("path", { d: `M${at(from, 0)}L${at(to, 0)}L${at(to, v)}L${at(from, v)}Z`, fill: "var(--keep)", "data-kept": v }));
-  });
-  lost.forEach((T, i) => { // visits that leave before the next step
-    const d = turn[i], from = i ? d : flat ? edge - 24 : top + 14, u = h[i + 1], R = r + T, end = out - (flat ? top : base);
-    flow.append(add("path", { d: `M${at(from, u)}L${at(d, u)}${arc(R, true, at(d + R, u + R))}L${at(d + R, end)}L${at(d + r, end)}L${at(d + r, u + R)}${arc(r, false, at(d, u + T))}L${at(from, u + T)}Z`, fill: "var(--lost)", "data-lost": T }));
-    flow.append(add("path", { d: `M${at(from, u + T)}L${at(from, u)}L${at(d + 1, u)}`, fill: "none", stroke: "var(--page)", "stroke-width": 2 })); // a thin gap between the two colours
-  });
-  const words = (x, y, number, name, cls = "") => { add("text", { x, y, class: "number " + cls }, number); add("text", { x, y: y + 22, class: "name " + cls }, name); };
-  steps.forEach(([n, name], i) => {
-    if (flat) words(label[i], 34, int(n), name);
-    else words(i ? base + h[1] + 18 : base, i ? label[i] + 4 : 24, int(n), name);
-  });
-  lost.forEach((T, i) => {
-    const n = int(steps[i][0] - steps[i + 1][0]), share = pct((steps[i][0] - steps[i + 1][0]) / all);
-    if (!i) {
-      const x = flat ? edge : base + h[1] + 18, y = flat ? top + h[1] + 104 : top + 74;
-      add("text", { x, y, class: "big on" }, n); add("text", { x, y: y + 28, class: "name on" }, ends[0]); add("text", { x, y: y + 50, class: "name on" }, `${share} of these visits`);
-    } else if (flat) words(turn[i] + r + T + 12, out - 34, n, `${ends[i].replace("stopped ", "")}, ${share}`);
-    else if (T > 30) add("text", { x: base + h[1] + 18, y: turn[i] + r + T / 2 + 5, class: "name on strong" }, `${n} ${W < 350 ? ends[i].replace("stopped ", "") : ends[i]}, ${share}`);
-    else add("text", { x: base + h[1] + 18, y: turn[i] + r + T + 20, class: "name" }, `${n} ${ends[i]}, ${share}`);
-  });
-  box.append(el);
+  const steps = [[all, "Viewed a product"], [t.cart, "Reached the cart"], [t.checkout, "Began checkout"], [t.payment, "Entered payment"], [t.purchase, "Bought"]];
+  $("path").replaceChildren(...steps.map(([n, name], i) => {
+    const before = i ? steps[i - 1][0] : n, lost = before - n;
+    const part = (cls, v) => { const e = make("i", cls); e.style.width = 100 * v / all + "%"; e.dataset.v = v; return e; };
+    const track = make("span", "track", part("kept", n), ...(lost ? [part("lost", lost)] : []));
+    track.setAttribute("aria-hidden", "true");
+    return make("li", "", make("span", "step", name), make("strong", "", int(n)), make("span", "share", `${pct(n / all, i ? 1 : 0)} of all`), track,
+      make("span", "loss", ...(lost ? [make("b", "", `${pct(lost / before)} lost`), ` ${int(lost)} visits`] : [])));
+  }));
 }
 
 // ---- parts that follow the filters ----
@@ -416,7 +371,7 @@ function place() {
   const current = atEnd ? links.at(-1) : links.filter(a => document.querySelector(a.hash).getBoundingClientRect().top <= innerHeight / 3).at(-1) || links[0];
   for (const a of links) a === current ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
 }
-const fixed = () => { stream(); risk(); automated(); cohorts(); channels(); };
+const fixed = () => { funnelBars(); risk(); automated(); cohorts(); channels(); };
 function start() {
   document.documentElement.classList.add("ready"); // shows the parts that need the data, so that the charts can measure their width
   metricButtons(); readAddress(); texts(); sql(); fixed(); filtered(); place();
@@ -428,8 +383,6 @@ function start() {
   $("channel-details").addEventListener("toggle", channels);
   let last = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== last) { last = innerWidth; fixed(); filtered(); } });
-  addEventListener("beforeprint", () => stream(700)); // on paper the stream runs down the page
-  addEventListener("afterprint", () => stream());
 }
 try {
   start();
