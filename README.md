@@ -1,5 +1,7 @@
 # Where do visits to an online store end before a purchase?
 
+**[Open the live dashboard](https://rahym203.github.io/ga4-ecommerce-growth-analysis/)**
+
 An analysis of Google's obfuscated GA4 sample from the Google Merchandise Store. The figures describe the sample, not the true performance of the store.
 
 **Question.** At which step do most visits end, for which visitors, how much revenue is at stake, and what should the store do first next quarter?
@@ -10,11 +12,11 @@ A test of checkout without an account comes second, and only if it is missing: a
 
 ![Bar chart: 27,580 visits had a recorded product view, 7,231 reached the cart, 3,442 began checkout, 2,697 entered payment and 2,051 bought](docs/charts/funnel.png)
 
-**Read more:** [one-page memo](docs/executive_memo.pdf) · [findings](docs/findings.md) · [plan for next quarter](docs/ab_test_plan.md) · [data quality](docs/data_quality.md) · dashboard: open `docs/index.html` from a copy of this repository
+**Read more:** [one-page memo](docs/executive_memo.pdf) · [findings](docs/findings.md) · [plan for next quarter](docs/ab_test_plan.md) · [data quality](docs/data_quality.md)
 
 **SQL to read first:** [sessions table](sql/41_table_sessions.sql) · [funnel](sql/55_funnel_without_scripts.sql) · [test candidates](sql/59_test_candidates.sql)
 
-[![The dashboard: the main finding above a chart of the visits that reached each step](docs/charts/dashboard.png)](docs/charts/dashboard.png)
+[![The dashboard: the main finding above a chart of the visits that reached each step](docs/charts/dashboard.png)](https://rahym203.github.io/ga4-ecommerce-growth-analysis/)
 
 ## Main findings
 
@@ -56,7 +58,7 @@ A smaller fall can go unseen, so the business must first say how much loss a wee
 - **Product views are incomplete.** Of 247,496 visits, 49,976 opened a product page. For 22,396 of these no product view was recorded, most of them on one T-shirt page. Counting all 49,976, 16.8% went on to the cart ([why](docs/data_quality.md)).
 - **SQL** in BigQuery for sessions, orders and funnels. **Python** for statistics: intervals from 2,000 resamples of users, corrections for many comparisons, and 13 robustness variants.
 - **Test plan:** sample size by formula, confirmed by simulation.
-- **Tests** compare the figures in the documents with the saved results, and fail if a document holds a number that is neither checked nor on a short list of fixed values. They cannot check whether the words around a number are right.
+- **Tests** compare the figures in the documents with the saved results, and fail if a document holds a number that is neither checked nor on a short list of fixed values. They cannot tell whether the words around a number are right.
 
 ## How this was made
 
@@ -110,3 +112,7 @@ The full run reads about 54 GB. Every query is dry-run and logged in `results/qu
 | `results/` | Saved query results and statistics |
 | `docs/` | Findings, [metrics](docs/metrics.md), [decisions](docs/decisions.md), memo, dashboard |
 | `tests/` | Table tests and number checks |
+
+## License
+
+[MIT](LICENSE) for the code and text of this project. It does not cover Google's source data.

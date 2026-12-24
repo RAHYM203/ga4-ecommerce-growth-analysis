@@ -130,7 +130,7 @@ Returning visitors make 25.5% of sessions but 62.5% of buying sessions.
 
 ![Step rates for new and returning visitors](charts/new_and_returning.png)
 
-**Interpretation.** Being a returning visitor is associated with buying. This does not show that bringing people back causes purchases: people who want to buy also come back more.
+**Interpretation.** Returning visitors buy more often. This does not show that bringing people back causes purchases: people who want to buy also come back more.
 
 **Money.** Not estimated, because the gap mixes intention with experience.
 

@@ -191,7 +191,7 @@ Source: [13](../sql/13_purchase_revenue.sql).
 
 ## Comparison with public figures
 
-These figures came from outside this project, without a checked source. My totals were computed first.
+These figures came from outside this project, without a checked source. The totals of this audit were computed first.
 
 | Measure | Public figure | This audit | Difference |
 |---|---|---|---|

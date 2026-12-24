@@ -209,7 +209,7 @@ The scenarios in the findings raise the whole step from cart to checkout, not on
 | Base, 5% | 299 | 5.1 points | Yes, the limit is 4.1 points |
 | High, 10% | 598 | 10.2 points | Yes |
 
-**Plainly:**
+**What this means for the test:**
 
 - If the page itself improves by only 5%, cautious traffic needs 23 weeks. One quarter is not enough.
 - That is why the plan is for 7%, and why the variant is a real change and not new wording. A 7% lift means keeping 10.4% of the leavers (cautious).
@@ -255,7 +255,7 @@ If the business can accept only $206 a week, the gain it hopes for, the test wou
 
 **The rest of this plan uses 3.5 points as an example.** It is the smallest limit that 12 cautious weeks can check. That makes it possible, not acceptable. If the business sets another limit, take size and length from the table.
 
-An earlier version of this plan asked for a two-sided 95% interval above -3 points. For this sample it was too strict: it would have stopped a change with no effect on purchases in 43% of the tests (cautious) or 48% (optimistic). We changed it before any test data exists. The bound is now one-sided, because only a fall matters here.
+An earlier version of this plan asked for a two-sided 95% interval above -3 points. For this sample it was too strict: it would have stopped a change with no effect on purchases in 43% of the tests (cautious) or 48% (optimistic). We changed it before there was any test data. The bound is now one-sided, because only a fall matters here.
 
 How often the purchase rule stops the rollout, from 200,000 simulated tests with 2,105 users per group:
 

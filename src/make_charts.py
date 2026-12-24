@@ -10,8 +10,9 @@ from matplotlib.ticker import PercentFormatter
 from common import RESULTS, ROOT
 
 OUT = ROOT / "docs" / "charts"
-ALL, NEW, RETURNING, RAW = "#257de0", "#f47230", "#00b894", "#8f8f8f"
-INK, SOFT, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+# The colours of the dashboard (docs/dashboard.css): blue for the main series, ink or grey for the one next to it.
+BLUE, DARK, RAW = "#2b48ff", "#08090f", "#7d8398"
+INK, SOFT, GRID, AXIS = "#08090f", "#484d5e", "#e4e7f1", "#cdd2e0"
 SOURCE = "Google's obfuscated GA4 sample from the Google Merchandise Store. "
 plt.rcParams.update(
     {
@@ -68,7 +69,7 @@ def funnel():
     )
     values = [r.loc[(a, b), "to_sessions"] for a, b, _ in steps]
     labels = [label if i == 0 else f"{label}\n{r.loc[(a, b), 'rate']:.1%} of the step before" for i, (a, b, label) in enumerate(steps)]
-    bars = ax.barh(labels, values, height=0.5, color=ALL)
+    bars = ax.barh(labels, values, height=0.5, color=BLUE)
     ax.bar_label(bars, [f"{v:,.0f}" for v in values], padding=6, fontsize=12, color=INK)
     ax.invert_yaxis()
     ax.spines["bottom"].set_visible(False)
@@ -109,7 +110,7 @@ def automated():
         "automated_traffic",
         "Traffic that looks automated exaggerated the payment problem",
         "Share of visits that go on to the next step, 26 November 2020 to 25 January 2021",
-        [("All traffic", RAW, rates[0]), ("Without traffic that looks automated", ALL, rates[1])],
+        [("All traffic", RAW, rates[0]), ("Without traffic that looks automated", BLUE, rates[1])],
         "About 53 such first visits a day opened the same cap page.",
     )
 
@@ -121,8 +122,8 @@ def visitors():
         "New visitors drop out more often at every step",
         "Share of visits that go on to the next step, 26 November 2020 to 25 January 2021",
         [
-            ("New visitors", NEW, [r[("new", *p)] for p in STEP_PAIRS]),
-            ("Returning visitors", RETURNING, [r[("returning", *p)] for p in STEP_PAIRS]),
+            ("New visitors", DARK, [r[("new", *p)] for p in STEP_PAIRS]),
+            ("Returning visitors", BLUE, [r[("returning", *p)] for p in STEP_PAIRS]),
         ],
         "Traffic that looks automated left out.",
     )
@@ -138,7 +139,7 @@ def buying_rate():
     fig, ax = figure(
         "Buying fell sharply at Christmas and partly recovered in January", "Visits with a purchase as a share of all visits, by week"
     )
-    ax.plot(rate.index, rate, color=ALL, lw=2, marker="o", ms=7, mec="white", mew=1.5)
+    ax.plot(rate.index, rate, color=BLUE, lw=2, marker="o", ms=7, mec="white", mew=1.5)
     ax.axvline(pd.Timestamp("2020-12-24"), color=SOFT, lw=1.5, ls=(0, (6, 4)))
     ax.text(pd.Timestamp("2020-12-25"), rate.max() * 1.1, "24 December", color=SOFT, va="center", fontsize=11.5)
     for i in (rate.argmax(), rate.argmin(), len(rate) - 1):
@@ -165,7 +166,7 @@ def channels():
         c.channel,
         xerr=[c.conversion - c.conversion_low, c.conversion_high - c.conversion],
         fmt="o",
-        color=ALL,
+        color=BLUE,
         ms=9,
         lw=2,
         capsize=0,
@@ -190,8 +191,8 @@ def detectable():
     )
     target = design.target_points["cautious"] * 100
     for case, colour, label, below in (
-        ("cautious", ALL, "Cautious: 25 December to 18 January", False),
-        ("optimistic", NEW, "Optimistic: 26 November to 18 January", True),
+        ("cautious", BLUE, "Cautious: 25 December to 18 January", False),
+        ("optimistic", DARK, "Optimistic: 26 November to 18 January", True),
     ):
         k = m[m.case == case]
         ax.plot(k.weeks, k.form_points * 100, color=colour, lw=2, marker="o", ms=7, mec="white", mew=1.5, label=label)

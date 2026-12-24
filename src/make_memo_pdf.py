@@ -11,7 +11,7 @@ from reportlab.platypus import Image, Paragraph, SimpleDocTemplate
 
 from common import ROOT
 
-INK, SOFT = HexColor("#191919"), HexColor("#666666")
+INK, SOFT = HexColor("#08090f"), HexColor("#484d5e")
 BODY = ParagraphStyle("body", fontName="Helvetica", fontSize=10, leading=13.6, textColor=INK, alignment=TA_LEFT, spaceAfter=5)
 HEAD = ParagraphStyle("head", parent=BODY, fontName="Helvetica-Bold", fontSize=11.5, leading=15, spaceBefore=6, spaceAfter=3)
 TITLE = ParagraphStyle("title", parent=BODY, fontName="Helvetica-Bold", fontSize=17, leading=21, spaceAfter=3)
