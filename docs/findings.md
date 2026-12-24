@@ -138,11 +138,12 @@ Returning visitors make 25.5% of sessions but 62.5% of buying sessions.
 
 **Confidence: high** in the gap, low in its cause. Source: [55](../sql/55_funnel_without_scripts.sql), [analysis_funnel.py](../src/analysis_funnel.py).
 
-## 4. The buying rate halved after 24 December and partly recovered
+## 4. The buying rate began to fall before Christmas and partly recovered
 
 **Fact.** 1.79% of sessions bought from 26 November to 24 December, and 0.87% from 25 December to 25 January. The change is -0.92 points (-1.02 to -0.83).
 -0.71 points come from lower rates within the same kind of visitor and -0.21 points from a different mix of visitors. "Kind" means how often the browser came before and whether it came from an ad click; channel, country and device labels are not used here (finding 5).
-The fall did not last at full depth. By week, the rate was 2.0% from 7 December, 0.6% from 4 January and 1.4% from 18 January.
+The fall began before 24 December: the rate was 1.93% from 26 November to 17 December and 1.22% from 18 to 24 December.
+It did not last at full depth. By week, the rate was 2.0% from 7 December, 0.6% from 4 January and 1.4% from 18 January.
 
 ![Buying rate by week](charts/buying_rate.png)
 
@@ -232,7 +233,7 @@ Source: [robustness.py](../src/robustness.py).
 | Most sessions that view a product do not go on to the cart | 14.1% to 31.2% reach it | Yes |
 | The cart loses more than checkout or payment | Cart to checkout 36.0% to 53.6% after a product view, 29.1% for all sessions with a cart | Yes, but the exact rate depends on the definition |
 | Returning visitors convert better | Gap of 5.4 to 10.8 points from product view to purchase | Yes |
-| The buying rate fell after 24 December | -1.05 to -0.76 points | Yes |
+| The buying rate was lower after 24 December than before | -1.05 to -0.76 points | Yes |
 | Many customers stop at payment information | 62.0% continue with the automated traffic, 76.2% to 83.3% without | **No**, it came from that traffic |
 | Unattributable users convert best | 1.86% under the main rule, 0.83% under the alternative rule | **No**, it depends on the rule and on the share of returning browsers |
 | Referral converts better than organic search | Only under the alternative rule | **No** |

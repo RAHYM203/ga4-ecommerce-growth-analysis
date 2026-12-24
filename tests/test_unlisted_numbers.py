@@ -18,7 +18,7 @@ FIXED = {
     "1. Traffic that looks automated exaggerated the payment problem": "80",
     "2. Most visits end before checkout": "1 10 2 25 5 50 61 75",
     "3. New visitors finish far less often than returning visitors": "0.001 3",
-    "4. The buying rate halved after 24 December and partly recovered": "5",
+    "4. The buying rate began to fall before Christmas and partly recovered": "5",
     "5. Channel, device and country labels cannot guide budget decisions": "0 0.001 1 5",
     "Other results": "0.001 100 200 24 3 30 31 4",
     "Limits": "1 5",

@@ -137,7 +137,7 @@ def buying_rate():
     w = w[w.index <= "2021-01-18"]
     rate = w.buying_sessions / w.sessions
     fig, ax = figure(
-        "Buying fell sharply at Christmas and partly recovered in January", "Visits with a purchase as a share of all visits, by week"
+        "Buying began to fall before Christmas and partly recovered in January", "Visits with a purchase as a share of all visits, by week"
     )
     ax.plot(rate.index, rate, color=BLUE, lw=2, marker="o", ms=7, mec="white", mew=1.5)
     ax.axvline(pd.Timestamp("2020-12-24"), color=SOFT, lw=1.5, ls=(0, (6, 4)))

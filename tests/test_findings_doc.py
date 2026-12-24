@@ -210,10 +210,11 @@ def claims():
 
     daily = csv("60_")
     daily = daily[~daily.scripted]
-    rate = lambda a, b: (lambda k: pc(k.buying_sessions.sum() / k.sessions.sum()))(daily[daily.day.between(a, b)])
+    rate = lambda a, b, digits=1: (lambda k: pc(k.buying_sessions.sum() / k.sessions.sum(), digits))(daily[daily.day.between(a, b)])
     yield (
         four,
         [
+            f"{rate(20201126, 20201217, 2)} from 26 November to 17 December and {rate(20201218, 20201224, 2)} from 18 to 24 December",
             f"{rate(20201207, 20201213)} from 7 December, {rate(20210104, 20210110)} from 4 January and {rate(20210118, 20210124)} from 18 January"
         ],
     )

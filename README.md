@@ -21,7 +21,7 @@ The store should first open its live checkout, fix the tracking and ask visitors
 - **Revenue does not point to one step.** If a step rate rose by 5% of itself, the model gives $3,633 of extra revenue for product page to cart and $5,712 for cart to checkout (26 November to 25 January). It assumes that visitors won back finish half as often as others. The amounts show scale and are not a ranking ([finding 2](docs/findings.md)).
 - **Traffic that looks automated exaggerated the payment problem.** With it, 38.0% of checkouts that followed a recorded product view stop before payment; without it, 21.6% (26 November to 25 January). Revenue hardly changes ($337,952 against $335,826, 1 November to 25 January).
 - **New visitors drop out more at every step.** From product view to purchase, 4.3% finish, against 13.6% of returning visitors. Returning visitors make 62.5% of the visits that buy.
-- **Buying fell after Christmas and partly recovered.** 1.79% of visits bought up to 24 December and 0.87% afterwards. One season cannot show whether this is normal.
+- **Buying began to fall before Christmas and partly recovered.** 1.79% of visits bought up to 24 December and 0.87% afterwards. One season cannot show whether this is normal.
 - **Channels cannot be ranked.** First visits from a Google ad click are labelled paid search as often as others (5.41% against 5.43%), so the label does not show the real source.
 
 ## What to do
