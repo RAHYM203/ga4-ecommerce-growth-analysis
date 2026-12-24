@@ -14,7 +14,7 @@ A test of checkout without an account comes second, and only if it is missing: a
 
 **SQL to read first:** [sessions table](sql/41_table_sessions.sql) · [funnel](sql/55_funnel_without_scripts.sql) · [test candidates](sql/59_test_candidates.sql)
 
-[![The dashboard: the main finding, what to do first and how far the visits went](docs/charts/dashboard.png)](docs/charts/dashboard.png)
+[![The dashboard: the main finding above a chart of the visits that reached each step](docs/charts/dashboard.png)](docs/charts/dashboard.png)
 
 ## Main findings
 

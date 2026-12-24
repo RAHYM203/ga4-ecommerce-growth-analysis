@@ -101,18 +101,21 @@ function ticks(max, count = 4) {
 }
 
 // ---- the funnel of the finding ----
-// Left-aligned bars in a frame, so the lengths share one baseline and the loss stays visible.
+// Bars in a frame that share one baseline, so the loss stays visible: columns on a wide screen, rows on a narrow one.
 // The form follows the "framed funnel chart" of Brent Dykes. Each bar is split into visits that got here, visits lost since the step before, and visits lost earlier.
 function funnelBars() {
   const t = sum(data["60_daily_funnel"].filter(r => r.day >= 20201126 && r.day <= 20210125 && r.scripted === "False")), all = t.product_view;
   const steps = [[all, "Viewed a product"], [t.cart, "Reached the cart"], [t.checkout, "Began checkout"], [t.payment, "Entered payment"], [t.purchase, "Bought"]];
   $("path").replaceChildren(...steps.map(([n, name], i) => {
     const before = i ? steps[i - 1][0] : n, lost = before - n;
-    const part = (cls, v) => { const e = make("i", cls); e.style.width = 100 * v / all + "%"; e.dataset.v = v; return e; };
+    const part = (cls, v) => { const e = make("i", cls); e.style.setProperty("--v", 100 * v / all + "%"); e.dataset.v = v; return e; };
     const track = make("span", "track", part("kept", n), ...(lost ? [part("lost", lost)] : []));
     track.setAttribute("aria-hidden", "true");
-    return make("li", "", make("span", "step", name), make("strong", "", int(n)), make("span", "share", `${pct(n / all, i ? 1 : 0)} of all`), track,
-      make("span", "loss", ...(lost ? [make("b", "", `${pct(lost / before)} lost`), ` ${int(lost)} visits`] : [])));
+    // The text of a large loss stands inside its block, that of a small one above it.
+    const loss = make("span", lost / all > 0.3 ? "loss inside" : "loss", ...(lost ? [make("b", "", `${pct(lost / before)} lost`), ` ${int(lost)} visits`] : []));
+    const li = make("li", "", make("span", "step", name), make("strong", "", int(n)), make("span", "share", `${pct(n / all, i ? 1 : 0)} of all`), make("div", "column", track, loss));
+    li.style.setProperty("--from", 100 * before / all + "%"); li.style.setProperty("--i", i);
+    return li;
   }));
 }
 
@@ -287,7 +290,7 @@ function automated() {
     tip(add("rect", { x: 0, y: i * row, width, height: row, class: "hit" }), `${MOVES[i]}\n${pct(p)} all traffic\n${pct(q)} without traffic that looks automated`);
   });
   const cost = data.rule_cost.map(r => r.normal_first_sessions), n = data.scripted_totals[0].users;
-  $("auto-text").textContent = "Many first visits opened the page of the same cap and then repeated the same long paths. This page leaves them out.";
+  $("auto-text").textContent = "Many first visits opened the page of the same cap and then repeated the same long paths. This dashboard leaves them out unless you switch them on in the filters.";
   $("auto-rule").textContent = `Every user whose first visit opened that page up to 15 December is left out, ${int(n)} in total. The visits look automated, but the data cannot prove it, and more than one program may be behind them. The rule probably also removes ${int(Math.min(...cost))} to ${int(Math.max(...cost))} normal visitors, depending on which of three estimates you use. ` +
     `It hardly changes revenue in the 61 days: ${usd(raw.revenue_61_days)} with this traffic and ${usd(clean.revenue_61_days)} without it.`;
   table($("auto-table"), "Share of visits that go on to the next step", ["Step", "All traffic", "Without traffic that looks automated"], keys.map((k, i) => [MOVES[i], pct(raw[k]), pct(clean[k])]));
@@ -341,7 +344,7 @@ function texts() {
   $("fig-cost").textContent = usd(value.three_months_80_percent);
   $("fig-time").textContent = `${a.weeks + 2} weeks`;
   $("guest-signs").textContent = `The data hints that it is: of ${int(first.sessions)} first visits that came from the cart to the sign-in page, ${int(first.straight_to_form)} went straight on to the name and address form.`;
-  $("money").textContent = `If the test succeeds, about ${usd(a.extra_revenue_per_week)} more sales a week with the lower traffic seen after Christmas, or ${usd(b.extra_revenue_per_week)} with the average of 26 November to 18 January. ` +
+  $("money").textContent = `A successful test would bring about ${usd(a.extra_revenue_per_week)} more sales a week with the lower traffic seen after Christmas, or ${usd(b.extra_revenue_per_week)} with the average of 26 November to 18 January. ` +
     `This assumes that 7% more people reach the name and address form (after Christmas ${pct(a.target_rate)} of users instead of ${pct(a.baseline)}) and that the extra people buy half as often as others. The 7% is the smallest rise that this test can reliably show, not a forecast.`;
   $("cost-limit").textContent = `Spend at most ${usd(value.three_months_80_percent)} times your profit margin. With a margin of 40%, for example, that is ${usd(0.4 * value.three_months_80_percent)}. ${usd(value.three_months_80_percent)} is three months of extra sales after a success, with 1 in 5 users kept on the old page. ` +
     `Even if the 7% is real, only ${pct(value.chance_of_rollout, 0)} of such tests end with the new page in use, so the expected value is about ${usd(value.expected_value)}.`;
@@ -374,6 +377,8 @@ function place() {
 const fixed = () => { funnelBars(); risk(); automated(); cohorts(); channels(); };
 function start() {
   document.documentElement.classList.add("ready"); // shows the parts that need the data, so that the charts can measure their width
+  $("path").classList.add("opening"); // the bars fall once, when the page opens
+  setTimeout(() => $("path").classList.remove("opening"), 2600);
   metricButtons(); readAddress(); texts(); sql(); fixed(); filtered(); place();
   addEventListener("scroll", place, { passive: true });
   $("filters").addEventListener("input", changed);
@@ -382,7 +387,7 @@ function start() {
   $("reset-filters").addEventListener("click", () => { $("filters").reset(); filtered(); $("period").focus(); });
   $("channel-details").addEventListener("toggle", channels);
   let last = innerWidth;
-  addEventListener("resize", () => { if (innerWidth !== last) { last = innerWidth; fixed(); filtered(); } });
+  addEventListener("resize", () => { if (innerWidth !== last) { last = innerWidth; $("path").classList.remove("opening"); fixed(); filtered(); } });
 }
 try {
   start();

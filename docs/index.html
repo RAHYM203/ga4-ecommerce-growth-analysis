@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Where visits to an online store end before a purchase</title>
 <meta name="description" content="Three in four visits that view a product stop before the cart. A funnel analysis of Google's obfuscated GA4 sample from the Google Merchandise Store, with SQL, data checks and a plan.">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%232f4fe0' d='M0 2h16v3H0z'/%3E%3Cpath fill='%23d0401f' d='M0 5h4a8 8 0 0 1 8 8v2H4v-2H0z'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#eef0f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171923" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2308090f'/%3E%3Cpath fill='%233f5bff' d='M3 3h4v10H3zM9 10h4v3H9z'/%3E%3Cpath fill='%23fff' d='M9 3h4v7H9z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
@@ -15,22 +15,28 @@
 <nav aria-label="Sections">
   <div class="wrap">
     <span class="name">Where store visits end</span>
+    <div class="pills">
     <a href="#finding">Finding</a>
     <a href="#next">What to do</a>
     <a href="#explore" class="live">Explore</a>
     <a href="#evidence">Evidence</a>
+    </div>
   </div>
 </nav>
 <main>
   <section id="finding" tabindex="-1">
     <div class="wrap">
+      <div class="head">
       <h1>Three in four visits that view a product stop before the cart</h1>
+      <div>
       <p class="lead">Of 27,580 visits with a recorded product view, 20,349 did not go on to the cart. No later step loses as many. The data shows where people leave, but not why.</p>
       <div class="actions">
         <a class="button" href="#next">See what to do</a>
         <a class="button quiet" href="executive_memo.pdf">Read the one-page memo (PDF)</a>
       </div>
-      <figure class="live">
+      </div>
+      </div>
+      <figure class="stage live">
         <figcaption>
           <strong>Visits that reached each step</strong>
           <span class="legend"><span class="dot kept-dot">Reached the step</span><span class="dot lost-dot">Lost since the step before</span><span class="dot gone-dot">Lost earlier</span></span>
@@ -42,7 +48,7 @@
       <p class="soft">Only visits that took these steps in this order are counted. Other visits bought too. Source: Google's GA4 sample from the Google Merchandise Store, 26 November 2020 to 25 January 2021. Google obfuscated the data, so it does not show how the store really performed.</p>
       <details><summary>About this data</summary>
         <p>GA4 is a tool that records website visits. "Obfuscated" means that Google hid or changed some values. A user is a browser or device, so one person can count more than once.</p>
-        <p>The period covers a single holiday season, which is too short to tell what is seasonal. Use the numbers to decide where to look. They can't tell you what will work.</p>
+        <p>The period covers a single holiday season, which is too short to tell what is seasonal.</p>
       </details>
     </div>
   </section>
@@ -51,8 +57,10 @@
 
   <section id="next" class="band" tabindex="-1">
     <div class="wrap">
-      <h2>What to do next quarter</h2>
-      <p class="lead">Three jobs, none of which needs an experiment.</p>
+      <div class="head">
+        <h2>What to do next quarter</h2>
+        <p class="lead">Three jobs that don't need an experiment.</p>
+      </div>
       <ol class="jobs">
         <li><h3>Try to check out without an account</h3>
           <p>Go through the live store and see if it is already possible. <span id="guest-signs"></span></p></li>
@@ -61,7 +69,7 @@
         <li><h3>Ask people why they leave product pages</h3>
           <p>The data gives no reason for the largest loss, so there is nothing to test there yet. Watch 5 to 8 people look for a gift, and put one question on the page.</p></li>
       </ol>
-      <div class="later live">
+      <div class="later stage live">
         <div>
           <h3>A test for later: checkout without an account</h3>
           <p>Run it only if the store does not offer this yet and you can accept the possible loss.</p>
@@ -90,9 +98,12 @@
     </div>
   </section>
 
-  <section id="explore" class="band alt live" tabindex="-1">
+  <section id="explore" class="band live" tabindex="-1">
     <div class="wrap">
-      <h2>Explore the data</h2>
+      <div class="head">
+        <h2>Explore the data</h2>
+        <p class="lead">You can't filter by channel, country or device, because those labels are unreliable. <a href="#labels" class="keep">See why</a></p>
+      </div>
       <form id="filters" aria-label="Filters">
         <div class="field"><label for="period">Period</label>
           <span class="select"><select id="period">
@@ -134,13 +145,15 @@
         <p>Orders and visits that buy can differ, because some purchases have no order number and one visit can hold several orders.</p>
         <div id="funnel-table"></div>
       </details>
-      <p class="soft">You can't filter by channel, country or device, because those labels are unreliable. <a href="#labels" class="keep">See why</a></p>
     </div>
   </section>
 
   <section id="evidence" class="band" tabindex="-1">
     <div class="wrap">
-      <h2>How far to trust these numbers</h2>
+      <div class="head">
+        <h2>How far to trust these numbers</h2>
+        <p class="lead">Use them to decide where to look. They can't tell you what will work.</p>
+      </div>
 
       <section class="part side live">
         <div>
@@ -176,7 +189,7 @@
         <div class="scroll" id="cohorts"></div>
       </section>
 
-      <section class="part side" id="method">
+      <section class="part side stage blue" id="method">
         <div>
           <h3>How this was made</h3>
           <p>Claude, an AI assistant, wrote the SQL, the code, the charts and the text, and ran the reviews. Rahym wrote the brief and its quality rules, set up BigQuery access and approved the fixes made after the final review.</p>
