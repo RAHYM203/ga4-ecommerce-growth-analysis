@@ -35,7 +35,7 @@
       <div class="head">
       <h1>Three in four visits that view a product stop before the cart</h1>
       <div>
-      <p class="lead">Of 27,580 visits with a recorded product view, 20,349 did not go on to the cart. That is more than at any later step. The data shows where people leave, but not why.</p>
+      <p class="lead">Of 27,580 visits with a recorded product view, 20,349 did not go on to the cart. No later step loses as many. The data shows where people leave, but it can't say why.</p>
       <div class="actions">
         <a class="button" href="#next">See what to do</a>
         <a class="button quiet" href="executive_memo.pdf">Memo (PDF)</a>
@@ -52,11 +52,11 @@
       </figure>
     </div>
     <div class="wrap source">
-      <p class="soft">This chart counts only visits that took these steps in this order. Other visits ended with a purchase too. Another 22,396 visits opened a product page, but no product view was recorded. Counting them too, 16.8% went on to the cart instead of 26.2%. Some carts are not recorded either: with an estimate for them it would be 30.0% to 31.9%. In every version the product page loses the most visits.</p>
-      <p class="soft">Source: Google's GA4 sample from the Google Merchandise Store, 26 November 2020 to 25 January 2021. Google obfuscated the data, so it does not show how the store really performed.</p>
+      <p class="soft">The chart follows visits that took these steps in this order; some purchases happened along other paths. Another 22,396 visits opened a product page without a recorded view. Counting them too, 16.8% went on to the cart instead of 26.2%. Some carts weren't recorded either, and with an estimate for those it would be 30.0% to 31.9%. Whichever way you count, the product page loses the most visits.</p>
+      <p class="soft">Source: Google's GA4 sample from the Google Merchandise Store, 26 November 2020 to 25 January 2021. Google obfuscated the data, so these numbers don't show how the store really performed.</p>
       <details><summary>About this data</summary>
-        <p>GA4 is a tool that records website visits. "Obfuscated" means that Google hid or changed some values. A user is a browser or device, so one person can count more than once.</p>
-        <p>The period covers a single holiday season, which is too short to tell what is seasonal.</p>
+        <p>GA4 is a tool that records website visits. "Obfuscated" means that Google hid or changed some values before sharing the data. A user is a browser or device, so someone with a phone and a laptop counts twice.</p>
+        <p>There is only one holiday season in here, so there's no way to tell what is seasonal and what isn't.</p>
       </details>
     </div>
   </section>
@@ -67,7 +67,7 @@
     <div class="wrap">
       <div class="head">
         <h2>What to do next quarter</h2>
-        <p class="lead">Start with these three jobs. None of them needs an experiment. "Next quarter" is the one after 31 January 2021, when the data ends.</p>
+        <p class="lead">Three jobs come first, and none of them needs an experiment. The data ends on 31 January 2021, so "next quarter" is the one after that.</p>
       </div>
       <ol class="jobs">
         <li><h3>Try to check out without an account</h3>
@@ -75,12 +75,12 @@
         <li><h3>Fix the tracking</h3>
           <p>Record clicks on the checkout button, every product view, and products added to the cart from a product page.</p></li>
         <li><h3>Ask people why they leave product pages</h3>
-          <p>The data gives no reason for the largest loss, so there is nothing to test there yet. Watch 5 to 8 people look for a gift, and put one question on the page.</p></li>
+          <p>This is the largest loss, and the data gives no reason for it, so there is nothing to test yet. Watch 5 to 8 people shop for a gift, and put one question on the page.</p></li>
       </ol>
       <div class="later stage live">
         <div>
           <h3>A test for later: checkout without an account</h3>
-          <p>Run it only if the store does not offer this yet and you can accept the possible loss.</p>
+          <p>Only worth running if the store doesn't offer this yet and you can live with the possible loss.</p>
           <dl class="facts">
             <div><dt>from start to result, longer than a quarter</dt><dd id="fig-time"></dd></div>
             <div><dt>the most to spend on it, times your profit margin</dt><dd id="fig-cost"></dd></div>
@@ -97,7 +97,7 @@
         <details id="safety"><summary>The loss that the test could miss</summary>
           <p id="safety-short"></p>
           <p id="safety-people"></p>
-          <p>Decide first how much loss a week you could accept. A smaller limit needs a longer test, with the traffic seen after Christmas:</p>
+          <p>So decide first how much loss a week you could accept. The smaller the limit, the longer the test, here with the traffic seen after Christmas:</p>
           <div id="limits-table"></div>
         </details>
         <details><summary>Why test the sign-in page and not the name and address form</summary><ul id="choice"></ul></details>
@@ -110,7 +110,7 @@
     <div class="wrap">
       <div class="head">
         <h2>Explore the data</h2>
-        <p class="lead">You can't filter by channel, country or device, because those labels are unreliable. <a href="#labels" class="keep">See why</a></p>
+        <p class="lead">There is no filter for channel, country or device, because those labels are unreliable. <a href="#labels" class="keep">See why</a></p>
       </div>
       <form id="filters" aria-label="Filters">
         <div class="field"><label for="period">Period</label>
@@ -150,7 +150,7 @@
       <details><summary>How these visits are counted</summary>
         <p id="funnel-note"></p>
         <p id="missing-views"></p>
-        <p>Orders and visits that buy can differ, because some purchases have no order number and one visit can hold several orders.</p>
+        <p>Orders and visits that buy don't match exactly: some purchases have no order number, and one visit can hold several orders.</p>
         <div id="funnel-table"></div>
       </details>
     </div>
@@ -160,7 +160,7 @@
     <div class="wrap">
       <div class="head">
         <h2>How far to trust these numbers</h2>
-        <p class="lead">They are good enough to decide where to look. They can't tell you what will work.</p>
+        <p class="lead">They're good enough to decide where to look. They won't tell you what will work.</p>
       </div>
 
       <section class="part side live">
@@ -180,7 +180,7 @@
         <h3>The channel, country and device labels fail simple checks</h3>
         <div class="pairs" id="label-evidence"></div>
         <details id="channel-details"><summary>Why not to compare the channel labels</summary>
-          <p>The visits that look automated also have the same mix of channels, countries and devices as everyone else, which would be a surprise if they came from one source. Google does not say how it obfuscated the sample, so the cause is not known.</p>
+          <p>The visits that look automated have the same mix of channels, countries and devices as everyone else. That would be odd if they came from one source. Google doesn't say how it obfuscated the sample, so the cause isn't known.</p>
           <p>Users with an order as a share of all users. This chart starts on 1 November, because orders are complete from that day. The thin line is the range in which the true value probably lies (95% interval). "Direct" means no known source, "Referral" a link on another website.</p>
           <div class="chart" id="channels"></div>
           <p id="channel-text"></p>
@@ -192,16 +192,16 @@
         <div>
           <h3>Few new users come back</h3>
           <p>Share of new users who return, by the week of their first visit. Week 1 starts seven days after that visit.</p>
-          <p class="soft">A cell is empty where the data ends before that week was over. The test does not depend on this table.</p>
+          <p class="soft">A cell is empty where the data ends before that week was over. The test doesn't depend on this table.</p>
         </div>
         <div class="scroll" id="cohorts"></div>
       </section>
 
       <section class="part side stage blue" id="method">
         <div>
-          <h3>How this was made</h3>
-          <p>Claude, an AI assistant, wrote the SQL, code, charts and text and ran the reviews. Rahym wrote the brief and the quality rules, set up BigQuery and approved the fixes after the final review.</p>
-          <p>A data audit came first and found 12 problems. SQL in BigQuery counted visits, orders and funnels from 4,295,584 recorded events, and Python calculated the intervals from 2,000 resamples of users. The main results were then counted again with separate code from a public copy of the data: 25 of 26 counts were identical, and the other one differed by a single visit. Automatic tests compare the figures on this page and in the documents with the saved results.</p>
+          <h3>How the numbers were checked</h3>
+          <p>The work began with a data audit, which found 12 problems. Visits, orders and funnels were then counted in BigQuery from 4,295,584 recorded events, and Python worked out the intervals from 2,000 resamples of users.</p>
+          <p>A separate script counted the main results again from a public copy of the data. 25 of 26 counts were identical, and the other one differed by a single visit. Automatic tests compare the figures on this page and in the documents with the saved results.</p>
         </div>
         <div>
           <ul class="files rows">

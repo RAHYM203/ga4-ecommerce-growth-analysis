@@ -34,6 +34,6 @@ Each choice, with the reason. Evidence is in [data_quality.md](data_quality.md).
 | 2026-12-22 | The business sets the purchase limit from a weekly loss it can accept | 3.5 points is only the smallest limit that 12 weeks can check |
 | 2026-12-24 | The funnel rules live in one view, [48](../sql/48_view_funnel_sessions.sql) | Several queries repeated the same patterns, so a change could have missed one. The rerun queries gave the saved results |
 | 2026-12-25 | The main counts are repeated from a public copy of the raw events with separate code ([independent_recount.py](../src/independent_recount.py)) | Anyone can check them without a Google account. The copy was made by someone else, so it is a check and not a source |
-| 2026-12-25 | The cost limit of the test is its expected value ($1,659), not the gain after a success ($2,148) | The cost is paid even if the test fails. An independent review found the contradiction |
+| 2026-12-25 | The cost limit of the test is its expected value ($1,659), not the gain after a success ($2,148) | The cost is paid even if the test fails. The review of 25 December found the contradiction |
 | 2026-12-25 | The cart rate stays 26.2% and an estimate for unrecorded carts stands next to it | The estimate rests on an assumption about habits; the conclusion is the same with it |
 | 2026-12-25 | Retention by first-visit week is a finding of its own | Cohorts from November and December differ clearly in the first week |
