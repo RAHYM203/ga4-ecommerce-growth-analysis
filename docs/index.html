@@ -52,7 +52,7 @@
       </figure>
     </div>
     <div class="wrap source">
-      <p class="soft">This chart counts only visits that took these steps in this order. Other visits ended with a purchase too. Another 22,396 visits opened a product page, but no product view was recorded. Counting them too, 16.8% went on to the cart instead of 26.2%.</p>
+      <p class="soft">This chart counts only visits that took these steps in this order. Other visits ended with a purchase too. Another 22,396 visits opened a product page, but no product view was recorded. Counting them too, 16.8% went on to the cart instead of 26.2%. Some carts are not recorded either: with an estimate for them it would be 30.0% to 31.9%. In every version the product page loses the most visits.</p>
       <p class="soft">Source: Google's GA4 sample from the Google Merchandise Store, 26 November 2020 to 25 January 2021. Google obfuscated the data, so it does not show how the store really performed.</p>
       <details><summary>About this data</summary>
         <p>GA4 is a tool that records website visits. "Obfuscated" means that Google hid or changed some values. A user is a browser or device, so one person can count more than once.</p>
@@ -83,7 +83,7 @@
           <p>Run it only if the store does not offer this yet and you can accept the possible loss.</p>
           <dl class="facts">
             <div><dt>from start to result, longer than a quarter</dt><dd id="fig-time"></dd></div>
-            <div><dt>the most to spend, times your profit margin</dt><dd id="fig-cost"></dd></div>
+            <div><dt>the most to spend on it, times your profit margin</dt><dd id="fig-cost"></dd></div>
           </dl>
         </div>
         <div class="chart" id="risk"></div>
@@ -201,7 +201,7 @@
         <div>
           <h3>How this was made</h3>
           <p>Claude, an AI assistant, wrote the SQL, code, charts and text and ran the reviews. Rahym wrote the brief and the quality rules, set up BigQuery and approved the fixes after the final review.</p>
-          <p>A data audit came first and found 12 problems. SQL in BigQuery counted visits, orders and funnels from 4,295,584 recorded events, and Python calculated the intervals from 2,000 resamples of users. The main results were then counted again with separate code from a public copy of the data: 24 of 25 counts were identical, and the other one differed by a single visit. Automatic tests compare the figures on this page and in the documents with the saved results.</p>
+          <p>A data audit came first and found 12 problems. SQL in BigQuery counted visits, orders and funnels from 4,295,584 recorded events, and Python calculated the intervals from 2,000 resamples of users. The main results were then counted again with separate code from a public copy of the data: 25 of 26 counts were identical, and the other one differed by a single visit. Automatic tests compare the figures on this page and in the documents with the saved results.</p>
         </div>
         <div>
           <ul class="files rows">

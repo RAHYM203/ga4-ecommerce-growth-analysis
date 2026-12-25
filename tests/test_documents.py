@@ -90,7 +90,7 @@ def plan_figures():
         f"{n(lost['basket'])} went back",
         f"{n(lost['home'])} went to the home page",
         f"Another {n(lost['registersuccess'])} saw",
-        f"at most {usd(0.8 * 13 * a.extra_revenue_per_week)} times",
+        f"used {usd(0.8 * 13 * a.extra_revenue_per_week)} as the limit",
         f"{usd(0.8 * 13 * b.extra_revenue_per_week)} with optimistic",
         f"{n(s.sessions['registersuccess'])} of the {n(s.sessions.sum())} sessions",
         f"{n(pages[pages.basket_then_info & ~pages.basket_then_signin].sessions.sum())} sessions reached the form",
@@ -190,6 +190,9 @@ def plan_figures():
         f"other 80% bring {usd(e.three_months_80_percent)} in",
         f"rollout in {pc(e.chance_of_rollout, 0)} of cases",
         f"about {usd(e.expected_value)} of sales",
+        f"at most {usd(e.expected_value)} times",
+        f"the limit would be {usd(csv('test_expected_value').set_index('case').expected_value['optimistic'])}",
+        f"it is {usd(losses()[1])} against {usd(b.extra_revenue_per_week)}",
     ]
     out += safety_figures()
     return out
@@ -239,7 +242,7 @@ def safety_figures():
 
 
 def test_plan():
-    fixed = "1 2 2.5 3 3.5 4 5 6 7 8 10 11 12 13 24% 20 50 54 61 20% 80 95 168 13 0 0.001 1.96 0.84 200,000"
+    fixed = "1 2 2.5 3 3.5 4 5 6 7 8 10 11 12 13 24% 20 50 54 61 20% 50 80 95 168 13 0 0.001 1.96 0.84 200,000"
     check("ab_test_plan.md", read("docs/ab_test_plan.md"), plan_figures(), fixed)
 
 
@@ -254,10 +257,7 @@ def shared():
 def test_memo():
     r, a, b, raw, clean, signin, lost, o, _ = shared()
     text = read("docs/executive_memo.md")
-    value, pick = (
-        csv("test_expected_value").set_index("case").loc["cautious"],
-        csv("test_first_choice").query("case == 'cautious' and assumption == '7% lift'").set_index("candidate").share_of_leavers,
-    )
+    value = csv("test_expected_value").set_index("case").loc["cautious"]
     figures = [
         f"Of {n(clean['view'])} visits",
         f"{n(clean.cart)} went on to the cart",
@@ -266,10 +266,8 @@ def test_memo():
         f"{lost} of these did not",
         f"{pc(1 - raw.checkout_to_payment, 0)} of checkouts",
         f"without it, {pc(1 - clean.checkout_to_payment, 0)}",
-        f"at most {usd(value.three_months_80_percent)} times",
-        f"only {pc(value.chance_of_rollout, 0)} of tests",
-        f"about {usd(value.expected_value)}",
-        f"keeping {pc(pick['information form'], 0)} of its leavers, not {pc(pick['sign-in page'], 0)}",
+        f"at most {usd(value.expected_value)} times",
+        f"{usd(losses()[1])} with the average traffic",
         f"{usd(a.extra_revenue_per_week)} more sales a week",
         f"{usd(b.extra_revenue_per_week)} with the average",
         f"almost {usd(csv('test_safety_rule').revenue_per_week_at_limit[0])} a week",
@@ -278,9 +276,20 @@ def test_memo():
     figures.append(
         f"from {pc(csv('test_candidates').query("candidate == 'sign-in page' and period == 'late'").purchase_rate.iloc[0])} to {pc(csv('test_safety_rule').purchase_rate[0] - 0.035)}"
     )
-    check("executive_memo.md", text, figures, "4 5 1 7 7%")
+    check("executive_memo.md", text, figures, "4 7 50")
     words = len(re.sub(r"[#*]", "", text).split())
     assert words <= 350, f"The memo has {words} words"
+
+
+def losses():
+    """The weekly loss that the test could miss, with cautious and with optimistic traffic."""
+    k = csv("test_safety_rule").query("true_effect == 'no effect'").set_index("case").revenue_per_week_at_limit
+    return k["cautious"], k["optimistic"]
+
+
+def hidden_carts():
+    k = csv("hidden_carts").view_to_cart
+    return f"{pc(k.min())} to {pc(k.max())}"
 
 
 def same_counts():
@@ -294,9 +303,9 @@ def same_counts():
 
 def test_readme():
     r, a, b, raw, clean, signin, lost, o, v = shared()
+    loss = losses()
     back = csv("retention_pooled").set_index("week").retention
     gain, value = o.set_index("leak").base_revenue, csv("test_expected_value").set_index("case").loc["cautious"]
-    anytime = csv("robustness").set_index("variant").view_to_cart["cart at any time in the session"]
     sql, t, click, cost = (
         csv("55_").set_index("visitor"),
         csv("time_decomposition").value,
@@ -314,15 +323,13 @@ def test_readme():
         f"{usd(a.extra_revenue_per_week)} to {usd(b.extra_revenue_per_week)} a week",
         f"{n(clean['view'])} visits had a recorded product view, {n(clean.cart)} reached the cart, {n(clean.checkout)} began checkout, {n(clean.payment)} entered payment and {n(clean.purchase)} bought",
         f"{pc(1 - raw.checkout_to_payment)} of checkouts",
-        f"Without it, {pc(1 - clean.checkout_to_payment)} stop",
-        f"{n(csv('62_').sessions.sum())} opened",
-        f"For {n(csv('62_').query('not view_recorded').sessions.sum())} of these",
+        f"looks automated, {pc(1 - clean.checkout_to_payment)} stop",
+        f"{n(csv('62_').query('not view_recorded').sessions.sum())} visits opened",
         f"{pc(csv('62_').cart.sum() / csv('62_').sessions.sum())} went on",
         f"({usd(raw.revenue_86_days)} against {usd(clean.revenue_86_days)}",
         f"{pc(1 - clean.view_to_cart)} of visits with a recorded",
         f"visits that went on, {pc(1 - clean.cart_to_checkout)} did not",
-        f"{pc(1 - anytime)} of visits did not",
-        f"less than {usd(value.three_months_80_percent)} times",
+        f"less than {usd(value.expected_value)} times",
         f"{usd(gain['product page to cart'])} of extra revenue for product page to cart and {usd(gain['cart to checkout'])} for cart",
         f"up to {usd(csv('test_safety_rule').revenue_per_week_at_limit[0])} a week",
         f"{pc(sql.all_purchase_sessions['returning'] / sql.all_purchase_sessions.sum())} of the visits that buy",
@@ -330,7 +337,8 @@ def test_readme():
         f"{pc(t[1], 2)} afterwards",
         f"({pc(click.share_with_click_id, 2)} against {pc(click.share_without_click_id, 2)})",
         f"{n(a.per_group)} users per group",
-        f"{a.weeks + 2:.0f} weeks, and",
+        f"{a.weeks + 2:.0f} weeks. It",
+        f"{usd(loss[1])} with the average",
         f"{n(cost.min())} to {n(cost.max())} normal visitors out of {n(csv('scripted_totals').users[0])}",
         f"{n(events.events)} events",
         f"{n(events.users)} users",
@@ -339,8 +347,9 @@ def test_readme():
         f"{pc(back[1], 2)} return in the week",
         f"{pc(back[4], 2)} in week 4",
         same_counts(),
+        hidden_carts(),
     ]
-    check("README.md", read("README.md"), figures, "1.8 2 4 5 7 12 13 61 2,000 3.12 00 31 40 41 48 50 55 59 69")
+    check("README.md", read("README.md"), figures, "1.8 50 2021 2 4 5 7 12 13 61 2,000 3.12 00 31 40 41 48 50 55 59 69")
 
 
 def find_browser():
@@ -366,6 +375,7 @@ def test_dashboard():
         f"Another {n(views.query('not view_recorded').sessions.sum())} visits opened a product page",
         f"{pc(views.cart.sum() / views.sessions.sum())} went on to the cart instead of {pc(path.view_to_cart)}",
         same_counts(),
+        hidden_carts(),
     ]
     check("index.html, fixed text", re.sub(r"\s+", " ", static), figures, "4 61 1 95 2 5 8 12 2,000")
     browser = find_browser()
@@ -414,7 +424,7 @@ def test_dashboard():
         usd(b.extra_revenue_per_week),
         usd(0.8 * 13 * a.extra_revenue_per_week),
         usd(csv("test_expected_value").expected_value[0]),
-        usd(csv("test_safety_rule").revenue_per_week_at_limit[0]),
+        *map(usd, losses()),
     ]
     figures += (
         [pc(x) for x in csv("test_candidates").query("period == 'full' and candidate != 'product page'").purchase_rate]

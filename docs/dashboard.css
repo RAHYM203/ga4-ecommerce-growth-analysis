@@ -275,7 +275,7 @@ pre { margin: 0 0 var(--s4); padding: var(--s4); overflow-x: auto; border-radius
 }
 @media (max-width: 37.5em) {
   nav .name { display: none; }
-  .pills { flex: 1; min-width: 0; justify-content: space-between; overflow-x: auto; }
+  .pills { flex: 1; min-width: 0; justify-content: space-between; overflow-x: auto; scrollbar-width: none; }
   nav a { padding: 0 clamp(.5rem, 3.2vw, .75rem); }
   h1, h2 { text-indent: .75em; }
   .button { width: 100%; }

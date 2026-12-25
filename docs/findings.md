@@ -35,6 +35,11 @@ straight from a list or did not follow this order.
 
 Under every definition most of these sessions do not go on to the cart. Steps after the cart hardly change.
 
+**This count also misses some carts.** `add_to_cart` is never recorded on product pages, so a visitor who adds a product there and never opens the basket counts as lost.
+Adds from a list are recorded and show how common that is: 23.6% of sessions with such an add after a product view never opened the basket afterwards, and 31.7% of all sessions with an add.
+If the 3,349 sessions with a basket page but no recorded add had the same habit, 30.0% to 31.9% reached the cart, not 26.2%, and 39.2% to 41.7% of carts went on to checkout, not 47.6%.
+The product page still loses the most sessions. By share, the two steps come closer: if a cart before the view counts too, cart to checkout can be about as large a loss. The estimate uses a public copy of the events ([independent_recount.py](../src/independent_recount.py), [results](../results/hidden_carts.csv)). It treats every basket page as a product added on its own page, but some baskets were empty.
+
 At user level, steps may be spread over several sessions: 23,068 users had a recorded product view and 2,218 of them completed the path (9.6%).
 This is higher than the session rate because some people return to finish.
 
@@ -119,7 +124,7 @@ Another 1,697 sessions reached the form without opening the sign-in page first.
 
 **Recommendation.** First open the live checkout, fix the tracking and ask visitors why they leave product pages. Look at the sign-in step and the product page before the payment page.
 
-**Confidence: high** in the order of the losses, **low** in the money.
+**Confidence: high** that the product page loses the most sessions, **medium** in the exact cart rates, **low** in the money.
 Source: [55](../sql/55_funnel_without_scripts.sql), [56](../sql/56_checkout_pages.sql), [58](../sql/58_signin_context.sql), [analysis_funnel.py](../src/analysis_funnel.py).
 
 ## 3. New visitors finish far less often than returning visitors
@@ -275,6 +280,6 @@ A test is the second step, after a check of the live site and the tracking. The 
 ## Limits
 
 - Obfuscation: channel, country and device labels fail simple checks (finding 5), revenue is rounded, and hours of the day are flat, so nothing is said about time of day.
-- A basket page view can be an empty basket.
+- A basket page view can be an empty basket, and a product added on its own page is missed if the basket is never opened (main funnel).
 - Other automated traffic may remain. Two unusual traffic patterns were found: the cap page (finding 1) and the landings on the Dino Game Tee page. Only the first is removed.
 - This is observational data. It shows where to test, not what works.

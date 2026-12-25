@@ -20,7 +20,7 @@ If guest checkout already exists, do not run this test. The next candidate is th
 
 - There are signs that guest checkout already exists ([below](#what-this-data-cannot-show)).
 - The click on the checkout button is not recorded, so the data cannot tell who really tried to check out.
-- The test can miss a fall in purchases that costs almost $695 a week, more than three times the $206 it hopes to gain.
+- The test can miss a fall in purchases that costs almost $695 a week, more than three times the $206 it hopes to gain. With the optimistic traffic it is $1,627 against $611.
 - It does not fit in the quarter: the test alone takes 14 weeks.
 
 ## Calendar
@@ -43,7 +43,7 @@ Next quarter can finish everything up to the decision in week 13. If the conditi
 
 ## User research for the largest loss
 
-The largest loss is between product page and cart. The project can measure it: a visit to the basket page is recorded, also after a product page. What is missing is a reason why people leave, so there is no idea to test yet.
+The largest loss is between product page and cart. The project can measure it only in part: a product added on its own page leaves no event, so it is seen only if the visitor then opens the basket page ([findings.md](findings.md), main funnel). What is also missing is a reason why people leave, so there is no idea to test yet.
 
 1. **Watch 5 to 8 people** look for a gift on the live store, on a phone and on a computer. Note where they hesitate.
 2. **Ask one question** on product pages for two weeks: "What stopped you from adding this product?"
@@ -66,11 +66,13 @@ The possible gain is larger here: if 1 in 10 leavers stay, $17,456 in 54 days, a
 
 A successful test is worth about $206 a week with traffic as after Christmas and $611 with the average of 26 November to 18 January, once everyone gets the change.
 
-**Cost limit: at most $2,148 times the profit margin.**
+**Cost limit: at most $1,659 times the profit margin.** This is for traffic as after Christmas and a payback within three months. Above it, the test then loses money on average, even if the 7% lift is real. With the average traffic before 19 January the limit would be $5,534.
 
 - After a success, 20% of users stay on the old page for another quarter (see the decision rule). The other 80% bring $2,148 in three months (13 weeks) with cautious traffic, and $6,351 with optimistic traffic. With all users it would be $2,684 to $7,938.
 - This is sales, not profit, and the data has no margins.
-- The cost is paid before the test, the gain comes only after a success. Even if the 7% lift is real, the test leads to a rollout in 77% of cases (cautious). The expected value is therefore about $1,659 of sales. To break even on average, spend at most $1,659 times the margin.
+- The cost is paid before the test, the gain comes only after a success. Even if the 7% lift is real, the test leads to a rollout in 77% of cases (cautious). The expected value is therefore about $1,659 of sales, and the limit is this amount times the margin.
+- The limit takes the 7% as certain. If you give it only a 50% chance, halve the limit.
+- Correction: until 25 December 2026 this plan used $2,148 as the limit. That is the gain after a success and leaves out the tests that fail.
 - The limit counts three months because the data covers one season and cannot show how long a gain lasts. A business that accepts a longer payback can set a higher limit.
 
 7% is not a forecast. It is the smallest lift that 12 cautious weeks can reliably show. Smaller lifts bring less, here with all users on the new page:

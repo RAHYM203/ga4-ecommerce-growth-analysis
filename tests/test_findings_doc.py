@@ -63,6 +63,18 @@ def claims():
     for (x, y), column in zip(steps, ("product_view", "cart", "checkout", "payment", "purchase")):
         assert a(x, y).to_sessions == sql[column].sum()
     head = "Main funnel"
+    hidden = csv("hidden_carts")
+    assert (1 - hidden.view_to_cart > 1 - hidden.cart_to_checkout).all(), "the product page is still the largest loss"
+    yield (
+        head,
+        [
+            f"{pc(hidden.share[0])} of sessions with such an add",
+            f"{pc(hidden.share[1])} of all sessions with an add",
+            f"the {n(hidden.visits_with_basket_page_only[0])} sessions",
+            f"{pc(hidden.view_to_cart.min())} to {pc(hidden.view_to_cart.max())} reached the cart",
+            f"{pc(hidden.cart_to_checkout.min())} to {pc(hidden.cart_to_checkout.max())} of carts",
+        ],
+    )
     yield head, [n(a("sessions", "view").from_sessions), n(sql.all_purchase_sessions.sum())]
     yield head, [f"| {n(k.to_sessions)} | {pc(k.rate)} | {pc(k.low)} to {pc(k.high)} |" for k in (a(*s) for s in steps)]
     k, u = a("view", "purchase"), csv("funnel_users").set_index("step").users_any_session_in_order

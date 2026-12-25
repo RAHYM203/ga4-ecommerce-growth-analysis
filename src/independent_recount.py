@@ -5,13 +5,15 @@ curl -L -o ga4_events.csv https://huggingface.co/datasets/gizdevans/ga4-bq-flatt
 python src/independent_recount.py ga4_events.csv
 
 The copy (1.8 GB) was made by someone else and has one row per event. It leaves out the items, so two rules differ from the
-project's SQL. That makes this a second opinion and not a rerun of the same code:
+project's SQL. That makes this a second implementation and not a rerun of the same code:
 - Product page: an address with view_item events where no list event (add_to_cart, select_item, view_item_list) ever happened.
   The project uses "view_item without items" instead (sql/41).
 - Order: the copy has only the shortened order ID, so orders are compared under the "short ID" definition of docs/data_quality.md.
 The interval comes from a formula (delta method, clustered by user), where the project uses a bootstrap.
 
-Writes results/independent_recount.csv and stops with an error if a count differs by more than 0.1%.
+It also estimates how many carts the main funnel cannot see (hidden_carts below).
+
+Writes results/independent_recount.csv and results/hidden_carts.csv, and stops with an error if a count differs by more than 0.1%.
 """
 
 import sys
@@ -37,7 +39,7 @@ def load(db, path):
         SELECT
             strptime(event_date, '%Y%m%d')::DATE AS day, event_name, event_timestamp::BIGINT AS ts,
             user_pseudo_id AS u, ga_session_id AS sid, ga_session_number::INT AS snum,
-            ecom_revenue_usd::DOUBLE AS revenue, NULLIF(ecom_transaction_id, '(not set)') AS short_id, page_title AS title,
+            ecom_revenue_usd::DOUBLE AS revenue, ecom_unique_items IS NULL AS no_items, NULLIF(ecom_transaction_id, '(not set)') AS short_id, page_title AS title,
             regexp_replace(regexp_extract(page_location, '^https?://[^/]+/([^?#]*)', 1), '/$', '') AS path
         FROM read_csv(?, all_varchar = true, header = true)
         WHERE event_name <> 'event_name'  -- the header is repeated inside the file
@@ -127,6 +129,9 @@ def recount(db):
         s[step] = s.steps.str.contains(pattern)
         for visitor in ("new", "returning"):
             yield f"funnel, {step}, {visitor} visitors", main[step.replace(" ", "_")][visitor], s[step][s.visitor == visitor].sum()
+    empty = db.sql("SELECT DISTINCT u, sid FROM events WHERE event_name = 'view_item' AND no_items").df()
+    empty = s.merge(empty, on=["u", "sid"])
+    yield "funnel, product view, new visitors, by empty item count", main["product_view"]["new"], (empty.visitor == "new").sum()
     yield "visits that bought, any path", main.all_purchase_sessions.sum(), s.steps.str.contains("O").sum()
 
     by_user = s.groupby("u")[["product view", "cart"]].sum()
@@ -182,9 +187,58 @@ def recount(db):
     yield "test: users who then buy", full.buyers.sum(), x.buyers
 
 
+def hidden_carts(db):
+    """Estimate the visits that added a product on its own page and never opened the basket. The data has no event for them.
+
+    Adds from a list are recorded, so they show how often people add something and then never open the basket. The estimate
+    gives visits with a basket page but no add from a list the same habit. It treats all of them as product page adds, although
+    some baskets were empty, so it is closer to an upper limit.
+    """
+    v = db.execute(
+        """
+        SELECT
+            count(*) FILTER (steps LIKE '%V%') AS views,
+            count(*) FILTER (regexp_matches(steps, 'V.*[AB]')) AS carts,
+            count(*) FILTER (regexp_matches(steps, 'V.*[AB].*K')) AS checkouts,
+            count(*) FILTER (regexp_matches(steps, 'V.*A')) AS adds_after_view,
+            count(*) FILTER (regexp_matches(steps, 'V.*A') AND NOT regexp_matches(steps, 'V.*A.*B')) AS adds_after_view_no_basket,
+            count(*) FILTER (steps LIKE '%A%') AS adds,
+            count(*) FILTER (steps LIKE '%A%' AND NOT regexp_matches(steps, 'A.*B')) AS adds_no_basket
+        FROM sessions
+        WHERE day BETWEEN strptime(?, '%Y%m%d')::DATE AND strptime(?, '%Y%m%d')::DATE AND u NOT IN (FROM automated)
+        """,
+        FUNNEL_WINDOW,
+    ).df()
+    v = v.iloc[0]
+    basket_only = v.carts - v.adds_after_view
+    out = []
+    for name, adds, unseen in (
+        ("adds after a product view", v.adds_after_view, v.adds_after_view_no_basket),
+        ("all adds from a list", v.adds, v.adds_no_basket),
+    ):
+        share = unseen / adds
+        carts = v.carts + basket_only * share / (1 - share)
+        out.append(
+            {
+                "habit_from": name,
+                "visits_with_add": adds,
+                "no_basket_page_later": unseen,
+                "share": share,
+                "visits_with_basket_page_only": basket_only,
+                "estimated_carts": carts,
+                "view_to_cart": carts / v.views,
+                "cart_to_checkout": v.checkouts / carts,
+            }
+        )
+    return pd.DataFrame(out)
+
+
 def main(path):
     db = duckdb.connect()
     load(db, path)
+    hidden = hidden_carts(db)
+    hidden.round(6).to_csv(RESULTS / "hidden_carts.csv", index=False, lineterminator="\n")
+    print(hidden.T.to_string())
     out = pd.DataFrame(recount(db), columns=["measure", "project", "second_count"])
     out["difference"] = out.second_count / out.project - 1
     guest = db.sql(

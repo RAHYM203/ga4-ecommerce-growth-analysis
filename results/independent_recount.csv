@@ -18,6 +18,7 @@ visits in the funnel period,247496.0,247496.0,0.0
 "funnel, payment, returning visitors",1593.0,1593.0,0.0
 "funnel, purchase, new visitors",785.0,785.0,0.0
 "funnel, purchase, returning visitors",1266.0,1266.0,0.0
+"funnel, product view, new visitors, by empty item count",18283.0,18283.0,0.0
 "visits that bought, any path",3359.0,3359.0,0.0
 "product view to cart, lower end of the interval",0.256433,0.256531,0.000381
 "product view to cart, upper end of the interval",0.267699,0.267816,0.000437

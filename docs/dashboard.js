@@ -105,7 +105,7 @@ function ticks(max, count = 4) {
 // The form follows the "framed funnel chart" of Brent Dykes. Each bar is split into visits that got here, visits lost since the step before, and visits lost earlier.
 function funnelBars() {
   const t = sum(data["60_daily_funnel"].filter(r => r.day >= 20201126 && r.day <= 20210125 && r.scripted === "False")), all = t.product_view;
-  const steps = [[all, "Viewed a product"], [t.cart, "Reached the cart"], [t.checkout, "Began checkout"], [t.payment, "Entered payment"], [t.purchase, "Bought"]];
+  const steps = [[all, "Product view recorded"], [t.cart, "Reached the cart"], [t.checkout, "Began checkout"], [t.payment, "Entered payment"], [t.purchase, "Bought"]];
   $("path").replaceChildren(...steps.map(([n, name], i) => {
     const before = i ? steps[i - 1][0] : n, lost = before - n;
     const part = (cls, v) => { const e = make("i", cls); e.style.setProperty("--v", 100 * v / all + "%"); e.dataset.v = v; return e; };
@@ -264,16 +264,16 @@ function sql() {
   }));
 }
 function risk() {
-  const [a, b] = data.test_design, safe = data.test_safety_rule.find(r => r.case === "cautious" && r.true_effect === "no effect").revenue_per_week_at_limit;
-  const { width, add } = svg($("risk"), 236, "Possible gain and unseen loss of the test, in dollars a week"), x = v => width * v / safe, wide = 56;
+  const [a, b] = data.test_design, [safe, most] = ["cautious", "optimistic"].map(c => data.test_safety_rule.find(r => r.case === c && r.true_effect === "no effect").revenue_per_week_at_limit);
+  const { width, add } = svg($("risk"), 236, "Possible gain and unseen loss of the test, in dollars a week"), x = v => width * v / most, wide = 56;
   const row = (y, title, note, bars) => {
     add("text", { x: 0, y: y + 20, class: "number" }, title); add("text", { x: 0, y: y + 42, class: "name" }, note);
     for (const [from, to, fill, opacity] of bars) add("rect", { x: x(from), y: y + 54, width: x(to) - x(from), height: wide - 16, fill, "fill-opacity": opacity, "data-usd": to - from });
   };
   row(0, `${usd(a.extra_revenue_per_week)} to ${usd(b.extra_revenue_per_week)}`, "more sales a week if the test succeeds", [[0, a.extra_revenue_per_week, "var(--keep)", 1], [a.extra_revenue_per_week, b.extra_revenue_per_week, "var(--keep)", 0.45]]);
-  row(130, usd(safe), "loss a week that the test could miss", [[0, safe, "var(--lost)", 1]]);
+  row(130, `${usd(safe)} to ${usd(most)}`, "loss a week that the test could miss", [[0, safe, "var(--lost)", 1], [safe, most, "var(--lost)", 0.45]]);
   tip(add("rect", { x: 0, y: 0, width, height: 104, class: "hit" }), `Gain if the test succeeds\n${usd(a.extra_revenue_per_week)} a week with the traffic after Christmas\n${usd(b.extra_revenue_per_week)} a week with the average traffic`);
-  tip(add("rect", { x: 0, y: 130, width, height: 104, class: "hit" }), `Loss that the test could miss\n${usd(safe)} a week`);
+  tip(add("rect", { x: 0, y: 130, width, height: 104, class: "hit" }), `Loss that the test could miss\n${usd(safe)} a week with the traffic after Christmas\n${usd(most)} a week with the average traffic`);
 }
 function automated() {
   const [raw, clean] = data.rule_effect, keys = ["view_to_cart", "cart_to_checkout", "checkout_to_payment", "payment_to_purchase"];
@@ -341,13 +341,13 @@ function texts() {
   const safe = data.test_safety_rule.find(r => r.case === "cautious" && r.true_effect === "no effect"), full = data.opportunity.find(r => r.leak === "cart to checkout"), value = data.test_expected_value.find(r => r.case === "cautious");
   const first = data["63_signin_to_form_by_visitor"].find(r => r.visitor === "new"), user = k => data.test_candidates.find(r => r.candidate === k && r.period === "full").purchase_rate;
   const same = k => data.test_first_choice.find(r => r.candidate === k && r.case === "cautious" && r.assumption === "7% lift"), limits = data.test_limits.filter(r => r.candidate === "sign-in page" && r.case === "cautious");
-  $("fig-cost").textContent = usd(value.three_months_80_percent);
+  $("fig-cost").textContent = usd(value.expected_value);
   $("fig-time").textContent = `${a.weeks + 2} weeks`;
-  $("guest-signs").textContent = `The data hints that it is: of ${int(first.sessions)} first visits that came from the cart to the sign-in page, ${int(first.straight_to_form)} went straight on to the name and address form.`;
+  $("guest-signs").textContent = `The data hints that it was: of ${int(first.sessions)} first visits that came from the cart to the sign-in page, ${int(first.straight_to_form)} went straight on to the name and address form.`;
   $("money").textContent = `A successful test would bring about ${usd(a.extra_revenue_per_week)} more sales a week with the lower traffic seen after Christmas, or ${usd(b.extra_revenue_per_week)} with the average of 26 November to 18 January. ` +
     `This assumes that 7% more people reach the name and address form (after Christmas ${pct(a.target_rate)} of users instead of ${pct(a.baseline)}) and that the extra people buy half as often as others. The 7% is the smallest rise that this test can reliably show, not a forecast.`;
-  $("cost-limit").textContent = `Spend at most ${usd(value.three_months_80_percent)} times your profit margin. With a margin of 40%, for example, that is ${usd(0.4 * value.three_months_80_percent)}. ${usd(value.three_months_80_percent)} is three months of extra sales after a success, with 1 in 5 users kept on the old page. ` +
-    `Even if the 7% is real, only ${pct(value.chance_of_rollout, 0)} of such tests end with the new page in use, so the expected value is about ${usd(value.expected_value)}.`;
+  $("cost-limit").textContent = `With the traffic after Christmas, spend at most ${usd(value.expected_value)} times your profit margin. With a margin of 40%, for example, that is ${usd(0.4 * value.expected_value)}. ` +
+    `A success brings ${usd(value.three_months_80_percent)} of extra sales in three months, with 1 in 5 users kept on the old page. But even if the 7% is real, only ${pct(value.chance_of_rollout, 0)} of such tests end with the new page in use, which leaves ${usd(value.expected_value)} on average. If you give the 7% only a 50% chance, halve the limit.`;
   $("safety-short").textContent = `With the traffic after Christmas you hope to gain ${usd(a.extra_revenue_per_week)} a week, while a loss of almost ${usd(safe.revenue_per_week_at_limit)} a week could go unseen.`;
   $("length").textContent = `The test takes ${a.weeks + 2} weeks: one week in which both groups see the old page, ${a.weeks} weeks of test and one week of waiting for late purchases. It does not fit in next quarter.`;
   $("safety-people").textContent = `Of 100 people who come from the cart to the sign-in page, about ${Math.round(100 * safe.purchase_rate)} buy within 7 days today. The test reliably notices a fall to about ${Math.round(100 * (safe.purchase_rate - 0.035))} or lower, but it can miss a smaller fall. That is why 1 in 5 users would stay on the old page for another three months, to compare their purchases.`;

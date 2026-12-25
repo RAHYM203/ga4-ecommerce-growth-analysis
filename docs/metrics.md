@@ -19,7 +19,7 @@ Funnel and products: 26 November 2020 to 25 January 2021 (61 days). The reasons 
 | User conversion rate | Users with an order / users | User | Users who arrive late have less time to buy |
 | Revenue per user | Revenue / users | User | Very skewed, so intervals are bootstrapped |
 | Product view (recorded) | `view_item` event without items | Event | List views are excluded. About half of the product page visits have no such event ([data_quality.md](data_quality.md), problem 12) |
-| Cart | `add_to_cart` event or basket page view | Session | A basket page view can be an empty basket |
+| Cart | `add_to_cart` event or basket page view | Session | A basket page view can be an empty basket. A product added on its own page is missed if the basket is never opened |
 | Funnel step rate | Sessions reaching this step in order / sessions reaching the previous step | Session | Tied events count as in order |
 | Channel | See below | User | A large part is hidden, and among first sessions values behave as if assigned independently of ad clicks |
 | Cohort | Users whose `first_visit` falls in the same week, Monday to Sunday | User | Only users with a `first_visit` event |
