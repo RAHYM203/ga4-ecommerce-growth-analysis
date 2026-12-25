@@ -1,0 +1,29 @@
+measure,project,second_count,difference
+events,4295584.0,4295584.0,0.0
+users,270154.0,270154.0,0.0
+visits,360129.0,360129.0,0.0
+purchase events,5692.0,5692.0,0.0
+revenue of all purchase events,362165.0,362165.0,0.0
+orders by short ID,4451.0,4451.0,0.0
+revenue by short ID,308200.0,308200.0,0.0
+users that look automated,2378.0,2378.0,0.0
+visits in the funnel period,247496.0,247496.0,0.0
+"funnel, product view, new visitors",18283.0,18284.0,5.5e-05
+"funnel, product view, returning visitors",9297.0,9297.0,0.0
+"funnel, cart, new visitors",3767.0,3767.0,0.0
+"funnel, cart, returning visitors",3464.0,3464.0,0.0
+"funnel, checkout, new visitors",1546.0,1546.0,0.0
+"funnel, checkout, returning visitors",1896.0,1896.0,0.0
+"funnel, payment, new visitors",1104.0,1104.0,0.0
+"funnel, payment, returning visitors",1593.0,1593.0,0.0
+"funnel, purchase, new visitors",785.0,785.0,0.0
+"funnel, purchase, returning visitors",1266.0,1266.0,0.0
+"visits that bought, any path",3359.0,3359.0,0.0
+"product view to cart, lower end of the interval",0.256433,0.256531,0.000381
+"product view to cart, upper end of the interval",0.267699,0.267816,0.000437
+new users who came back in week 1,4646.0,4646.0,0.0
+new users who came back in week 4,1279.0,1279.0,0.0
+test: users who reach the sign-in page from the basket,4808.0,4808.0,0.0
+test: users who then reach the form,3236.0,3236.0,0.0
+test: users who then buy,1805.0,1805.0,0.0
+visits to an address that starts with guestregister.html (not in the project's SQL),,5.0,

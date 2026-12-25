@@ -35,7 +35,7 @@
       <div class="head">
       <h1>Three in four visits that view a product stop before the cart</h1>
       <div>
-      <p class="lead">Of 27,580 visits with a recorded product view, 20,349 did not go on to the cart. No later step loses as many. The data shows where people leave, but not why.</p>
+      <p class="lead">Of 27,580 visits with a recorded product view, 20,349 did not go on to the cart. That is more than at any later step. The data shows where people leave, but not why.</p>
       <div class="actions">
         <a class="button" href="#next">See what to do</a>
         <a class="button quiet" href="executive_memo.pdf">Memo (PDF)</a>
@@ -52,7 +52,7 @@
       </figure>
     </div>
     <div class="wrap source">
-      <p class="soft">Only visits that took these steps in this order are counted. Other visits bought too. Another 22,396 visits opened a product page, but no product view was recorded. Counting them too, 16.8% went on to the cart instead of 26.2%.</p>
+      <p class="soft">This chart counts only visits that took these steps in this order. Other visits ended with a purchase too. Another 22,396 visits opened a product page, but no product view was recorded. Counting them too, 16.8% went on to the cart instead of 26.2%.</p>
       <p class="soft">Source: Google's GA4 sample from the Google Merchandise Store, 26 November 2020 to 25 January 2021. Google obfuscated the data, so it does not show how the store really performed.</p>
       <details><summary>About this data</summary>
         <p>GA4 is a tool that records website visits. "Obfuscated" means that Google hid or changed some values. A user is a browser or device, so one person can count more than once.</p>
@@ -67,11 +67,11 @@
     <div class="wrap">
       <div class="head">
         <h2>What to do next quarter</h2>
-        <p class="lead">The data ends on 31 January 2021. These three jobs come first and don't need an experiment.</p>
+        <p class="lead">Start with these three jobs. None of them needs an experiment. "Next quarter" is the one after 31 January 2021, when the data ends.</p>
       </div>
       <ol class="jobs">
         <li><h3>Try to check out without an account</h3>
-          <p>Go through the live store and see if it is already possible. <span id="guest-signs"></span></p></li>
+          <p>Go through the live store and see if this is already possible. <span id="guest-signs"></span></p></li>
         <li><h3>Fix the tracking</h3>
           <p>Record clicks on the checkout button, every product view, and products added to the cart from a product page.</p></li>
         <li><h3>Ask people why they leave product pages</h3>
@@ -160,7 +160,7 @@
     <div class="wrap">
       <div class="head">
         <h2>How far to trust these numbers</h2>
-        <p class="lead">Use them to decide where to look. They can't tell you what will work.</p>
+        <p class="lead">They are good enough to decide where to look. They can't tell you what will work.</p>
       </div>
 
       <section class="part side live">
@@ -201,7 +201,7 @@
         <div>
           <h3>How this was made</h3>
           <p>Claude, an AI assistant, wrote the SQL, code, charts and text and ran the reviews. Rahym wrote the brief and the quality rules, set up BigQuery and approved the fixes after the final review.</p>
-          <p>A data audit came first and found 12 problems. SQL in BigQuery counted visits, orders and funnels from 4,295,584 recorded events, and Python calculated the intervals from 2,000 resamples of users. Automatic tests compare the figures on this page and in the documents with the saved results.</p>
+          <p>A data audit came first and found 12 problems. SQL in BigQuery counted visits, orders and funnels from 4,295,584 recorded events, and Python calculated the intervals from 2,000 resamples of users. The main results were then counted again with separate code from a public copy of the data: 24 of 25 counts were identical, and the other one differed by a single visit. Automatic tests compare the figures on this page and in the documents with the saved results.</p>
         </div>
         <div>
           <ul class="files rows">

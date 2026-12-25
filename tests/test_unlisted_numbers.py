@@ -20,6 +20,7 @@ FIXED = {
     "3. New visitors finish far less often than returning visitors": "0.001 3",
     "4. The buying rate began to fall before Christmas and partly recovered": "5",
     "5. Channel, device and country labels cannot guide budget decisions": "0 0.001 1 5",
+    "6. Few new users come back, and fewer after early December": "1 4 6",
     "Other results": "0.001 100 200 24 3 30 31 4",
     "Limits": "1 5",
     "Can this data be trusted?": "10 11 12 4 9",

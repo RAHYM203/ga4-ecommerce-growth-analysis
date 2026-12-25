@@ -128,6 +128,7 @@ Extra revenue assumes that people who are won back finish half as often as other
 - Whether guest checkout already exists. There are signs that it does:
   - 567 of the 2,980 first-ever sessions that came to the sign-in page from the basket went straight on to the form. Only 2 of the 567 saw a `registersuccess` page, and 323 bought. A first-ever session has no earlier sign-in in this browser. But it can belong to a person who already had an account.
   - 1,697 sessions reached the form without opening the sign-in page first.
+  - 5 sessions opened an address that starts with `guestregister.html`, a name that fits a guest step. All of them saw an error page, so this is only a hint ([independent_recount.py](../src/independent_recount.py)).
 - Why people leave: no error messages, no failed sign-ins, no form fields.
 - Who really tried to check out. The data shows only that the basket was the page before. The click on the checkout button is not recorded, and every page has a way to sign in.
   2.2% of home page views and 0.7% of other page views lead straight to the sign-in page. At these rates, 220 to 653 of the 5,877 basket cases (4% to 11%) are ordinary sign-ins. Most of those never reach the form, so they would be 9% to 30% of the 1,894 lost sessions.

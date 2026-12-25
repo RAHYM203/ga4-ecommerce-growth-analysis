@@ -33,3 +33,5 @@ Each choice, with the reason. Evidence is in [data_quality.md](data_quality.md).
 | 2026-12-22 | Check the live site and the tracking first; the test is a conditional second step | Guest checkout may already exist, the checkout click is not recorded, and the test can miss a loss larger than its gain ([plan](ab_test_plan.md)) |
 | 2026-12-22 | The business sets the purchase limit from a weekly loss it can accept | 3.5 points is only the smallest limit that 12 weeks can check |
 | 2026-12-24 | The funnel rules live in one view, [48](../sql/48_view_funnel_sessions.sql) | Several queries repeated the same patterns, so a change could have missed one. The rerun queries gave the saved results |
+| 2026-12-25 | The main counts are repeated from a public copy of the raw events with separate code ([independent_recount.py](../src/independent_recount.py)) | Anyone can check them without a Google account. The copy was made by someone else, so it is a check and not a source |
+| 2026-12-25 | Retention by first-visit week is a finding of its own | Cohorts from November and December differ clearly in the first week |

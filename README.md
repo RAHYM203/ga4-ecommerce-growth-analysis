@@ -2,52 +2,56 @@
 
 [![Offline build and tests](https://github.com/RAHYM203/ga4-ecommerce-growth-analysis/actions/workflows/check.yml/badge.svg)](https://github.com/RAHYM203/ga4-ecommerce-growth-analysis/actions/workflows/check.yml)
 
-**[Live dashboard](https://rahym203.github.io/ga4-ecommerce-growth-analysis/)** · [One-page memo](docs/executive_memo.pdf) · [Findings](docs/findings.md) · [Plan for next quarter](docs/ab_test_plan.md) · [Data quality](docs/data_quality.md)
+**[One-page memo](docs/executive_memo.pdf)** · [Findings](docs/findings.md) · [Plan for next quarter](docs/ab_test_plan.md) · [Data quality](docs/data_quality.md) · Dashboard: download the repository and open `docs/index.html`
 
-A funnel analysis of Google's obfuscated GA4 sample from the Google Merchandise Store. The figures describe the sample, not the true performance of the store.
+An online store loses most of its visitors before they buy. This project finds the step where most visits end, and works out what the store should do first.
+
+**The answer.** The biggest loss is between the product page and the cart. Of 27,580 visits with a recorded product view, 26.2% went on to the cart and 7.4% ended with a purchase.
+
+**The advice.** Do not start with an A/B test. First go through the live checkout, fix the tracking and ask visitors why they leave. The data shows where people leave, but not why.
+
+![Dashboard: 27,580 visits had a recorded product view, 7,231 reached the cart, 3,442 began checkout, 2,697 entered payment and 2,051 bought](docs/charts/dashboard.png)
+
+*The data is Google's obfuscated GA4 sample from the Google Merchandise Store. The figures describe the sample, not how the store really performed.*
 
 **Tools:** BigQuery SQL, Python (pandas, NumPy, SciPy, Matplotlib), HTML, CSS and JavaScript.
 
-**Question.** At which step do most visits end, for which visitors, how much revenue is at stake, and what should the store do first?
-
-**Answer.** The largest loss is between the product page and the cart: of 27,580 visits with a recorded product view, 26.2% went on to the cart and 7.4% ended with a purchase.
-The store should first open its live checkout, fix the tracking and ask visitors why they leave. The data cannot show why people leave, or whether checkout without an account already exists.
-
-[![Dashboard: 27,580 visits had a recorded product view, 7,231 reached the cart, 3,442 began checkout, 2,697 entered payment and 2,051 bought](docs/charts/dashboard.png)](https://rahym203.github.io/ga4-ecommerce-growth-analysis/)
-
 ## Main findings
 
-- **Most visits end before checkout.** 73.8% of visits with a recorded product view did not go on to the cart afterwards. If a cart before the view counts too, it is 68.8%. Of the visits that went on, 52.4% did not begin checkout.
-- **Revenue does not point to one step.** If a step rate rose by 5% of itself, the model gives $3,633 of extra revenue for product page to cart and $5,712 for cart to checkout (26 November to 25 January). It assumes that visitors won back finish half as often as others. The amounts show scale and are not a ranking ([finding 2](docs/findings.md)).
-- **Traffic that looks automated exaggerated the payment problem.** With it, 38.0% of checkouts that followed a recorded product view stop before payment; without it, 21.6% (26 November to 25 January). Revenue hardly changes ($337,952 against $335,826, 1 November to 25 January).
-- **New visitors drop out more at every step.** From product view to purchase, 4.3% finish, against 13.6% of returning visitors. Returning visitors make 62.5% of the visits that buy.
-- **Buying began to fall before Christmas and partly recovered.** 1.79% of visits bought up to 24 December and 0.87% afterwards. One season cannot show whether this is normal.
-- **Channels cannot be ranked.** First visits from a Google ad click are labelled paid search as often as others (5.41% against 5.43%), so the label does not show the real source.
+Funnel figures cover 26 November 2020 to 25 January 2021. Revenue and channel figures start on 1 November.
+
+1. **Most visits end before checkout.** 73.8% of visits with a recorded product view did not go on to the cart. Of the visits that went on, 52.4% did not begin checkout.
+2. **Part of the payment problem was not real.** In the raw data, 38.0% of checkouts that followed a product view stop before payment. Many of them come from traffic that looks automated. Without it, 21.6% stop. Revenue hardly changes ($337,952 against $335,826), so a check of the sales total would not have shown this.
+3. **Returning visitors buy far more often.** From product view to purchase, 4.3% of new visitors finish, against 13.6% of returning visitors. Returning visitors make 62.5% of the visits that buy.
+4. **Few new users come back.** 2.15% return in the week after their first seven days, and 0.82% in week 4.
+5. **Channels cannot be ranked.** First visits from a Google ad click are labelled paid search as often as all others (5.41% against 5.43%). The label does not show where people came from, so it should not guide a marketing budget.
+6. **Buying began to fall before Christmas and partly recovered.** 1.79% of visits bought up to 24 December and 0.87% afterwards. With one season of data, nobody can say if this is normal.
+
+**What is it worth?** If the rate of one step rose by 5% of itself, the model gives $3,633 of extra revenue for product page to cart and $5,712 for cart to checkout over 61 days. It assumes that visitors won back finish half as often as others. The amounts show the scale. They do not say which step to fix first ([finding 2](docs/findings.md)).
 
 ## What to do
 
-The advice starts where the data ends, on 31 January 2021. "Next quarter" is the quarter after that.
+**Next quarter** (the one after the data ends, on 31 January 2021):
 
-**First, next quarter:** open the live checkout, record the checkout click, `add_to_cart` and every product view, send an order number with every purchase, filter traffic that looks automated, and ask visitors why they leave product pages.
+1. Try to check out on the live site without an account. There are signs that this is already possible.
+2. Record the checkout click, `add_to_cart` and every product view, send an order number with every purchase, and filter traffic that looks automated.
+3. Ask visitors why they leave product pages.
 
-**Later, under conditions:** test checkout without an account. Run the test only if
+**Later, maybe:** test checkout without an account. A success would bring about $206 to $611 a week, if 7% more people reach the name and address form. The test needs 2,105 users per group and 14 weeks, and it could miss a loss of up to $695 a week. So run it only if
 
 - the store does not offer this yet,
 - it costs less than $2,148 times the profit margin, and
-- the business accepts that a fall in purchases of up to $695 a week could go unseen.
+- the business accepts that risk.
 
-A success would bring about $206 to $611 a week, if 7% more people reach the name and address form and the extra visitors buy half as often as others. The test needs 2,105 users per group and 14 weeks with traffic as after Christmas, so it does not fit in next quarter. The [plan](docs/ab_test_plan.md) explains the limits, the sample size and the alternative, a shorter form.
-
-## How this was made
-
-Claude, an AI assistant, wrote the SQL, code, charts and text and ran the reviews. Rahym wrote the brief and the quality rules, set up BigQuery and approved the fixes after the final review.
+The [plan](docs/ab_test_plan.md) has the sample size, the decision rules and the alternative, a shorter form.
 
 ## Data and method
 
 - **Data:** [Google's obfuscated GA4 sample](https://developers.google.com/analytics/bigquery/web-ecommerce-demo-dataset), 1 November 2020 to 31 January 2021, 4,295,584 events, 270,154 users. A user is a browser or device, not a person. A visit is a GA4 session.
 - **Audit:** 12 data problems, each with its size and treatment. Orders and revenue are used up to 25 January, because later purchases mostly have no amount. Funnels start on 26 November, when cart tracking became reliable.
-- **Missing product views:** of 247,496 visits, 49,976 opened a product page. For 22,396 of these no product view was recorded, most of them on one T-shirt page. Counting all 49,976, 16.8% went on to the cart ([problem 12](docs/data_quality.md)).
+- **Missing product views:** of 247,496 visits, 49,976 opened a product page. For 22,396 of these no product view was recorded, most of them on one T-shirt page. Counting all 49,976, 16.8% went on to the cart. If a cart before the view counts too, 68.8% of visits did not reach it instead of 73.8% ([problem 12](docs/data_quality.md)).
 - **Statistics:** intervals from 2,000 resamples of users, corrections for many comparisons, and 13 robustness variants. The sample size of the test comes from a formula and was checked by simulation.
+- **Second count:** the main results were counted again from a public copy of the raw events, with separate code and different rules for product pages. 24 of 25 counts are identical, and the other one differs by a single visit ([results](results/independent_recount.csv)).
 - **Number checks:** tests compare the figures in the documents with the saved results, and fail if a document holds a number without a source. They cannot tell whether the words around a number are right.
 
 **SQL to read first**
@@ -88,7 +92,19 @@ python3 -m venv .venv
 .venv/bin/python build.py --offline
 ```
 
-<details><summary>Run everything from the raw data</summary>
+<details><summary>Check the main counts from raw events, without a Google account</summary>
+
+This downloads a 1.8 GB copy of the sample that someone else published on Hugging Face, and takes a few minutes. The copy has no item details, so product results cannot be checked this way.
+
+```bash
+python -m pip install duckdb==2.0.1
+curl -L -o ga4_events.csv https://huggingface.co/datasets/gizdevans/ga4-bq-flattened-data/resolve/main/full_flatten_data.csv
+python src/independent_recount.py ga4_events.csv
+```
+
+</details>
+
+<details><summary>Run everything from the raw data in BigQuery</summary>
 
 Use your own Google Cloud project. The free BigQuery sandbox is enough (PowerShell; in bash use `export NAME=value`):
 
@@ -106,10 +122,14 @@ The full run reads about 54 GB. Every query is dry-run and logged in `results/qu
 | Folder | Content |
 |---|---|
 | `sql/` | Queries: 00 to 31 audit, 40 to 48 tables and one view, 50 to 69 analysis |
-| `src/` | Query runner, statistics, charts, memo, dashboard data |
+| `src/` | Query runner, statistics, charts, memo, dashboard data, independent recount |
 | `results/` | Saved query results and statistics |
 | `docs/` | Findings, [metrics](docs/metrics.md), [decisions](docs/decisions.md), memo, dashboard |
 | `tests/` | Table tests and number checks |
+
+## How this was made
+
+Claude, an AI assistant, wrote the SQL, code, charts and text and ran the reviews. Rahym wrote the brief and the quality rules, set up BigQuery and approved the fixes after the final review.
 
 ## License
 

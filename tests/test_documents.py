@@ -130,6 +130,7 @@ def plan_figures():
         f"With {n(2 * a.per_group)} users",
         f"smaller group of {n(a.srm_smaller_group)}",
         "450 purchases",
+        f"{csv('independent_recount').set_index('measure').filter(like='guestregister', axis=0).second_count.iloc[0]:.0f} sessions opened an address",
     ]
     v = csv("63_").set_index("visitor").loc["new"]
     out += [
@@ -282,8 +283,18 @@ def test_memo():
     assert words <= 350, f"The memo has {words} words"
 
 
+def same_counts():
+    """How many counts of src/independent_recount.py are identical. The one that differs must differ by a single visit."""
+    k = csv("independent_recount").dropna(subset=["project"])
+    k = k[~k.measure.str.contains("interval")]
+    other = k[k.project != k.second_count]
+    assert len(other) == 1 and (other.project - other.second_count).abs().iloc[0] == 1
+    return f"{len(k) - 1} of {len(k)} counts"
+
+
 def test_readme():
     r, a, b, raw, clean, signin, lost, o, v = shared()
+    back = csv("retention_pooled").set_index("week").retention
     gain, value = o.set_index("leak").base_revenue, csv("test_expected_value").set_index("case").loc["cautious"]
     anytime = csv("robustness").set_index("variant").view_to_cart["cart at any time in the session"]
     sql, t, click, cost = (
@@ -296,21 +307,21 @@ def test_readme():
     log = csv("query_log").drop_duplicates("sql_file", keep="last")
     log = log[log.sql_file.str.match(r"\d\d_")].bytes.sum() / 1e9  # the project's own files, without one-off checks
     figures = [
-        f"of {n(clean['view'])} visits",
+        f"Of {n(clean['view'])} visits",
         f"{pc(clean.view_to_cart)} went on to the cart",
         f"{pc(clean.view_to_purchase)} ended",
-        f"{pc(v['new'])} finish, against {pc(v['returning'])} of",
+        f"{pc(v['new'])} of new visitors finish, against {pc(v['returning'])} of",
         f"{usd(a.extra_revenue_per_week)} to {usd(b.extra_revenue_per_week)} a week",
         f"{n(clean['view'])} visits had a recorded product view, {n(clean.cart)} reached the cart, {n(clean.checkout)} began checkout, {n(clean.payment)} entered payment and {n(clean.purchase)} bought",
         f"{pc(1 - raw.checkout_to_payment)} of checkouts",
-        f"without it, {pc(1 - clean.checkout_to_payment)}",
+        f"Without it, {pc(1 - clean.checkout_to_payment)} stop",
         f"{n(csv('62_').sessions.sum())} opened",
         f"For {n(csv('62_').query('not view_recorded').sessions.sum())} of these",
         f"{pc(csv('62_').cart.sum() / csv('62_').sessions.sum())} went on",
         f"({usd(raw.revenue_86_days)} against {usd(clean.revenue_86_days)}",
         f"{pc(1 - clean.view_to_cart)} of visits with a recorded",
         f"visits that went on, {pc(1 - clean.cart_to_checkout)} did not",
-        f"it is {pc(1 - anytime)}",
+        f"{pc(1 - anytime)} of visits did not",
         f"less than {usd(value.three_months_80_percent)} times",
         f"{usd(gain['product page to cart'])} of extra revenue for product page to cart and {usd(gain['cart to checkout'])} for cart",
         f"up to {usd(csv('test_safety_rule').revenue_per_week_at_limit[0])} a week",
@@ -319,14 +330,17 @@ def test_readme():
         f"{pc(t[1], 2)} afterwards",
         f"({pc(click.share_with_click_id, 2)} against {pc(click.share_without_click_id, 2)})",
         f"{n(a.per_group)} users per group",
-        f"{a.weeks + 2:.0f} weeks with",
+        f"{a.weeks + 2:.0f} weeks, and",
         f"{n(cost.min())} to {n(cost.max())} normal visitors out of {n(csv('scripted_totals').users[0])}",
         f"{n(events.events)} events",
         f"{n(events.users)} users",
         f"about {log:.0f} GB",
         f"{n(clean.sessions)} visits",
+        f"{pc(back[1], 2)} return in the week",
+        f"{pc(back[4], 2)} in week 4",
+        same_counts(),
     ]
-    check("README.md", read("README.md"), figures, "2 4 5 7 12 13 2,000 3.12 00 31 40 41 48 50 55 59 69")
+    check("README.md", read("README.md"), figures, "1.8 2 4 5 7 12 13 61 2,000 3.12 00 31 40 41 48 50 55 59 69")
 
 
 def find_browser():
@@ -351,6 +365,7 @@ def test_dashboard():
         f"{n(events)} recorded events",
         f"Another {n(views.query('not view_recorded').sessions.sum())} visits opened a product page",
         f"{pc(views.cart.sum() / views.sessions.sum())} went on to the cart instead of {pc(path.view_to_cart)}",
+        same_counts(),
     ]
     check("index.html, fixed text", re.sub(r"\s+", " ", static), figures, "4 61 1 95 2 5 8 12 2,000")
     browser = find_browser()

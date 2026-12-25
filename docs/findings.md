@@ -207,11 +207,38 @@ Google says the sample is obfuscated but not how, so the cause is not known. Nea
 **Confidence: high** for channel and country, medium for device.
 Source: [43](../sql/43_table_users.sql), [52](../sql/52_label_checks.sql), [53](../sql/53_language_and_system.sql), [66](../sql/66_labels_and_first_visit.sql), [analysis_channels.py](../src/analysis_channels.py), [label_checks.py](../src/label_checks.py).
 
+## 6. Few new users come back, and fewer after early December
+
+**Fact.** Over all cohorts, 2.15% of new users came back in the week after their first seven days, and 0.82% in week 4.
+
+| First visit in the week of | New users | Came back in week 1 | Came back in week 4 |
+|---|---|---|---|
+| 2 November | 16,134 | 2.5% (2.2% to 2.7%) | 1.1% (0.9% to 1.2%) |
+| 9 November | 14,225 | 3.6% (3.3% to 4.0%) | 1.4% (1.2% to 1.6%) |
+| 16 November | 16,550 | 3.5% (3.2% to 3.7%) | 1.1% (0.9% to 1.2%) |
+| 23 November | 18,372 | 2.8% (2.6% to 3.0%) | 0.5% (0.4% to 0.6%) |
+| 30 November | 20,798 | 2.9% (2.7% to 3.1%) | 0.6% (0.5% to 0.7%) |
+| 7 December | 27,165 | 1.6% (1.5% to 1.8%) | 0.9% (0.8% to 1.0%) |
+| 14 December | 24,155 | 1.3% (1.2% to 1.5%) | 0.7% (0.6% to 0.9%) |
+| 21 December | 17,013 | 1.4% (1.2% to 1.6%) | 0.5% (0.4% to 0.6%) |
+| 28 December | 16,300 | 1.3% (1.1% to 1.5%) | not yet observed |
+| 4 January | 22,458 | 1.7% (1.6% to 1.9%) | not yet observed |
+| 11 January | 21,008 | 2.0% (1.8% to 2.2%) | not yet observed |
+
+Users of the four weeks from 9 November came back more often in week 1 than users of any week from 7 December on. Only weeks that every user of a cohort could reach are shown, so the cohorts can be compared.
+
+**Interpretation.** People who first came in November may have been shopping for the holidays and looked more than once. The data cannot separate that from a change in the kind of visitor. A browser that deletes its cookies counts as a new user, so the true shares are probably higher.
+
+**Money.** Not estimated. Three months around the holidays are too short for customer lifetime value.
+
+**Recommendation.** Judge a change to the store mainly on what visitors do in their first week, because few come back later. Measure retention again after the tracking is fixed.
+
+**Confidence: high** that few browsers come back, low on the reason. Source: [43](../sql/43_table_users.sql), [analysis_retention.py](../src/analysis_retention.py).
+
 ## Other results
 
 - **Missing session source.** The source is missing almost only in very short sessions: 46.9% of sessions with 3 events lack it, but 0.2% of those with more than 50. Buying needs many events, so buyers nearly always have a source. A conversion rate by session source therefore leaves out the short failed visits and must not be used as a ranking. Counting click ID sessions as paid search changes its rate from 0.65% to 0.43% and its size from 7,578 to 61,874 sessions.
 - **Ad-click visits are short.** Sessions with a Google click ID buy at 0.36%, the others at 1.62%. But 92.7% of them have ten events or fewer, against 75.5% of the others, and no such short session buys. Among sessions with 31 to 100 events the rates are 17.3% and 14.2%. This says that the visits are short, not that ads work badly.
-- **Retention.** 2.15% of new users came back in the week after their first seven days, and 0.82% in week 4. Only fully observed weeks are compared.
 - **Repeat purchase.** 6.9% of buyers ordered again on another day within 30 days (6.0% to 7.8%, 3,179 buyers with 30 days of follow-up).
 - **Time to buy.** Of users who bought within 30 days of their first visit, 67.5% did so within 24 hours and 16.2% after a week or more.
 - **Lifetime value.** The data is too short. Three months around the holidays cannot support it.

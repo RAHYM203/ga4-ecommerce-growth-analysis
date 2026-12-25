@@ -215,7 +215,7 @@ def claims():
         four,
         [
             f"{rate(20201126, 20201217, 2)} from 26 November to 17 December and {rate(20201218, 20201224, 2)} from 18 to 24 December",
-            f"{rate(20201207, 20201213)} from 7 December, {rate(20210104, 20210110)} from 4 January and {rate(20210118, 20210124)} from 18 January"
+            f"{rate(20201207, 20201213)} from 7 December, {rate(20210104, 20210110)} from 4 January and {rate(20210118, 20210124)} from 18 January",
         ],
     )
 
@@ -313,16 +313,26 @@ def claims():
             n(f.sessions["labelled cpc or click ID key"]),
         ],
     )
-    ret, rep, time = (
-        csv("retention_pooled").set_index("week").retention,
+    ret = csv("retention_pooled").set_index("week").retention
+    weekly = csv("retention_weekly").query("cohort_week_start >= '2020-11-02'").set_index(["week", "cohort_week_start"])
+    share = lambda k: f"{pc(k.retention)} ({pc(k.low)} to {pc(k.high)})"
+    first, fourth = weekly.loc[1], weekly.loc[4]
+    assert first.loc["2020-11-09":"2020-11-30"].low.min() > first.loc["2020-12-07":].high.max()
+    yield (
+        "6. Few new users",
+        [pc(ret[1], 2), pc(ret[4], 2)]
+        + [
+            f"| {n(k.new_users)} | {share(k)} | {share(fourth.loc[day]) if day in fourth.index else 'not yet observed'} |"
+            for day, k in first.iterrows()
+        ],
+    )
+    rep, time = (
         csv("repeat_purchase").iloc[1],
         csv("time_to_first_purchase").iloc[0],
     )
     yield (
         other,
         [
-            pc(ret[1], 2),
-            pc(ret[4], 2),
             pc(rep.share),
             f"{pc(rep.low)} to {pc(rep.high)}",
             n(rep.buyers_with_30_days_follow_up),
